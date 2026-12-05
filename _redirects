@@ -47,6 +47,10 @@
 # link): opens the page at "Already entered?" (giveaway.js).
 /mylink                    /giveaway.html  200
 
+# What to expect on service day: the video page the visit-scheduled
+# text links to (build_expect).
+/expect                    /expect.html  200
+
 # Christmas lights, straight into the quote form (main.js opens the
 # modal when ?quote is present). A short address for sharing by hand;
 # ads should link to the full URL so their tracking parameters survive.
