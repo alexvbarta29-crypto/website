@@ -1913,7 +1913,7 @@ def build_expect():
         ("Unlock your gates", "You don't need to be home for exterior cleaning, we just need to reach every window."),
         ("Getting the inside done?", "Make sure someone's home to let us in."),
         ("Watch for us in your arrival window", "We schedule a window of time, not an exact minute, and we'll show up within it."),
-        ("Need to move it?", "Reply to our text at least 24 hours before your visit."),
+        ("Need to move it?", "Reply to our text at least 48 hours before your visit."),
     ]
     notes_html = "".join(
         f'<li><span class="ex-n">{i:02d}</span><div><h3>{t}</h3><p>{d}</p></div></li>'
