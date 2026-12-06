@@ -64,49 +64,13 @@ body.ex-page{background:#fff}
 @keyframes exPulse{0%{box-shadow:0 0 0 0 rgba(251,77,61,.5)}100%{box-shadow:0 0 0 22px rgba(251,77,61,0)}}
 @media (prefers-reduced-motion:reduce){.ex-ring{animation:none}}
 @media (max-width:600px){.ex-ring{width:66px;height:66px}.ex-ring svg{width:24px;height:24px}}
-.ex-proof{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;max-width:760px;margin:22px auto 0;padding:0 20px;list-style:none}
-.ex-proof li{display:inline-flex;align-items:center;gap:7px;font:700 .88rem/1.3 var(--font-head);color:var(--slate-700)}
-.ex-proof svg{width:17px;height:17px;color:var(--blue-600)}
-.ex-proof .ex-gold svg{color:var(--gold)}
-.ex-sec{max-width:640px;margin:0 auto;padding:60px 20px 0}
+.ex-sec{max-width:640px;margin:0 auto;padding:52px 20px 0}
 .ex-sec > h2{font-size:clamp(1.55rem,4.6vw,2.1rem);margin:0}
-.ex-eyebrow{display:block;font:700 .76rem/1 var(--font-head);letter-spacing:.15em;text-transform:uppercase;color:var(--blue-700);margin-bottom:10px}
 .ex-list{list-style:none;margin:16px 0 0;padding:0}
 .ex-list li{display:grid;grid-template-columns:44px 1fr;gap:12px;padding:18px 0;border-top:1px solid var(--line)}
 .ex-n{font:800 .95rem/1.5 var(--font-head);color:var(--blue-600);letter-spacing:.04em}
 .ex-list h3{font-size:1.1rem;margin:0 0 4px}
 .ex-list p{color:var(--slate-500);margin:0;line-height:1.55}
-.ex-promise{margin-top:22px;display:flex;gap:16px;align-items:center;padding:22px;border-radius:20px;background:var(--grad-brand);color:#fff;box-shadow:var(--sh-glow)}
-.ex-promise svg{flex:none;width:40px;height:40px}
-.ex-promise strong{display:block;font:800 1.2rem/1.2 var(--font-head);color:#fff}
-.ex-promise p{margin:4px 0 0;color:rgba(255,255,255,.92);line-height:1.45}
-.ex-revs{display:grid;gap:12px;margin-top:18px}
-.ex-rev{margin:0;padding:20px 22px;border:1px solid var(--line);border-radius:18px;background:var(--mist)}
-.ex-stars{display:flex;gap:2px;color:var(--gold)}
-.ex-stars svg{width:16px;height:16px}
-.ex-rev blockquote{margin:10px 0 0;color:var(--ink);line-height:1.55}
-.ex-rev figcaption{margin-top:10px;font:700 .84rem/1 var(--font-head);color:var(--slate-500)}
-.ex-faqs{margin-top:14px;border-top:1px solid var(--line)}
-.ex-faq{border-bottom:1px solid var(--line)}
-.ex-faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:18px 0;font:800 1.06rem/1.3 var(--font-head);color:var(--ink)}
-.ex-faq summary::-webkit-details-marker{display:none}
-.ex-faq summary span{flex:none;width:28px;height:28px;border-radius:50%;background:var(--mist);display:grid;place-items:center;color:var(--blue-600);transition:transform .25s}
-.ex-faq summary span svg{width:16px;height:16px}
-.ex-faq[open] summary span{transform:rotate(45deg)}
-.ex-faq p{margin:0 0 18px;color:var(--slate-500);line-height:1.55}
-.ex-note{display:grid;gap:16px}
-.ex-note img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:18px;display:block}
-.ex-note p{margin:0;color:var(--slate-700);line-height:1.6;font-size:1.04rem}
-.ex-sign{font:800 1.05rem/1.2 var(--font-head);color:var(--ink)}
-.ex-sign small{display:block;font:600 .84rem/1.4 var(--font-body);color:var(--slate-500);margin-top:2px}
-.ex-plan{position:relative;padding:28px 24px;border-radius:24px;border:1.5px solid var(--blue-600);background:#fff;box-shadow:0 24px 60px -30px rgba(251,77,61,.5)}
-.ex-plan-badge{position:absolute;top:-13px;left:24px;background:var(--grad-brand);color:#fff;font:800 .72rem/1 var(--font-head);letter-spacing:.1em;text-transform:uppercase;padding:8px 12px;border-radius:var(--r-pill)}
-.ex-plan h2{font-size:clamp(1.45rem,4.2vw,1.9rem);margin:6px 0 0}
-.ex-plan > p{color:var(--slate-500);margin:10px 0 0;line-height:1.55}
-.ex-plan ul{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
-.ex-plan li{display:flex;gap:10px;align-items:center;color:var(--slate-700)}
-.ex-plan li svg{width:20px;height:20px;color:var(--green);flex:none}
-.ex-plan .ex-how{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font:700 .98rem/1.45 var(--font-head);color:var(--ink)}
 .ex-foot{text-align:center;color:var(--slate-400);font-size:.84rem;padding:54px 20px 0}
 </style></head>
 <body class="ex-page">
@@ -117,8 +81,8 @@ body.ex-page{background:#fff}
 
   <section class="ex-hero">
     <p class="ex-kicker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg> You're booked</p>
-    <h1>Here's exactly what happens <span>on service day</span></h1>
-    <p class="ex-sub">Watch this 45-second video first. It answers most questions before you have them.</p>
+    <h1>What to expect <span>on service day</span></h1>
+    <p class="ex-sub">A quick 45-second look at how your visit goes.</p>
   </section>
 
   <div class="ex-video">
@@ -129,52 +93,9 @@ body.ex-page{background:#fff}
     </button>
   </div>
 
-  <ul class="ex-proof">
-    <li class="ex-gold"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.2l1-5.8L3.5 9.2l5.9-.9L12 3Z"/></svg> 5.0 from 169 Google reviews</li>
-    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="m8.5 13-1.5 8 5-3 5 3-1.5-8"/></svg> Best of Delano 2026</li>
-    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg> Fully insured</li>
-    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20S4 14.5 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 5.5-8 11-8 11Z"/></svg> Family-owned</li>
-  </ul>
-
   <section class="ex-sec">
-    <span class="ex-eyebrow">Your visit</span>
-    <h2>The short version</h2>
-    <ol class="ex-list"><li><span class="ex-n">01</span><div><h3>Before we arrive</h3><p>Leave the gates unlocked. You don't need to be home for exterior cleaning, as long as we can reach every window.</p></div></li><li><span class="ex-n">02</span><div><h3>Inside too?</h3><p>If we're cleaning interior windows, someone just needs to be home to let us in.</p></div></li><li><span class="ex-n">03</span><div><h3>Arrival</h3><p>Your visit has an arrival window rather than an exact time. We'll be there within it.</p></div></li><li><span class="ex-n">04</span><div><h3>The clean</h3><p>Everything we use is biodegradable and safe for kids, pets and plants.</p></div></li><li><span class="ex-n">05</span><div><h3>When we're done</h3><p>Payment is due once the job's finished, and plan members are billed automatically.</p></div></li></ol>
-    <div class="ex-promise">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
-      <div><strong>100% Satisfaction Guarantee</strong><p>If anything isn't right, we come back and re-clean it free. No forms, no hassle.</p></div>
-    </div>
-  </section>
-
-  <section class="ex-sec">
-    <span class="ex-eyebrow">From your neighbors</span>
-    <h2>What it's like having us out</h2>
-    <div class="ex-revs"><figure class="ex-rev"><div class="ex-stars"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.2l1-5.8L3.5 9.2l5.9-.9L12 3Z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.2l1-5.8L3.5 9.2l5.9-.9L12 3Z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.2l1-5.8L3.5 9.2l5.9-.9L12 3Z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.2l1-5.8L3.5 9.2l5.9-.9L12 3Z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.2l1-5.8L3.5 9.2l5.9-.9L12 3Z"/></svg></div><blockquote>The young men that came to wash our windows did a great job and were so respectful. Communication was awesome as well. They let us know when they would be here and what to expect.</blockquote><figcaption>Kris L. · Google review</figcaption></figure><figure class="ex-rev"><div class="ex-stars"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.2l1-5.8L3.5 9.2l5.9-.9L12 3Z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.2l1-5.8L3.5 9.2l5.9-.9L12 3Z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.2l1-5.8L3.5 9.2l5.9-.9L12 3Z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.2l1-5.8L3.5 9.2l5.9-.9L12 3Z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.2l1-5.8L3.5 9.2l5.9-.9L12 3Z"/></svg></div><blockquote>Showed up on scheduled date on time. Very respectful of property, good communication, great value!</blockquote><figcaption>Jeff J. · Google review</figcaption></figure><figure class="ex-rev"><div class="ex-stars"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.2l1-5.8L3.5 9.2l5.9-.9L12 3Z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.2l1-5.8L3.5 9.2l5.9-.9L12 3Z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.2l1-5.8L3.5 9.2l5.9-.9L12 3Z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.2l1-5.8L3.5 9.2l5.9-.9L12 3Z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.2l1-5.8L3.5 9.2l5.9-.9L12 3Z"/></svg></div><blockquote>Professional from start to finish! Gustov and Bennett did such a great job! Windows look amazing and already scheduled to use them again in the Spring!</blockquote><figcaption>Shelly B. · Google review</figcaption></figure></div>
-  </section>
-
-  <section class="ex-sec">
-    <span class="ex-eyebrow">Good to know</span>
-    <h2>Common questions</h2>
-    <div class="ex-faqs"><details class="ex-faq"><summary>Do I need to be home?<span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></summary><p>Not for exterior cleaning. Just leave the gates unlocked so we can reach every window. For interior cleaning, someone needs to be home to let us in.</p></details><details class="ex-faq"><summary>What if something isn't perfect?<span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></summary><p>Tell us and we'll come back and re-clean it, free. No forms, no hassle.</p></details><details class="ex-faq"><summary>How do I pay?<span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></summary><p>Payment is due once the job's finished, and we accept all major cards. If you're on a plan, it's billed automatically.</p></details><details class="ex-faq"><summary>What if I need to reschedule?<span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></summary><p>Just reply to our text at least 24 hours before your visit and we'll find a new time.</p></details><details class="ex-faq"><summary>Are you insured?<span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></summary><p>Yes, we're fully insured in Minnesota. We're happy to send a certificate of insurance if you need one.</p></details></div>
-  </section>
-
-  <section class="ex-sec">
-    <span class="ex-eyebrow">A note from us</span>
-    <div class="ex-note">
-      <img src="assets/img/team-barta-brothers-960w.jpg?v=69de015740" alt="Alex and Jacob Barta, the brothers who own Barta Window Washing" width="1200" height="800" loading="lazy" decoding="async">
-      <p>Thanks for trusting us with your home. We started Barta in 2024 as brothers, and we still run it ourselves. We want this to be the easiest thing on your to-do list, so if anything about your visit isn't right, just tell us and we'll make it right.</p>
-      <div class="ex-sign">Alex &amp; Jacob Barta<small>Owners, Barta Window Washing</small></div>
-    </div>
-  </section>
-
-  <section class="ex-sec">
-    <div class="ex-plan">
-      <span class="ex-plan-badge">Not on a plan yet?</span>
-      <h2>Never think about your windows again</h2>
-      <p>Quarterly is our most popular plan. We come back every season, and you save on every visit.</p>
-      <ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg> $100 off every cleaning</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg> 3 exterior + 1 interior cleaning a year</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg> Unlimited touch-ups</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg> 7-Day Rain Guarantee</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg> Free hard water removal</li></ul>
-      <p class="ex-how">Ask your technician on service day, or just reply "Quarterly" to our text.</p>
-    </div>
+    <h2>Before we come</h2>
+    <ol class="ex-list"><li><span class="ex-n">01</span><div><h3>Unlock your gates</h3><p>You don't need to be home for exterior cleaning, we just need to reach every window.</p></div></li><li><span class="ex-n">02</span><div><h3>Getting the inside done?</h3><p>Make sure someone's home to let us in.</p></div></li><li><span class="ex-n">03</span><div><h3>Watch for us in your arrival window</h3><p>We schedule a window of time, not an exact minute, and we'll show up within it.</p></div></li><li><span class="ex-n">04</span><div><h3>Need to move it?</h3><p>Reply to our text at least 24 hours before your visit.</p></div></li></ol>
   </section>
 
   <p class="ex-foot">Barta Window Washing · Delano, MN</p>
