@@ -1895,12 +1895,12 @@ def build_404():
 
 def build_expect():
     """expect.html, served at bartawindowwashing.com/expect: the video page
-    the visit-scheduled text links to (owner, December 2026). A one-video
-    page in the spirit of a VSL: the homepage "What to Expect" video up top,
-    then a few short "before we arrive" notes and call/text buttons. No site
-    menu, nothing to wander off to; the customer is already booked.
-    noindex, so it stays out of search and the sitemap. Every note here is
-    an existing Barta policy (barta-brain section 5), nothing new promised."""
+    the visit-scheduled text links to (owner, December 2026). One video,
+    a few "before we show up" notes, call/text. White, on the site's own
+    type and coral, laid out like a printed note rather than a stack of
+    cards (owner: "don't make it look like every other AI website").
+    noindex, so it stays out of search and the sitemap. Every note is an
+    existing Barta policy (barta-brain section 5); nothing new promised."""
     import hashlib
     depth = 0
     src = "assets/video/barta-ad.mp4"
@@ -1909,66 +1909,68 @@ def build_expect():
         return
     with open(path, "rb") as f:
         vfp = hashlib.md5(f.read()).hexdigest()[:10]
-    tips = [
-        ("unlock", "Leave the gates unlocked",
-         "You don't need to be home for outside windows, as long as we can get to every one of them."),
-        ("clock", "We arrive in a window",
-         "Your visit has an arrival window, not an exact time. We'll be there within it."),
-        ("home", "Interior? Someone home",
-         "If we're cleaning inside too, we just need someone there to let us in."),
-        ("leaf", "Safe for pets and plants",
-         "We use biodegradable products that are safe for kids, pets and gardens."),
+    notes = [
+        ("Leave the gates unlocked.",
+         "You don't need to be home for the outside windows, we just need to reach every one."),
+        ("Watch for us in your arrival window.",
+         "We schedule a window of time, not an exact minute. We'll show up inside it."),
+        ("Getting the inside done too?",
+         "Then someone needs to be home to let us in. That's the only part you have to be there for."),
+        ("Kids, pets and gardens are fine.",
+         "Everything we use is biodegradable and safe around them."),
     ]
-    tip_icons = {
-        "unlock": '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>',
-        "clock": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-        "home": '<path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/>',
-        "leaf": '<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14Z"/><path d="M5 19 13 11"/>',
-    }
-    tips_html = "".join(
-        f'<div class="ex-tip"><span class="ex-tip-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-        f'stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{tip_icons[k]}</svg></span>'
-        f'<div><h3>{t}</h3><p>{d}</p></div></div>' for k, t, d in tips)
+    notes_html = "".join(
+        f'<li><span class="ex-n">{i:02d}</span><div><h3>{t}</h3><p>{d}</p></div></li>'
+        for i, (t, d) in enumerate(notes, 1))
     sms = "sms:" + BIZ["phone_href"]
     css = """<style>
-.ex-page{background:#0e0e12;color:#fff;min-height:100vh}
-.ex-top{display:flex;justify-content:center;padding:22px 16px 6px}
-.ex-top img{width:150px;height:auto}
-.ex-hero{text-align:center;padding:18px 16px 0;max-width:940px;margin-inline:auto}
-.ex-eyebrow{display:inline-flex;gap:8px;align-items:center;font:600 .8rem/1 var(--font-body);letter-spacing:.14em;text-transform:uppercase;color:#ff9b86;background:rgba(251,77,61,.12);border:1px solid rgba(251,77,61,.3);padding:8px 14px;border-radius:999px}
-.ex-eyebrow i{width:7px;height:7px;border-radius:50%;background:#fb4d3d;box-shadow:0 0 0 4px rgba(251,77,61,.2)}
-.ex-hero h1{color:#fff;font-size:clamp(2rem,6.4vw,3.4rem);line-height:1.02;margin:16px 0 10px;letter-spacing:-.02em}
-.ex-hero h1 em{font-style:normal;color:#fb4d3d}
-.ex-hero p{color:rgba(255,255,255,.72);font-size:1.05rem;margin:0 auto;max-width:520px}
-.ex-video{position:relative;max-width:940px;width:calc(100% - 32px);margin:26px auto 0;padding:8px;border-radius:26px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);box-shadow:0 30px 80px -30px rgba(251,77,61,.45)}
-.ex-video video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:19px;background:#000}
-.ex-play{position:absolute;inset:8px;border:0;border-radius:19px;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.55));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;cursor:pointer;color:#fff;font:600 .95rem/1 var(--font-body)}
-.ex-play span.ring{width:84px;height:84px;border-radius:50%;background:#fb4d3d;display:grid;place-items:center;box-shadow:0 0 0 10px rgba(251,77,61,.25);animation:exPulse 2s ease-out infinite}
-.ex-play svg{width:34px;height:34px;margin-left:5px}
+body.ex-page{background:#fff}
+.ex-wrap{max-width:760px;margin:0 auto;padding:0 20px}
+.ex-top{display:flex;align-items:center;justify-content:space-between;padding:20px 0;border-bottom:1px solid var(--line)}
+.ex-top img{width:118px;height:auto;display:block}
+.ex-top a.ex-ph{font:800 .9rem/1 var(--font-head);color:var(--ink);text-decoration:none;letter-spacing:.02em}
+.ex-hero{padding:38px 0 0}
+.ex-kicker{font:700 .8rem/1 var(--font-head);letter-spacing:.16em;text-transform:uppercase;color:var(--blue-700);margin:0}
+.ex-hero h1{font-size:clamp(2.5rem,9vw,4.2rem);margin:14px 0 0;max-width:12ch}
+.ex-mark{position:relative;white-space:nowrap;display:inline-block}
+.ex-mark svg{position:absolute;left:-2%;bottom:-.16em;width:104%;height:.36em;overflow:visible}
+.ex-hero .ex-sub{margin:18px 0 0;font-size:1.08rem;color:var(--slate-500);max-width:34ch}
+.ex-video{position:relative;margin:30px 0 0;border:3px solid var(--ink);border-radius:14px;box-shadow:9px 9px 0 var(--blue-600);background:#000;overflow:hidden}
+.ex-video video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#000}
+.ex-play{position:absolute;inset:0;border:0;padding:0;background:transparent;cursor:pointer;display:grid;place-items:center}
+.ex-play .ex-btnc{width:78px;height:78px;border-radius:50%;background:#fff;display:grid;place-items:center;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);transition:transform .15s,box-shadow .15s}
+.ex-play:hover .ex-btnc,.ex-play:focus-visible .ex-btnc{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.ex-play svg{width:28px;height:28px;margin-left:4px}
 .ex-play[hidden]{display:none}
-@keyframes exPulse{0%{box-shadow:0 0 0 0 rgba(251,77,61,.55)}100%{box-shadow:0 0 0 22px rgba(251,77,61,0)}}
-@media (prefers-reduced-motion:reduce){.ex-play span.ring{animation:none}}
-.ex-sec{max-width:940px;margin:0 auto;padding:46px 16px 0}
-.ex-sec h2{color:#fff;font-size:clamp(1.5rem,4.4vw,2.1rem);margin:0 0 18px;text-align:center}
-.ex-tips{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-@media (max-width:640px){.ex-tips{grid-template-columns:1fr}}
-.ex-tip{display:flex;gap:14px;align-items:flex-start;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:18px}
-.ex-tip-ic{flex:none;width:42px;height:42px;border-radius:12px;background:rgba(251,77,61,.14);color:#ff8a73;display:grid;place-items:center}
-.ex-tip-ic svg{width:22px;height:22px}
-.ex-tip h3{color:#fff;font-size:1.08rem;margin:0 0 4px}
-.ex-tip p{color:rgba(255,255,255,.68);margin:0;font-size:.96rem;line-height:1.45}
-.ex-promise{margin-top:14px;border-radius:18px;padding:20px 22px;background:linear-gradient(135deg,#fb4d3d,#ff6a3d);display:flex;gap:14px;align-items:center}
-.ex-promise strong{display:block;color:#fff;-webkit-text-fill-color:#fff;background:none;font:700 1.15rem/1.2 var(--font-head)}
-.ex-promise p{margin:3px 0 0;color:rgba(255,255,255,.92);font-size:.96rem}
-.ex-promise svg{flex:none;width:34px;height:34px}
-.ex-contact{text-align:center;padding:46px 16px 40px;max-width:560px;margin:0 auto}
-.ex-contact p{color:rgba(255,255,255,.7);margin:0 0 18px}
-.ex-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.ex-btns .btn{min-width:150px;justify-content:center}
-.ex-btns a.btn.ex-btn-ghost,.ex-btns a.btn.ex-btn-ghost:visited{background:transparent!important;background-image:none!important;border:1.5px solid rgba(255,255,255,.45)!important;color:#fff!important;-webkit-text-fill-color:#fff}
-.ex-foot{text-align:center;color:rgba(255,255,255,.4);font-size:.85rem;padding:0 16px 34px}
-.ex-foot a{color:rgba(255,255,255,.6)}
+.ex-len{position:absolute;left:12px;bottom:12px;background:var(--ink);color:#fff;font:700 .78rem/1 var(--font-head);letter-spacing:.06em;padding:7px 9px;border-radius:6px;pointer-events:none}
+.ex-play[hidden]+.ex-len{display:none}
+.ex-sec{padding:54px 0 0}
+.ex-sec h2{font-size:clamp(1.7rem,5.6vw,2.4rem);margin:0}
+.ex-list{list-style:none;margin:18px 0 0;padding:0;border-top:2px solid var(--ink)}
+.ex-list li{display:grid;grid-template-columns:52px 1fr;gap:6px 14px;padding:18px 0;border-bottom:1px solid var(--line)}
+.ex-n{font:900 1.5rem/1.1 var(--font-head);color:var(--blue-600)}
+.ex-list h3{font-size:1.16rem;margin:2px 0 4px}
+.ex-list p{margin:0;color:var(--slate-500);line-height:1.5}
+.ex-promise{display:flex;align-items:center;gap:22px;margin:34px 0 0;padding:22px;background:var(--mist);border-radius:14px}
+.ex-stamp{flex:none;width:104px;height:104px;transform:rotate(-9deg)}
+.ex-promise h3{font-size:1.25rem;margin:0 0 4px}
+.ex-promise p{margin:0;color:var(--slate-700)}
+.ex-contact{padding:54px 0 0}
+.ex-contact h2{font-size:clamp(1.7rem,5.6vw,2.4rem);margin:0}
+.ex-contact p{margin:10px 0 22px;color:var(--slate-500)}
+.ex-btns{display:flex;gap:10px;flex-wrap:wrap}
+.ex-btns .btn{flex:1 1 150px}
+.ex-foot{margin:50px 0 0;padding:20px 0 34px;border-top:1px solid var(--line);color:var(--slate-400);font-size:.86rem;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ex-foot a{color:var(--slate-500)}
+@media (max-width:520px){.ex-promise{flex-direction:column;align-items:flex-start;gap:12px}.ex-stamp{width:88px;height:88px}.ex-list li{grid-template-columns:42px 1fr}}
 </style>"""
+    stamp = """<svg class="ex-stamp" viewBox="0 0 120 120" aria-hidden="true">
+      <defs><path id="exRing" d="M60,60 m-45,0 a45,45 0 1,1 90,0 a45,45 0 1,1 -90,0"/></defs>
+      <circle cx="60" cy="60" r="57" fill="none" stroke="#fb4d3d" stroke-width="3"/>
+      <circle cx="60" cy="60" r="32" fill="none" stroke="#fb4d3d" stroke-width="1.5"/>
+      <text font-family="Cabinet Grotesk, sans-serif" font-weight="800" font-size="10.5" fill="#fb4d3d"><textPath href="#exRing" textLength="276" lengthAdjust="spacing">SATISFACTION GUARANTEED &#9733; BARTA &#9733;</textPath></text>
+      <text x="60" y="64" text-anchor="middle" font-family="Cabinet Grotesk, sans-serif" font-weight="900" font-size="19" fill="#fb4d3d">100%</text>
+    </svg>"""
     html = C.head(
         title=seo_title("What to Expect on Service Day"),
         desc=f"A quick video on what to expect when {BIZ['name']} comes out, plus a few things to know before we arrive.",
@@ -1977,45 +1979,53 @@ def build_expect():
         og_image="assets/video/barta-ad-poster.jpg")
     html = html.replace("\n<body>\n", '\n<body class="ex-page">\n', 1)
     html += f"""
-<main id="main">
-  <header class="ex-top"><a href="index.html"><img src="assets/img/logo-bww-white.png" alt="{BIZ['name']}" width="150" height="41"></a></header>
+<main id="main" class="ex-wrap">
+  <header class="ex-top">
+    <a href="index.html"><img src="assets/img/logo-bww.png" alt="{BIZ['name']}" width="118" height="32"></a>
+    <a class="ex-ph" href="tel:{BIZ['phone_href']}">{BIZ['phone_display']}</a>
+  </header>
+
   <section class="ex-hero">
-    <span class="ex-eyebrow"><i></i> You're on the schedule</span>
-    <h1>Here's what to expect <em>on service day</em></h1>
-    <p>A quick 45 second look at how we take care of your home, start to finish.</p>
+    <p class="ex-kicker">You're booked</p>
+    <h1>Here's what service day <span class="ex-mark">looks like.<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 13 C 40 5, 90 4, 140 8 S 190 12, 197 7" fill="none" stroke="#fb4d3d" stroke-width="6" stroke-linecap="round"/></svg></span></h1>
+    <p class="ex-sub">It's 45 seconds. Give it a watch so nothing on the day is a surprise.</p>
   </section>
+
   <div class="ex-video">
     <video id="exVideo" controls playsinline preload="metadata" poster="assets/video/barta-ad-poster.jpg?v={vfp}"
       src="{src}?v={vfp}" aria-label="What to expect on service day with Barta Window Washing"></video>
     <button class="ex-play" id="exPlay" type="button" aria-label="Play the video">
-      <span class="ring"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg></span>
+      <span class="ex-btnc"><svg viewBox="0 0 24 24" fill="#121215" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg></span>
     </button>
+    <span class="ex-len">0:43</span>
   </div>
 
   <section class="ex-sec">
-    <h2>Before we arrive</h2>
-    <div class="ex-tips">{tips_html}</div>
+    <h2>Before we show up</h2>
+    <ol class="ex-list">{notes_html}</ol>
     <div class="ex-promise">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"/><path d="m9 12 2 2 4-4"/></svg>
-      <div><strong>100% Satisfaction Guarantee</strong><p>If anything isn't right, we come back and re-clean it free.</p></div>
+      {stamp}
+      <div><h3>Not happy with something?</h3><p>Tell us and we'll come back and re-clean it, free. No forms, no hassle.</p></div>
     </div>
   </section>
 
   <section class="ex-contact">
-    <h2 style="color:#fff;font-size:clamp(1.4rem,4vw,1.9rem);margin:0 0 8px">Questions or need to move it?</h2>
-    <p>Call or text us anytime. If you need to reschedule, just give us 24 hours notice.</p>
+    <h2>Questions? Need to move it?</h2>
+    <p>Call or text, a real person answers. If you need to reschedule, just give us 24 hours notice.</p>
     <div class="ex-btns">
-      <a class="btn" href="tel:{BIZ['phone_href']}">{icon('phone')} Call</a>
-      <a class="btn ex-btn-ghost" href="{sms}">Text us</a>
+      <a class="btn" href="tel:{BIZ['phone_href']}">{icon('phone')} Call us</a>
+      <a class="btn btn-ghost" href="{sms}">Text us</a>
     </div>
   </section>
-  <p class="ex-foot">{BIZ['name']} · {BIZ['phone_display']} · <a href="index.html">bartawindowwashing.com</a></p>
+
+  <footer class="ex-foot"><span>{BIZ['name']} · Delano, MN</span><a href="index.html">bartawindowwashing.com</a></footer>
 </main>
 <script>
 (function(){{var v=document.getElementById('exVideo'),b=document.getElementById('exPlay');if(!v||!b)return;
 v.removeAttribute('controls');
-b.addEventListener('click',function(){{b.hidden=true;v.setAttribute('controls','');var p=v.play();if(p&&p.catch)p.catch(function(){{}});}});
-v.addEventListener('play',function(){{b.hidden=true;v.setAttribute('controls','');}});}})();
+function go(){{b.hidden=true;v.setAttribute('controls','');}}
+b.addEventListener('click',function(){{go();var p=v.play();if(p&&p.catch)p.catch(function(){{}});}});
+v.addEventListener('play',go);}})();
 </script>
 </body>
 </html>"""
