@@ -1894,13 +1894,15 @@ def build_404():
     write("404.html", html, slug="404.html", priority="0.1")
 
 def build_expect():
-    """expect.html, served at bartawindowwashing.com/expect: the video page
-    the visit-scheduled text links to (owner, December 2026). Dark and
-    simple on purpose (owner's pick after trying site-style versions): a
-    small logo, the homepage "What to Expect" video, and the same thing in
-    words. No site menu, no footer, no call buttons. noindex, so it stays
-    out of search and the sitemap. Every line is an existing Barta policy
-    (barta-brain section 5); nothing new promised."""
+    """expect.html, served at bartawindowwashing.com/expect: the page the
+    visit-scheduled text links to (owner, December 2026). White and simple,
+    no site menu and no call buttons, built like a post-booking page:
+    the "What to Expect" video first, then proof, the visit in words, the
+    guarantee, real reviews, common questions, a note from the owners, and
+    a plan offer for anyone not on one yet. noindex, so it stays out of
+    search and the sitemap. Every claim is an existing Barta policy or
+    site fact (barta-brain sections 4-5); nothing new promised. Reviews are
+    real Google reviews, name shortened like everywhere else on the site."""
     import hashlib
     depth = 0
     src = "assets/video/barta-ad.mp4"
@@ -1914,36 +1916,101 @@ def build_expect():
         ("Inside too?", "If we're cleaning interior windows, someone just needs to be home to let us in."),
         ("Arrival", "Your visit has an arrival window rather than an exact time. We'll be there within it."),
         ("The clean", "Everything we use is biodegradable and safe for kids, pets and plants."),
-        ("When we're done", "Payment is due once the job's finished, and plan members are billed automatically. If anything isn't right, we come back and re-clean it free."),
+        ("When we're done", "Payment is due once the job's finished, and plan members are billed automatically."),
     ]
     notes_html = "".join(
         f'<li><span class="ex-n">{i:02d}</span><div><h3>{t}</h3><p>{d}</p></div></li>'
         for i, (t, d) in enumerate(notes, 1))
+    reviews = [
+        ("The young men that came to wash our windows did a great job and were so respectful. "
+         "Communication was awesome as well. They let us know when they would be here and what to expect.", "Kris Larson"),
+        ("Showed up on scheduled date on time. Very respectful of property, good communication, great value!", "Jeff Johnson"),
+        ("Professional from start to finish! Gustov and Bennett did such a great job! Windows look amazing "
+         "and already scheduled to use them again in the Spring!", "Shelly Babusek"),
+    ]
+    star = icon("star")
+    reviews_html = "".join(
+        f'<figure class="ex-rev"><div class="ex-stars">{star * 5}</div><blockquote>{t}</blockquote>'
+        f'<figcaption>{C._review_name(n)} · Google review</figcaption></figure>'
+        for t, n in reviews)
+    faqs = [
+        ("Do I need to be home?", "Not for exterior cleaning. Just leave the gates unlocked so we can reach every window. For interior cleaning, someone needs to be home to let us in."),
+        ("What if something isn't perfect?", "Tell us and we'll come back and re-clean it, free. No forms, no hassle."),
+        ("How do I pay?", "Payment is due once the job's finished, and we accept all major cards. If you're on a plan, it's billed automatically."),
+        ("What if I need to reschedule?", "Just reply to our text at least 24 hours before your visit and we'll find a new time."),
+        ("Are you insured?", "Yes, we're fully insured in Minnesota. We're happy to send a certificate of insurance if you need one."),
+    ]
+    faq_html = "".join(
+        f'<details class="ex-faq"><summary>{q}<span aria-hidden="true">{icon("plus")}</span></summary><p>{a}</p></details>'
+        for q, a in faqs)
+    check = icon("check-circle")
+    plan_feats = "".join(f"<li>{check} {t}</li>" for t in [
+        "$100 off every cleaning", "3 exterior + 1 interior cleaning a year", "Unlimited touch-ups",
+        "7-Day Rain Guarantee", "Free hard water removal"])
     css = """<style>
-body.ex-page{background:#0e0e12;color:#fff}
-.ex-main{min-height:100vh;padding-bottom:56px}
-.ex-top{display:flex;justify-content:center;padding:26px 16px 4px}
-.ex-top img{width:132px;height:auto;display:block}
-.ex-hero{text-align:center;padding:22px 20px 0;max-width:760px;margin:0 auto}
-.ex-hero .ex-kicker{font:700 .8rem/1 var(--font-head);letter-spacing:.16em;text-transform:uppercase;color:#ff8a73;margin:0;max-width:none}
-.ex-hero h1{color:#fff;font-size:clamp(2.1rem,6.4vw,3.4rem);line-height:1.02;margin:12px 0 0;letter-spacing:-.02em}
-.ex-hero p{color:rgba(255,255,255,.66);font-size:1.05rem;margin:14px auto 0;max-width:30ch}
-.ex-video{position:relative;width:calc(100% - 32px);max-width:940px;margin:30px auto 0;padding:7px;border-radius:24px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);box-shadow:0 34px 90px -34px rgba(251,77,61,.55)}
+body.ex-page{background:#fff}
+.ex-main{padding-bottom:40px}
+.ex-top{display:flex;justify-content:center;padding:26px 16px 0}
+.ex-top img{width:128px;height:auto;display:block}
+.ex-hero{text-align:center;padding:24px 20px 0;max-width:760px;margin:0 auto}
+.ex-hero .ex-kicker{display:inline-flex;align-items:center;gap:7px;font:700 .8rem/1 var(--font-head);letter-spacing:.14em;text-transform:uppercase;color:var(--green);background:rgba(24,182,115,.09);padding:9px 14px;border-radius:var(--r-pill);margin:0}
+.ex-kicker svg{width:16px;height:16px}
+.ex-hero h1{font-size:clamp(2.1rem,6.4vw,3.5rem);margin:16px 0 0;max-width:none}
+.ex-hero h1 span{color:var(--blue-600)}
+.ex-hero .ex-sub{color:var(--slate-500);font-size:1.06rem;margin:14px auto 0;max-width:34ch;line-height:1.55}
+.ex-video{position:relative;width:calc(100% - 32px);max-width:940px;margin:28px auto 0;padding:7px;border-radius:24px;background:#fff;border:1px solid var(--line);box-shadow:0 30px 70px -28px rgba(251,77,61,.45),var(--sh-md)}
 .ex-video video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:18px;background:#000}
-.ex-play{position:absolute;inset:7px;border:0;padding:0;border-radius:18px;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.45));cursor:pointer;display:grid;place-items:center}
-.ex-ring{width:80px;height:80px;border-radius:50%;background:var(--grad-brand);display:grid;place-items:center;box-shadow:0 0 0 10px rgba(251,77,61,.22);animation:exPulse 2.2s ease-out infinite}
+.ex-play{position:absolute;inset:7px;border:0;padding:0;border-radius:18px;background:linear-gradient(180deg,rgba(0,0,0,0) 50%,rgba(0,0,0,.3));cursor:pointer;display:grid;place-items:center}
+.ex-ring{width:80px;height:80px;border-radius:50%;background:var(--grad-brand);display:grid;place-items:center;animation:exPulse 2.2s ease-out infinite}
 .ex-ring svg{width:30px;height:30px;margin-left:5px;color:#fff}
 .ex-play[hidden]{display:none}
 @keyframes exPulse{0%{box-shadow:0 0 0 0 rgba(251,77,61,.5)}100%{box-shadow:0 0 0 22px rgba(251,77,61,0)}}
 @media (prefers-reduced-motion:reduce){.ex-ring{animation:none}}
 @media (max-width:600px){.ex-ring{width:66px;height:66px}.ex-ring svg{width:24px;height:24px}}
-.ex-words{max-width:640px;margin:0 auto;padding:54px 20px 0}
-.ex-words h2{color:#fff;font-size:clamp(1.5rem,4.6vw,2rem);margin:0}
+.ex-proof{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;max-width:760px;margin:22px auto 0;padding:0 20px;list-style:none}
+.ex-proof li{display:inline-flex;align-items:center;gap:7px;font:700 .88rem/1.3 var(--font-head);color:var(--slate-700)}
+.ex-proof svg{width:17px;height:17px;color:var(--blue-600)}
+.ex-proof .ex-gold svg{color:var(--gold)}
+.ex-sec{max-width:640px;margin:0 auto;padding:60px 20px 0}
+.ex-sec > h2{font-size:clamp(1.55rem,4.6vw,2.1rem);margin:0}
+.ex-eyebrow{display:block;font:700 .76rem/1 var(--font-head);letter-spacing:.15em;text-transform:uppercase;color:var(--blue-700);margin-bottom:10px}
 .ex-list{list-style:none;margin:16px 0 0;padding:0}
-.ex-list li{display:grid;grid-template-columns:44px 1fr;gap:12px;padding:18px 0;border-top:1px solid rgba(255,255,255,.1)}
-.ex-n{font:800 .95rem/1.5 var(--font-head);color:#fb4d3d;letter-spacing:.04em}
-.ex-list h3{color:#fff;font-size:1.1rem;margin:0 0 4px}
-.ex-list p{color:rgba(255,255,255,.66);margin:0;line-height:1.55}
+.ex-list li{display:grid;grid-template-columns:44px 1fr;gap:12px;padding:18px 0;border-top:1px solid var(--line)}
+.ex-n{font:800 .95rem/1.5 var(--font-head);color:var(--blue-600);letter-spacing:.04em}
+.ex-list h3{font-size:1.1rem;margin:0 0 4px}
+.ex-list p{color:var(--slate-500);margin:0;line-height:1.55}
+.ex-promise{margin-top:22px;display:flex;gap:16px;align-items:center;padding:22px;border-radius:20px;background:var(--grad-brand);color:#fff;box-shadow:var(--sh-glow)}
+.ex-promise svg{flex:none;width:40px;height:40px}
+.ex-promise strong{display:block;font:800 1.2rem/1.2 var(--font-head);color:#fff}
+.ex-promise p{margin:4px 0 0;color:rgba(255,255,255,.92);line-height:1.45}
+.ex-revs{display:grid;gap:12px;margin-top:18px}
+.ex-rev{margin:0;padding:20px 22px;border:1px solid var(--line);border-radius:18px;background:var(--mist)}
+.ex-stars{display:flex;gap:2px;color:var(--gold)}
+.ex-stars svg{width:16px;height:16px}
+.ex-rev blockquote{margin:10px 0 0;color:var(--ink);line-height:1.55}
+.ex-rev figcaption{margin-top:10px;font:700 .84rem/1 var(--font-head);color:var(--slate-500)}
+.ex-faqs{margin-top:14px;border-top:1px solid var(--line)}
+.ex-faq{border-bottom:1px solid var(--line)}
+.ex-faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:18px 0;font:800 1.06rem/1.3 var(--font-head);color:var(--ink)}
+.ex-faq summary::-webkit-details-marker{display:none}
+.ex-faq summary span{flex:none;width:28px;height:28px;border-radius:50%;background:var(--mist);display:grid;place-items:center;color:var(--blue-600);transition:transform .25s}
+.ex-faq summary span svg{width:16px;height:16px}
+.ex-faq[open] summary span{transform:rotate(45deg)}
+.ex-faq p{margin:0 0 18px;color:var(--slate-500);line-height:1.55}
+.ex-note{display:grid;gap:16px}
+.ex-note img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:18px;display:block}
+.ex-note p{margin:0;color:var(--slate-700);line-height:1.6;font-size:1.04rem}
+.ex-sign{font:800 1.05rem/1.2 var(--font-head);color:var(--ink)}
+.ex-sign small{display:block;font:600 .84rem/1.4 var(--font-body);color:var(--slate-500);margin-top:2px}
+.ex-plan{position:relative;padding:28px 24px;border-radius:24px;border:1.5px solid var(--blue-600);background:#fff;box-shadow:0 24px 60px -30px rgba(251,77,61,.5)}
+.ex-plan-badge{position:absolute;top:-13px;left:24px;background:var(--grad-brand);color:#fff;font:800 .72rem/1 var(--font-head);letter-spacing:.1em;text-transform:uppercase;padding:8px 12px;border-radius:var(--r-pill)}
+.ex-plan h2{font-size:clamp(1.45rem,4.2vw,1.9rem);margin:6px 0 0}
+.ex-plan > p{color:var(--slate-500);margin:10px 0 0;line-height:1.55}
+.ex-plan ul{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
+.ex-plan li{display:flex;gap:10px;align-items:center;color:var(--slate-700)}
+.ex-plan li svg{width:20px;height:20px;color:var(--green);flex:none}
+.ex-plan .ex-how{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font:700 .98rem/1.45 var(--font-head);color:var(--ink)}
+.ex-foot{text-align:center;color:var(--slate-400);font-size:.84rem;padding:54px 20px 0}
 </style>"""
     html = C.head(
         title=seo_title("What to Expect on Service Day"),
@@ -1954,12 +2021,14 @@ body.ex-page{background:#0e0e12;color:#fff}
     html = html.replace("\n<body>\n", '\n<body class="ex-page">\n', 1)
     html += f"""
 <main id="main" class="ex-main">
-  <header class="ex-top"><img src="assets/img/logo-bww-white.png" alt="{BIZ['name']}" width="132" height="36"></header>
+  <header class="ex-top"><img src="assets/img/logo-bww.png" alt="{BIZ['name']}" width="128" height="35"></header>
+
   <section class="ex-hero">
-    <p class="ex-kicker">You're booked</p>
-    <h1>What to expect on service day</h1>
-    <p>A quick 45-second look at how we take care of your home.</p>
+    <p class="ex-kicker">{icon('check-circle')} You're booked</p>
+    <h1>Here's exactly what happens <span>on service day</span></h1>
+    <p class="ex-sub">Watch this 45-second video first. It answers most questions before you have them.</p>
   </section>
+
   <div class="ex-video">
     <video id="exVideo" controls playsinline preload="metadata" poster="assets/video/barta-ad-poster.jpg?v={vfp}"
       src="{src}?v={vfp}" aria-label="What to expect on service day with {BIZ['name']}"></video>
@@ -1967,10 +2036,56 @@ body.ex-page{background:#0e0e12;color:#fff}
       <span class="ex-ring"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg></span>
     </button>
   </div>
-  <section class="ex-words">
+
+  <ul class="ex-proof">
+    <li class="ex-gold">{star} {BIZ['rating']} from {BIZ['review_count']} Google reviews</li>
+    <li>{icon('award')} Best of Delano 2026</li>
+    <li>{icon('shield')} Fully insured</li>
+    <li>{icon('heart')} Family-owned</li>
+  </ul>
+
+  <section class="ex-sec">
+    <span class="ex-eyebrow">Your visit</span>
     <h2>The short version</h2>
     <ol class="ex-list">{notes_html}</ol>
+    <div class="ex-promise">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+      <div><strong>100% Satisfaction Guarantee</strong><p>If anything isn't right, we come back and re-clean it free. No forms, no hassle.</p></div>
+    </div>
   </section>
+
+  <section class="ex-sec">
+    <span class="ex-eyebrow">From your neighbors</span>
+    <h2>What it's like having us out</h2>
+    <div class="ex-revs">{reviews_html}</div>
+  </section>
+
+  <section class="ex-sec">
+    <span class="ex-eyebrow">Good to know</span>
+    <h2>Common questions</h2>
+    <div class="ex-faqs">{faq_html}</div>
+  </section>
+
+  <section class="ex-sec">
+    <span class="ex-eyebrow">A note from us</span>
+    <div class="ex-note">
+      <img src="assets/img/team-barta-brothers-960w.jpg" alt="Alex and Jacob Barta, the brothers who own {BIZ['name']}" width="1200" height="800" loading="lazy" decoding="async">
+      <p>Thanks for trusting us with your home. We started Barta in 2024 as brothers, and we still run it ourselves. We want this to be the easiest thing on your to-do list, so if anything about your visit isn't right, just tell us and we'll make it right.</p>
+      <div class="ex-sign">Alex &amp; Jacob Barta<small>Owners, {BIZ['name']}</small></div>
+    </div>
+  </section>
+
+  <section class="ex-sec">
+    <div class="ex-plan">
+      <span class="ex-plan-badge">Not on a plan yet?</span>
+      <h2>Never think about your windows again</h2>
+      <p>Quarterly is our most popular plan. We come back every season, and you save on every visit.</p>
+      <ul>{plan_feats}</ul>
+      <p class="ex-how">Ask your technician on service day, or just reply "Quarterly" to our text.</p>
+    </div>
+  </section>
+
+  <p class="ex-foot">{BIZ['name']} · Delano, MN</p>
 </main>
 <script>
 (function(){{var v=document.getElementById('exVideo'),b=document.getElementById('exPlay');if(!v||!b)return;
