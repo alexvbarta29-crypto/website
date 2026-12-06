@@ -1931,16 +1931,16 @@ def build_expect():
         f'<div><h3>{t}</h3><p>{d}</p></div></div>' for k, t, d in tips)
     sms = "sms:" + BIZ["phone_href"]
     css = """<style>
-.ex-page{background:#0e0e12;color:#fff;min-height:100vh}
+.ex-page{background:#fff;color:var(--ink);min-height:100vh}
 .ex-top{display:flex;justify-content:center;padding:22px 16px 6px}
 .ex-top img{width:150px;height:auto}
 .ex-hero{text-align:center;padding:18px 16px 0;max-width:940px;margin-inline:auto}
-.ex-eyebrow{display:inline-flex;gap:8px;align-items:center;font:600 .8rem/1 var(--font-body);letter-spacing:.14em;text-transform:uppercase;color:#ff9b86;background:rgba(251,77,61,.12);border:1px solid rgba(251,77,61,.3);padding:8px 14px;border-radius:999px}
-.ex-eyebrow i{width:7px;height:7px;border-radius:50%;background:#fb4d3d;box-shadow:0 0 0 4px rgba(251,77,61,.2)}
-.ex-hero h1{color:#fff;font-size:clamp(2rem,6.4vw,3.4rem);line-height:1.02;margin:16px 0 10px;letter-spacing:-.02em}
+.ex-eyebrow{display:inline-flex;gap:8px;align-items:center;font:700 .8rem/1 var(--font-body);letter-spacing:.14em;text-transform:uppercase;color:#12945c;background:rgba(24,182,115,.1);border:1px solid rgba(24,182,115,.3);padding:8px 14px;border-radius:999px}
+.ex-eyebrow i{width:7px;height:7px;border-radius:50%;background:#18b673;box-shadow:0 0 0 4px rgba(24,182,115,.2)}
+.ex-hero h1{color:var(--ink);font-size:clamp(2rem,6.4vw,3.4rem);line-height:1.02;margin:16px 0 10px;letter-spacing:-.02em}
 .ex-hero h1 em{font-style:normal;color:#fb4d3d}
-.ex-hero p{color:rgba(255,255,255,.72);font-size:1.05rem;margin:0 auto;max-width:520px}
-.ex-video{position:relative;max-width:940px;width:calc(100% - 32px);margin:26px auto 0;padding:8px;border-radius:26px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);box-shadow:0 30px 80px -30px rgba(251,77,61,.45)}
+.ex-hero p{color:var(--slate-500);font-size:1.05rem;margin:0 auto;max-width:520px}
+.ex-video{position:relative;max-width:940px;width:calc(100% - 32px);margin:26px auto 0;padding:8px;border-radius:26px;background:#fff;border:1px solid var(--line);box-shadow:0 30px 70px -28px rgba(251,77,61,.4),var(--sh-md)}
 .ex-video video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:19px;background:#000}
 .ex-play{position:absolute;inset:8px;border:0;border-radius:19px;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.55));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;cursor:pointer;color:#fff;font:600 .95rem/1 var(--font-body)}
 .ex-play span.ring{width:84px;height:84px;border-radius:50%;background:#fb4d3d;display:grid;place-items:center;box-shadow:0 0 0 10px rgba(251,77,61,.25);animation:exPulse 2s ease-out infinite}
@@ -1949,25 +1949,25 @@ def build_expect():
 @keyframes exPulse{0%{box-shadow:0 0 0 0 rgba(251,77,61,.55)}100%{box-shadow:0 0 0 22px rgba(251,77,61,0)}}
 @media (prefers-reduced-motion:reduce){.ex-play span.ring{animation:none}}
 .ex-sec{max-width:940px;margin:0 auto;padding:46px 16px 0}
-.ex-sec h2{color:#fff;font-size:clamp(1.5rem,4.4vw,2.1rem);margin:0 0 18px;text-align:center}
+.ex-sec h2{color:var(--ink);font-size:clamp(1.5rem,4.4vw,2.1rem);margin:0 0 18px;text-align:center}
 .ex-tips{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 @media (max-width:640px){.ex-tips{grid-template-columns:1fr}}
-.ex-tip{display:flex;gap:14px;align-items:flex-start;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:18px}
-.ex-tip-ic{flex:none;width:42px;height:42px;border-radius:12px;background:rgba(251,77,61,.14);color:#ff8a73;display:grid;place-items:center}
+.ex-tip{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1px solid var(--line);box-shadow:var(--sh-sm);border-radius:18px;padding:18px}
+.ex-tip-ic{flex:none;width:42px;height:42px;border-radius:12px;background:rgba(251,77,61,.1);color:#fb4d3d;display:grid;place-items:center}
 .ex-tip-ic svg{width:22px;height:22px}
-.ex-tip h3{color:#fff;font-size:1.08rem;margin:0 0 4px}
-.ex-tip p{color:rgba(255,255,255,.68);margin:0;font-size:.96rem;line-height:1.45}
+.ex-tip h3{color:var(--ink);font-size:1.08rem;margin:0 0 4px}
+.ex-tip p{color:var(--slate-500);margin:0;font-size:.96rem;line-height:1.45}
 .ex-promise{margin-top:14px;border-radius:18px;padding:20px 22px;background:linear-gradient(135deg,#fb4d3d,#ff6a3d);display:flex;gap:14px;align-items:center}
 .ex-promise strong{display:block;color:#fff;-webkit-text-fill-color:#fff;background:none;font:700 1.15rem/1.2 var(--font-head)}
 .ex-promise p{margin:3px 0 0;color:rgba(255,255,255,.92);font-size:.96rem}
 .ex-promise svg{flex:none;width:34px;height:34px}
 .ex-contact{text-align:center;padding:46px 16px 40px;max-width:560px;margin:0 auto}
-.ex-contact p{color:rgba(255,255,255,.7);margin:0 0 18px}
+.ex-contact p{color:var(--slate-500);margin:0 0 18px}
 .ex-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .ex-btns .btn{min-width:150px;justify-content:center}
-.ex-btns a.btn.ex-btn-ghost,.ex-btns a.btn.ex-btn-ghost:visited{background:transparent!important;background-image:none!important;border:1.5px solid rgba(255,255,255,.45)!important;color:#fff!important;-webkit-text-fill-color:#fff}
-.ex-foot{text-align:center;color:rgba(255,255,255,.4);font-size:.85rem;padding:0 16px 34px}
-.ex-foot a{color:rgba(255,255,255,.6)}
+.ex-btns a.btn.ex-btn-ghost,.ex-btns a.btn.ex-btn-ghost:visited{background:transparent!important;background-image:none!important;border:1.5px solid var(--ink)!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink)}
+.ex-foot{text-align:center;color:var(--slate-400);font-size:.85rem;padding:0 16px 34px}
+.ex-foot a{color:var(--slate-500)}
 </style>"""
     html = C.head(
         title=seo_title("What to Expect on Service Day"),
@@ -1978,7 +1978,7 @@ def build_expect():
     html = html.replace("\n<body>\n", '\n<body class="ex-page">\n', 1)
     html += f"""
 <main id="main">
-  <header class="ex-top"><a href="index.html"><img src="assets/img/logo-bww-white.png" alt="{BIZ['name']}" width="150" height="41"></a></header>
+  <header class="ex-top"><a href="index.html"><img src="assets/img/logo-bww.png" alt="{BIZ['name']}" width="150" height="41"></a></header>
   <section class="ex-hero">
     <span class="ex-eyebrow"><i></i> You're on the schedule</span>
     <h1>Here's what to expect <em>on service day</em></h1>
@@ -2002,7 +2002,7 @@ def build_expect():
   </section>
 
   <section class="ex-contact">
-    <h2 style="color:#fff;font-size:clamp(1.4rem,4vw,1.9rem);margin:0 0 8px">Questions or need to move it?</h2>
+    <h2 style="color:var(--ink);font-size:clamp(1.4rem,4vw,1.9rem);margin:0 0 8px">Questions or need to move it?</h2>
     <p>Call or text us anytime. If you need to reschedule, just give us 48 hours notice.</p>
     <div class="ex-btns">
       <a class="btn" href="tel:{BIZ['phone_href']}">{icon('phone')} Call</a>
