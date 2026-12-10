@@ -137,3 +137,16 @@ test("CRM dual-write: off without the CRM's setup; a thrown Rotor call still fai
   globalThis.fetch = async () => { throw new TypeError("fetch failed"); };
   await assert.rejects(handler(new Request("http://localhost/api/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: "Ctx Person", phone: "7635550106" }) }), ctx), TypeError);
 });
+
+test("an address without a house number is refused", async () => {
+  for (const street of ["Main St", "County Road 30", "Oak Ln, Delano"]) {
+    const res = await post({ name: "Pat Doe", phone: "7635550100", address_street: street,
+      address_city: "Delano", address_state: "MN", address_zip: "55328" });
+    assert.equal(res.status, 400, street);
+  }
+  for (const street of ["123 Main St", "12B Oak Ln", "N1234 County Rd 30"]) {
+    const res = await post({ name: "Pat Doe", phone: "7635550100", address_street: street,
+      address_city: "Delano", address_state: "MN", address_zip: "55328" });
+    assert.notEqual(res.status, 400, street);
+  }
+});

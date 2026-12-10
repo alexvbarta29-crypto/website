@@ -116,6 +116,10 @@ export default async (req, context) => {
   const city = clean(data.address_city);
   const zip = clean(data.address_zip);
   const hasAddress = Boolean(street1 || city || zip);
+  // The forms require the street line to start with a house number (owner,
+  // December 2026); this catches anything that slips past them.
+  if (street1 && !/^\s*[a-z]?\d+[a-z]?(?=[\s,-]|$)/i.test(street1))
+    return Response.json({ error: "Please include the house number in the address." }, { status: 400 });
   const state = clean(data.address_state) || (hasAddress ? "MN" : "");
   const country = clean(data.address_country) || (hasAddress ? "US" : "");
 

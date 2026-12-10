@@ -1757,3 +1757,7 @@ html.js .rv-row .rv-card.reveal { opacity: 1; transform: none; }
    hero-locked class together, so in-app browsers that resize the page as
    their toolbars slide can't stretch the page-top photo mid-scroll. */
 html.hero-locked .hero-photo-full, html.hero-locked .svc-hero { min-height: var(--hero-lock); }
+
+/* "Please add your house number" under an address field (main.js). */
+.addr-houseno-note { margin-top: 8px; color: var(--blue-700); font-weight: 600; }
+.addr-houseno-note[hidden] { display: none; }

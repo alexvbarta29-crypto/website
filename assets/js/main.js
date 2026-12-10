@@ -829,6 +829,33 @@
          field has sibling city/zip inputs (the quote wizard), the picked
          suggestion's structured address also fills those in, confirming
          the town is a real, geocodable place. ---- */
+  /* Every address needs its house number (owner, December 2026: quotes were
+     arriving as just a street). The street line must start with one —
+     "123 Main St", "12B Oak Ln", or a rural "N1234 County Rd" — before a
+     suggestion, "use as typed", the next quote step or submit accepts it. */
+  const hasHouseNo = (s) => /^\s*[a-z]?\d+[a-z]?(?=[\s,-]|$)/i.test(s || "");
+  const houseNoNote = (input) => {
+    const wrap = input.closest(".addr-field") || input.parentElement;
+    let note = wrap.querySelector(".addr-houseno-note");
+    if (!note) {
+      note = document.createElement("p");
+      note.className = "form-note addr-houseno-note";
+      note.setAttribute("role", "alert");
+      note.textContent = "Please add your house number to the start of the address, for example 123 Main St.";
+      wrap.appendChild(note);
+    }
+    return note;
+  };
+  // Shows the note and puts the cursor at the start of the field, ready for
+  // the number. Returns true when the address is missing its number.
+  const needsHouseNo = (input) => {
+    if (!input || !input.value.trim() || hasHouseNo(input.value)) return false;
+    houseNoNote(input).hidden = false;
+    input.focus();
+    try { input.setSelectionRange(0, 0); } catch (e) { /* not a text input */ }
+    return true;
+  };
+
   $$("input[data-address-input]").forEach((input) => {
     // Open the Nominatim connection on first focus — comfortably ahead of
     // the first keystroke's request. It used to sit permanently in every
@@ -942,6 +969,21 @@
     };
     const pick = (r, houseNo) => {
       const { addr, road, cityName, st, short } = describe(r, houseNo);
+      // A street with no house number (the visitor hasn't typed one yet):
+      // fill the street and town in, but don't accept it until the number
+      // goes on the front.
+      if (!hasHouseNo(road)) {
+        input.value = road || r.display_name;
+        if (streetField) streetField.value = "";
+        if (cityField) cityField.value = cityName || cityField.value;
+        if (zipField) zipField.value = addr.postcode || zipField.value;
+        if (stateField) stateField.value = st || stateField.value;
+        if (verified) verified.value = "no";
+        prevLen = input.value.length;
+        close();
+        needsHouseNo(input);
+        return;
+      }
       input.value = streetField ? (short || r.display_name) : (road || r.display_name);
       if (streetField) streetField.value = road;
       if (cityField) cityField.value = cityName || cityField.value;
@@ -973,6 +1015,7 @@
       li.textContent = "Use “" + typed + "” as typed";
       li.addEventListener("pointerdown", (e) => {
         e.preventDefault();
+        if (!hasHouseNo(typed)) { close(); needsHouseNo(input); return; }
         input.value = typed;
         if (streetField) streetField.value = "";
         if (verified) verified.value = "typed";
@@ -1075,6 +1118,8 @@
     input.addressResolve = autoResolve;
     let prevLen = 0;
     input.addEventListener("input", (ev) => {
+      const note = input.closest(".addr-field") && input.closest(".addr-field").querySelector(".addr-houseno-note");
+      if (note && hasHouseNo(input.value)) note.hidden = true;
       if (verified && verified.value !== "no") announce("address:cleared", {});
       if (verified) verified.value = "no";
       if (streetField) streetField.value = "";
@@ -1175,6 +1220,7 @@
       // OpenStreetMap doesn't know every house number, and a visitor who
       // can't submit is a lost customer. The prompt shows once; a second
       // click on submit goes through with the address as typed.
+      if (needsHouseNo(form.querySelector("[data-address-input]"))) return;
       const addrVerified = form.querySelector("[data-address-verified]");
       const addrStatus = form.querySelector("[data-address-status]");
       if (addrVerified && addrVerified.value === "no") {
@@ -1287,6 +1333,7 @@
       if (svcChecks.length) svcChecks.forEach((c) => c.setCustomValidity(""));
 
       const addrInput = panel.querySelector("[data-address-input]");
+      if (needsHouseNo(addrInput)) return false;
       if (addrInput) {
         const verified = panel.querySelector("[data-address-verified]");
         const status = panel.querySelector("[data-address-status]");
