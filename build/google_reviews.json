@@ -1,8 +1,16 @@
 {
- "count": 169,
+ "count": 170,
  "rating": 5.0,
- "updated": "2026-12-02T05:51:47.578Z",
+ "updated": "2026-12-20T18:31:15.511Z",
  "reviews": [
+  {
+   "id": "5ae6b946e1",
+   "name": "Aili Nelson",
+   "stars": 5,
+   "text": "Great work at a great price! And the BEST service! They were friendly, fast, and made the process so easy. My Christmas lights look perfect! I can't recommend them enough and will definitely be using them again!",
+   "created": "2026-12-20T16:46:27.125902Z",
+   "reply": null
+  },
   {
    "id": "b7ae191f2d",
    "name": "Steve Schmit",
