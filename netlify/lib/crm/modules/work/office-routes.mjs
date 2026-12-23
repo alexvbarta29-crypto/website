@@ -22,8 +22,9 @@ import { InputError, NotFoundError, ConflictError, ExistsError } from "../../cor
 import { techView, TECH_WINDOW } from "../../core/perms.mjs";
 import { keySafe } from "../../core/text.mjs";
 import { getSetting } from "../../../crm-store.mjs";
+import { lineTotal } from "../../core/money.mjs";
 import { OPEN_JOB, OPEN_VISIT, VISIT_STATES } from "./states.mjs";
-import { JOB_KINDS, WINDOW_TYPES, MAX_ASSIGNEES, DEFAULT_WINDOW } from "./types.mjs";
+import { JOB_KINDS, NOT_BILLABLE, WINDOW_TYPES, MAX_ASSIGNEES, DEFAULT_WINDOW, jobTotals } from "./types.mjs";
 import {
   createJobs, createVisit, changeVisit, cancelJob, reopenJob, completeJob, syncJob, liveContact, placeOf, W, workSettings, typesOfLines, refreshVisits,
 } from "./office.mjs";
@@ -411,6 +412,13 @@ const newJob = async (ctx) => {
     ...(b.billable !== undefined ? { billable: b.billable === true } : {}),
     ...(checklistKey ? { checklist_key: checklistKey } : {}), ...(isId(b.sold_by, "user") ? { sold_by: b.sold_by } : {}),
   };
+  // the smallest job (Settings → Job rules): a billable one made by hand; a touch-up or a warranty visit is free on purpose
+  const floor = (await getSetting("own_rules").catch(() => null) || {}).min_job_cents || 0;
+  const billable = spec.billable !== false && !NOT_BILLABLE.includes(spec.kind);
+  if (floor > 0 && billable && lines.length) {
+    const sum = jobTotals(lines.map((l) => ({ ...l, total_cents: Number.isSafeInteger(l.total_cents) ? l.total_cents : lineTotal(l) })), spec.discounts).total_cents;
+    if (sum < floor) throw new InputError(`Your smallest job is $${(floor / 100).toFixed(2)}. Add to it, or change the rule in Settings.`, "lines");
+  }
   const cid = clientId(b) || newId("event").slice(3);
   const [id] = await createJobs([spec], `newjob--${cid}`, "manual", ctx);
   let visit = null;

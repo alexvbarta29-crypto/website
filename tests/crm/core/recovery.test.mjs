@@ -149,7 +149,7 @@ test("an approval whose queue write failed runs once: approving again queues it,
 
 test("a restore never moves a step's marker back: a step done after the snapshot does not run again", async () => {
   pin("2026-11-17T09:00:00Z");     // 03:00 in Delano
-  await scope(() => Q.enqueue("fixture.remind", { type: "contact", id: "ct_0000000000000000000a" }, {}, new Date(), { ns: "done", scope: "fixture.remind", key: "ct_0000000000000000000a--1" }, { data: { defer: true }, kick: false }));
+  await scope(() => Q.enqueue("fixture.remind", { type: "contact", id: "ct_0000000000000000000a" }, {}, new Date("2026-11-17T09:00:00Z"), { ns: "done", scope: "fixture.remind", key: "ct_0000000000000000000a--1" }, { data: { defer: true }, kick: false }));
   await W.runOnce("fast", { deploy });                       // deferred to 08:00: marker claimed
   const mk = "done/fixture.remind/ct_0000000000000000000a--1";
   assert.equal(S.data.json(mk).state, "claimed");

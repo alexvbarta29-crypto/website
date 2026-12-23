@@ -247,6 +247,10 @@ async function lookUp(ctx, lng, lat) {
   catch (e) { return { address: null, why: "failed" }; }
 }
 
+// "What they said" (a no at the door): any that fit; read back by saidIn().
+const saidField = (on = []) => ((S.start.objections || []).length ? html`<fieldset class="field"><legend>What they said, if it's a no</legend><div class="chips">${S.start.objections.map((x) => html`<label class="chip mp-said"><input type="checkbox" name="said" ${attrs({ value: x, checked: on.includes(x) })}><span>${x}</span></label>`)}</div></fieldset>` : "");
+const saidIn = (form) => [...form.querySelectorAll("[name=said]:checked")].map((x) => x.value);
+
 function newPin(ctx, lng, lat) {
   const st = { address: null, source: null, looking: true, details: false, saved: null };
   const say = () => (st.address ? addressLine(st.address) : st.looking ? "Finding the address…"
@@ -258,11 +262,12 @@ function newPin(ctx, lng, lat) {
     ${typeGrid(S.start.types)}
     <form class="mp-details" data-details ${attrs({ hidden: !st.details })}>
       <label class="field"><span>Note</span><textarea name="note" rows="2" maxlength="1000" placeholder="Talked to the owner, two stories, wants gutters too"></textarea></label>
+      ${saidField()}
       ${field({ label: "Go back on", name: "follow_up_on", type: "date" })}
       ${addrFields(st.address || {})}
       <p class="small muted">Pick the pin type above to save.</p>
     </form>
-    ${st.details ? "" : html`<button type="button" class="btn block mp-more-btn" data-details-open>Details: note, go-back date, address</button>`}`;
+    ${st.details ? "" : html`<button type="button" class="btn block mp-more-btn" data-details-open>Details: what they said, note, go-back date, address</button>`}`;
   const s = sheet({
     title: "New pin",
     body: body(),
@@ -277,6 +282,7 @@ function newPin(ctx, lng, lat) {
         const changedTyped = typed && (!st.address || typed.street1 !== st.address.street1 || typed.city !== st.address.city || typed.zip !== st.address.zip);
         const body2 = {
           lat: Math.round(lat * 1e6) / 1e6, lng: Math.round(lng * 1e6) / 1e6, type_key: b.dataset.type,
+          ...(form && st.details && saidIn(form).length ? { objections: saidIn(form) } : {}),
           ...(v.note ? { note: v.note } : {}), ...(v.follow_up_on ? { follow_up_on: v.follow_up_on } : {}),
           ...(typed ? { address: typed, address_source: changedTyped ? "typed" : "reverse" } : st.address ? { address: st.address, address_source: "reverse" } : {}),
         };
@@ -347,6 +353,7 @@ async function openPin(ctx, id) {
       <div class="mp-acts"><button type="button" class="btn primary" data-mode="again">Knocked again</button><button type="button" class="btn" data-mode="change">Change type</button></div>`;
     return html`${head()}
       ${p.note ? html`<p class="mp-note-text">${p.note}</p>` : ""}
+      ${(p.objections || []).length ? html`<p class="small"><strong>They said:</strong> ${p.objections.join(", ")}</p>` : ""}
       ${p.follow_up_on ? html`<p class="small"><strong>Go back:</strong> ${dateShort(p.follow_up_on)}</p>` : ""}
       ${p.territories && p.territories.length ? html`<p class="small muted">Area: ${p.territories.map((x) => x.name).join(", ")}</p>` : ""}
       <div class="section-h">Knocks</div>${knockList(p)}
@@ -361,6 +368,7 @@ async function openPin(ctx, id) {
   };
   const edit = () => html`<form data-edit>
       <label class="field"><span>Note</span><textarea name="note" rows="3" maxlength="1000">${(p && p.note) || ""}</textarea></label>
+      ${saidField((p && p.objections) || [])}
       ${field({ label: "Go back on", name: "follow_up_on", type: "date", value: (p && p.follow_up_on) || "", hint: "Leave empty for no date." })}
       ${addrFields((p && p.address) || {})}
       <div class="btn-row"><button type="button" class="btn" data-mode="view">Cancel</button><button type="submit" class="btn primary">Save</button></div>
@@ -428,7 +436,7 @@ async function openPin(ctx, id) {
         busy(btn, true);
         try {
           const address = v.street1 || v.city || v.zip ? { street1: v.street1, city: v.city, zip: v.zip, state: (p && p.address && p.address.state) || "MN" } : null;
-          await patch({ note: v.note || "", follow_up_on: v.follow_up_on || null, address, address_source: "typed" });
+          await patch({ note: v.note || "", objections: saidIn(form), follow_up_on: v.follow_up_on || null, address, address_source: "typed" });
           toast("Saved");
           s.close();
         } catch (err) { busy(btn, false); showError(form, err); }

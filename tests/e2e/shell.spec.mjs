@@ -46,7 +46,7 @@ const menuProblems = (f) => f.evaluate(() => [
   ...[...document.querySelectorAll(".fm-sheet .fm-l, .fm-sheet .fm-tl")].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => `cut off: ${e.textContent}`),
 ]);
 
-const KEYS = ["home", "inbox", "schedule", "customers", "leads", "pipelines", "dialer", "service", "financials", "tasks", "map", "analytics", "marketing"];
+const KEYS = ["home", "inbox", "schedule", "customers", "leads", "pipelines", "dialer", "service", "financials", "tasks", "crew", "map", "analytics", "marketing"];
 const secTabs = (f) => f.$$eval('#subnav [data-seg="sec"]', (els) => els.map((e) => [e.dataset.key, e.getAttribute("aria-selected")]));
 const sheetGone = (f) => f.waitForFunction(() => !document.querySelector(".sheet"), null, { timeout: 5000 });
 
@@ -67,7 +67,7 @@ for (const device of ["iphone13", "iphonese"]) {
         assert.equal(await f.textContent(".fm-sheet .sheet-head h2"), "Menu");
         assert.equal(await f.$eval(".fm-sheet .sheet-head h2", (e) => parseFloat(getComputedStyle(e).fontSize)), 34, "the large title");
         assert.deepEqual(await f.$$eval(".fm-sheet .fm-acts .rnd", (els) => els.map((e) => e.getAttribute("aria-label"))), ["Help", theme === "light" ? "Switch to dark" : "Switch to light", "Olive Owner: account"], "Help, Light or dark, the person");
-        assert.deepEqual(await f.$$eval(".fm-sheet .fm-grp", (els) => els.map((g) => [...g.querySelectorAll(".fm-l, .fm-tl")].map((e) => e.textContent))), [["Home", "Schedule", "Inbox", "Customers", "Leads"], ["Jobs", "Quotes", "Invoices", "Plans"], ["Pipelines", "Power Dialer", "Requests", "Tasks"], ["Payments", "Payouts", "Payroll", "Expenses"], ["Leaderboard", "Map", "Reports", "Automations"], ["Campaigns", "Reviews", "Templates", "QR codes"], ["Tab bar", "Settings"]]);
+        assert.deepEqual(await f.$$eval(".fm-sheet .fm-grp", (els) => els.map((g) => [...g.querySelectorAll(".fm-l, .fm-tl")].map((e) => e.textContent))), [["Home", "Schedule", "Inbox", "Customers", "Leads"], ["Jobs", "Quotes", "Invoices", "Plans"], ["Pipelines", "Power Dialer", "Requests", "Tasks"], ["Payments", "Payouts", "Payroll", "Expenses"], ["Leaderboard", "Crew", "Map", "Reports", "Automations"], ["Campaigns", "Reviews", "Templates", "QR codes"], ["Tab bar", "Settings"]]);
         assert.deepEqual(await f.$$eval(".fm-sheet .fm-cap", (els) => els.map((e) => e.textContent)), ["Sales", "Money", "Marketing"]);
         assert.deepEqual([...new Set(await f.$$eval(".fm-sheet [data-fm-sec]", (els) => els.map((e) => e.dataset.fmSec)))].sort(), [...KEYS].sort(), "every section of SECTIONS is in it");
         assert.equal(await f.getAttribute('.fm-sheet .fm-row[href="#/today"]', "aria-current"), "page", "Home is the current row");
@@ -169,7 +169,7 @@ for (const device of ["iphone13", "iphonese"]) {
         await f.click("#top-rnd [data-sec-more]");
         await f.waitForSelector(".sheet.on .rs-act");
         assert.match(await f.textContent(".sheet.on .sheet-head h2"), /Service/);
-        assert.deepEqual(await f.$$eval(".sheet.on .rs-act-l", (els) => els.map((e) => e.textContent)), ["Light Studio"]);
+        assert.deepEqual(await f.$$eval(".sheet.on .rs-act-l", (els) => els.map((e) => e.textContent)), ["Light Studio", "Repeating jobs"]);
         assert.deepEqual(await screenProblems(f), []);
         await f.click(".sheet.on [data-sheet-x]");
         await sheetGone(f);
@@ -370,7 +370,7 @@ test("on a desk (1440): the sidebar is the sections in the Menu's order; a row o
     try {
       assert.equal(await f.isVisible("#tabs"), false);
       assert.equal(await f.isVisible("#top-bar"), false, "the desk's own header: search, New, the person");
-      assert.deepEqual(await f.$$eval("#side .side-main", (els) => els.map((g) => [...g.querySelectorAll(".sl")].map((e) => e.textContent))), [["Home", "Schedule", "Inbox", "Customers", "Leads"], ["Service", "Financials"], ["Pipelines", "Power Dialer", "Tasks"], ["Map", "Analytics", "Marketing"]], "the Menu's order");
+      assert.deepEqual(await f.$$eval("#side .side-main", (els) => els.map((g) => [...g.querySelectorAll(".sl")].map((e) => e.textContent))), [["Home", "Schedule", "Inbox", "Customers", "Leads"], ["Service", "Financials"], ["Pipelines", "Power Dialer", "Tasks"], ["Crew", "Map", "Analytics", "Marketing"]], "the Menu's order");
       assert.equal(await f.$("#side .side-grp, #side .side-h"), null, "nothing to fold");
       await f.click('#side [data-sec="financials"]');
       await settled(f, { hash: "#/invoices" });

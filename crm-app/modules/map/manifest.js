@@ -12,6 +12,7 @@ export default {
     { path: "/knock", load: () => import("./knock.js"), title: "Door to door", perm: "canvass:use", parent: "/today" },
     // "Map" as a top-level screen (a tab the person pins, the bar's switcher): no parent, no back arrow
     { path: "/map", load: () => import("./knock.js"), title: "Map", perm: "canvass:use" },
+    { path: "/map/measure", load: () => import("./measure.js"), title: "Measure", perm: "canvass:use", parent: "/map" },
     { path: "/knock/report", load: () => import("./report.js"), title: "Door-to-door report", perm: "canvass:use", parent: "/knock", skeleton: "list" },
     { path: "/knock/areas", load: () => import("./areas.js"), title: "Areas", perm: "canvass:use", parent: "/knock", skeleton: "list" },
     { path: "/team-map", load: () => import("./team.js"), title: "Team map", perm: "team_map:read", parent: "/today" },

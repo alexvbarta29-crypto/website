@@ -782,6 +782,8 @@ export default {
       [jobVisit(s) && OPEN_VISIT.includes(jobVisit(s).status) && (c.write || (ctx.user && (jobVisit(s).assignee_ids || []).includes(ctx.user.id))) && { label: "A note on the visit", icon: "edit", run: () => noteSheet(ctx, jobVisit(s).id), data: { "v-note": jobVisit(s).id } },
         jobVisit(s) && { label: "Open the visit", icon: "cal", hint: dateShort(jobVisit(s).date), href: "#/visits/" + encodeURIComponent(jobVisit(s).id) },
         jobVisit(s) && itemsOf(jobVisit(s)).length && { label: "Checklist", icon: "check", hint: (() => { const it = itemsOf(jobVisit(s)); return `${it.filter(itemDone).length} of ${it.length} done`; })(), run: () => openCk(ctx), data: { "ck-open": true } },
+        c.write && !j.plan_id && j.status !== "cancelled" && { label: "Repeat this job", icon: "auto", href: "#/repeat/" + encodeURIComponent(j.id) },
+        ctx.can("contacts:read_all") && { label: "More details", icon: "clipboard", href: "#/own-fields/" + encodeURIComponent(j.id) },
         s.contact && { label: "Open customer", icon: "user", href: "#/contacts/" + encodeURIComponent(s.contact.id) }],
       phoneRows,
       [c.reopen && { label: "Reopen", icon: "undo", hint: "when done", run: () => reopen(ctx), data: { reopen: true } },

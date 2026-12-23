@@ -18,7 +18,7 @@ import { kickWorker } from "../../core/lanes.mjs";
 import { mapSources } from "../../core/map-sources.mjs";
 import { listRel, getRaw } from "../../../crm-store.mjs";
 import { pinType, territoryType } from "./types.mjs";
-import { knockStart, places, listPins, createPin, getPin, updatePin, deletePin, convertPin, reverse, report } from "./pins.mjs";
+import { knockStart, places, listPins, createPin, getPin, updatePin, deletePin, convertPin, reverse, report, exportPins } from "./pins.mjs";
 import { listTerritories, createTerritory, getTerritory, patchTerritory, deleteTerritory } from "./territories.mjs";
 import { sharingRoute, postPosition, teamMap, runRetention, forgetPositions, TEAM_DEFAULTS } from "./team.mjs";
 import { runCensusGeocode, geocodeModes, STATE_KEY } from "./geocode.mjs";
@@ -90,6 +90,7 @@ export default defineModule({
     R("POST", "/map/pins/:id/convert", "canvass:use", "required", convertPin, { maxCalls: 120 }),
     R("GET", "/map/reverse", "canvass:use", "none", reverse),
     R("GET", "/map/report", "canvass:use", "none", report),
+    R("GET", "/map/export-pins", "contacts:read_all", "none", exportPins),
     R("GET", "/map/territories", "canvass:use", "none", listTerritories),
     R("POST", "/map/territories", "canvass:manage", "none", createTerritory),
     R("GET", "/map/territories/:id", "canvass:use", "required", getTerritory),

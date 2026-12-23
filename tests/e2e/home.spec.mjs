@@ -174,7 +174,7 @@ test("an owner's Home on a real day: today's visits with a bar per tech, who and
   for (const device of DEVICES) {
     const { p, page, f } = await home("olive", { device, office: true });
     try {
-      assert.deepEqual((await cards(f)).slice(0, 3), ["money", "clock", "agenda"]);
+      assert.deepEqual((await cards(f)).slice(0, 3), device === "desk1440" ? ["agenda", "money", "clock"] : ["money", "clock", "agenda"]);
       const rows = await f.$$eval(".hm-c-agenda .hm-item", (els) => els.map((e) => ({ href: e.getAttribute("href"), name: e.querySelector(".who b").textContent, line: e.querySelector(".who small").textContent, av: e.querySelectorAll(".hm-av").length, time: e.querySelector(".hm-time").textContent, timeShown: getComputedStyle(e.querySelector(".hm-time")).display !== "none", bar: e.style.getPropertyValue("--bar") })));
       assert.equal(rows.length, 7);
       assert.match(await text(f, ".hm-ag-head"), /^Today Tue, Nov 17 · 7 items$/);
@@ -702,7 +702,7 @@ test("Pipeline and Leads from the Menu (top-level: no switch, no back button); t
       }
       // the Menu: Flyra's cards, every section of Rotor's menu in them, Settings last
       await openDrawer(f);
-      assert.deepEqual(await drawerLabels(f), ["Home", "Schedule", "Inbox", "Customers", "Leads", "Jobs", "Quotes", "Invoices", "Plans", "Pipelines", "Power Dialer", "Requests", "Tasks", "Payments", "Payouts", "Payroll", "Expenses", "Leaderboard", "Map", "Reports", "Automations", "Campaigns", "Reviews", "Templates", "QR codes", "Tab bar", "Settings"]);
+      assert.deepEqual(await drawerLabels(f), ["Home", "Schedule", "Inbox", "Customers", "Leads", "Jobs", "Quotes", "Invoices", "Plans", "Pipelines", "Power Dialer", "Requests", "Tasks", "Payments", "Payouts", "Payroll", "Expenses", "Leaderboard", "Crew", "Map", "Reports", "Automations", "Campaigns", "Reviews", "Templates", "QR codes", "Tab bar", "Settings"]);
       assert.ok(await f.$('.fm-sheet a[href="#/settings"]'), "Settings");
       assert.deepEqual(await screenProblems(f), []);
       await shot(page, `home-menu-${device}`);
@@ -740,7 +740,7 @@ test("Pipeline and Leads from the Menu (top-level: no switch, no back button); t
 // ------------------------------------------------------------ the desk (1440 x 900, 1024 x 768)
 
 
-test("on a desk: the sidebar, search and New; Flyra's dashboard at 1440 (the money and Today on the left, the clock and Tasks on the right, Goals across), one column at 1024", async () => {
+test("on a desk: the sidebar, search and New; the work first at 1440 (five numbers, Today on the left, the money and the clock on the right, Goals under them, who waits, who owes and Tasks side by side), one column at 1024", async () => {
   await day();
   for (const device of ["desk1440", "desk1024"]) {
     const { p, page, f } = await home("olive", { device, office: true });
@@ -749,7 +749,7 @@ test("on a desk: the sidebar, search and New; Flyra's dashboard at 1440 (the mon
       assert.equal(await f.$eval("#tabs", (el) => getComputedStyle(el).display), "none", "no bottom bar on a desk");
       assert.ok(await f.isVisible("#side"), "the sidebar");
       // the sections in the Menu's order (its cards), then Settings (Nov 15 2026)
-      assert.deepEqual(await f.$$eval("#side .side-main", (els) => els.map((g) => [...g.querySelectorAll(":scope > .side-item .sl, :scope > .side-grp > .side-h .sl")].map((e) => e.textContent))), [["Home", "Schedule", "Inbox", "Customers", "Leads"], ["Service", "Financials"], ["Pipelines", "Power Dialer", "Tasks"], ["Map", "Analytics", "Marketing"]]);
+      assert.deepEqual(await f.$$eval("#side .side-main", (els) => els.map((g) => [...g.querySelectorAll(":scope > .side-item .sl, :scope > .side-grp > .side-h .sl")].map((e) => e.textContent))), [["Home", "Schedule", "Inbox", "Customers", "Leads"], ["Service", "Financials"], ["Pipelines", "Power Dialer", "Tasks"], ["Crew", "Map", "Analytics", "Marketing"]]);
       assert.deepEqual(await f.$$eval("#side .side-foot .sl", (els) => els.map((e) => e.textContent)), ["Settings"]);
       assert.equal(await f.getAttribute('#side [data-path="/today"]', "aria-current"), "page", "Home lit");
       assert.ok(await f.isVisible("#top-q") && await f.isVisible("#top-new") && await f.isVisible("#top-me"), "search, New, the person");
@@ -761,11 +761,18 @@ test("on a desk: the sidebar, search and New; Flyra's dashboard at 1440 (the mon
       assert.equal(await f.isVisible('[data-hm="m-ranges"]'), false);
       assert.deepEqual(await f.$$eval('[data-hm="m-range"]', (els) => els.map((e) => e.textContent)), ["1W", "1M", "3M", "1Y", "YTD"]);
       if (device === "desk1440") {
-        assert.ok(money.w > clock.w && clock.x >= money.x + money.w, "the money on the left, wider; the clock on the right");
-        assert.equal(money.y, clock.y, "side by side at the top");
-        assert.ok(agenda.x === money.x && agenda.y >= money.y + money.h, "Today under the money");
-        assert.ok(tasks.x === clock.x && tasks.y >= clock.y + clock.h, "Tasks under the clock on the right");
-        assert.ok(goals.w === grid.w && goals.y >= agenda.y + agenda.h, "Goals across, at the bottom");
+        const [strip, waiting, owed] = await Promise.all([".hd-strip", "[data-card=waiting]", "[data-card=owed]"].map((s) => box(f, s)));
+        assert.ok(agenda.w > money.w && money.x >= agenda.x + agenda.w && agenda.y === money.y, "Today on the left, wider; the money beside it");
+        assert.ok(clock.x === money.x && clock.y >= money.y + money.h, "the clock under the money");
+        assert.ok(strip.y + strip.h <= agenda.y && strip.w === grid.w, "the numbers over both");
+        assert.ok(waiting.y === owed.y && owed.y === tasks.y && waiting.x < owed.x && owed.x < tasks.x && tasks.y >= agenda.y + agenda.h, "who waits, who owes, Tasks side by side");
+        assert.deepEqual(await f.$$eval(".hd-n", (els) => els.map((e) => [e.querySelector("span").textContent, e.getAttribute("href")])), [["On the books today", "#/schedule"], ["Waiting on a reply", "#/inbox"], ["New leads", "#/leads"], ["Ready to book", "#/schedule"], ["Owed to you", "#/invoices"]]);
+        // a narrower window gets the one-column Home, and back
+        await page.setViewportSize({ width: 1024, height: 800 });
+        await f.waitForFunction(() => !document.querySelector(".hd-strip") && document.querySelector(".hm-money"));
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await f.waitForSelector(".hd-strip");
+        assert.ok(goals.x === clock.x && goals.y >= clock.y + clock.h && goals.y + goals.h <= tasks.y, "Goals under the clock");
         assert.equal(await period(f, "3m"), "Revenue, September – November");
         assert.equal(await f.getAttribute('[data-hm="m-range"][data-v="3m"]', "aria-pressed"), "true");
         await period(f, "1m");
@@ -793,6 +800,7 @@ test("on a desk: the sidebar, search and New; Flyra's dashboard at 1440 (the mon
         await view(f, "revenue");
         assert.equal(await tc(f, ".hm-mper"), "Revenue, November");
       } else {
+        assert.equal(await f.$(".hd-strip"), null, "the numbers are the wide screen's");
         assert.ok(clock.y >= money.y + money.h && agenda.y >= clock.y + clock.h, "one column");
       }
       const [chart, svg] = await Promise.all([box(f, '[data-chart="revenue"]'), box(f, '[data-chart="revenue"] svg')]);

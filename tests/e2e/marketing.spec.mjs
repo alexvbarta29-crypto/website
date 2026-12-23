@@ -87,7 +87,7 @@ for (const device of ["iphone13", "iphonese"]) {
         await sheetGone(f);
         // Leads: its List | Board (Track 2) and the QR codes tab (Forms and Referrals wait for their screens)
         await goTo(f, "/signs");
-        assert.deepEqual(await f.$$eval("#subnav .rs-seg-t", (els) => els.map((e) => e.textContent)), ["List", "Board", "QR codes"]);
+        assert.deepEqual(await f.$$eval("#subnav .rs-seg-t", (els) => els.map((e) => e.textContent)), ["List", "Board", "Forms", "QR codes"]);
         await p.clean();
       } finally { await p.close(); }
     });

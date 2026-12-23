@@ -170,12 +170,12 @@ test("Settings groups (pure): every LAYOUT row in exactly one group, nothing los
   assert.deepEqual(S.LAYOUT.map(([k]) => k), ["business", "team", "services", "messages", "payments", "connections", "data", "phone"]);
   // the target hub's rows, by group
   const rows = Object.fromEntries(S.LAYOUT.map(([k, , , , r]) => [k, r.map(([, l]) => l)]));
-  assert.deepEqual(rows.business, ["Company details", "Service area", "Hours & holidays", "Tracking link"]);
+  assert.deepEqual(rows.business, ["Company details", "Service area", "Hours & holidays", "Tracking link", "Your own fields", "Lead sources & job rules"]);
   assert.deepEqual(rows.team, ["Team", "Permissions", "Payroll & pay rates"]);
   assert.deepEqual(rows.services, ["Prices & price book", "Discounts", "Estimate templates", "Plans & perks", "Agreements", "Checklists", "Crew & forecast"]);
   assert.deepEqual(rows.messages, ["Message templates", "Automatic messages", "Follow-up cadences", "Quiet hours & opt-out", "Texting & email setup", "Business numbers", "Muted contacts", "Reviews", "Approvals", "Outbox (not sent)"]);
   assert.deepEqual(rows.payments, ["Payments & card fees", "Client portal"]);
-  assert.deepEqual(rows.connections, ["Integrations", "Claude connector", "Where website leads go", "Facebook lead forms", "Maps & team map", "Door to door"]);
+  assert.deepEqual(rows.connections, ["Integrations", "Claude connector", "Where website leads go", "Facebook lead forms", "Maps & team map", "Door to door", "Data feeds to other apps"]);
   assert.deepEqual(rows.data, ["Import from Rotor", "Switch from Rotor", "Data & backups", "Dashboard numbers", "Activity log", "Rotor's first customer list", "Open Rotor"]);
   assert.deepEqual(rows.phone, ["Light or dark", "Tab bar", "Calendar feed"]);
   // every module's settings entry is named (so none lands at a group's end by accident)

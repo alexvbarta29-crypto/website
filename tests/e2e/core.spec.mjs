@@ -106,11 +106,11 @@ test("one app: a Menu tool (Light Studio) opens in a frame under the CRM's heade
     await goTo(f, "/menu");
     const groups = await f.$$eval('.menu-page nav[aria-label="Menu"] .fm-grp', (els) => els.map((g) => [...g.querySelectorAll(".fm-l, .fm-tl")].map((x) => x.textContent)));
     assert.deepEqual(groups, [["Home", "Schedule", "Inbox", "Customers", "Leads"], ["Jobs", "Quotes", "Invoices", "Plans"], ["Pipelines", "Power Dialer", "Requests", "Tasks"], ["Payments", "Payouts", "Payroll", "Expenses"],
-      ["Leaderboard", "Map", "Reports", "Automations"], ["Campaigns", "Reviews", "Templates", "QR codes"], ["Tab bar", "Settings"]], JSON.stringify(groups));
+      ["Leaderboard", "Crew", "Map", "Reports", "Automations"], ["Campaigns", "Reviews", "Templates", "QR codes"], ["Tab bar", "Settings"]], JSON.stringify(groups));
     assert.deepEqual(await f.$$eval('.menu-page nav[aria-label="Menu"] .fm-cap', (els) => els.map((e) => e.textContent)), ["Sales", "Money", "Marketing"]);
     // (a page has the room: More screens, each section's screens the rows don't open themselves)
     const more = await f.$$eval('.menu-page nav[aria-labelledby="menu-more-h"] .fm-grp', (els) => els.map((g) => [g.querySelector(".fm-cap").textContent, ...[...g.querySelectorAll(".fm-l")].map((x) => x.textContent)]));
-    assert.deepEqual(more, [["Inbox", "Outbox (not sent)", "Approvals", "Team inboxes"], ["Leads", "Text blast", "Giveaway"], ["Service", "Light Studio"], ["Financials", "Autopay run", "Timesheets"], ["Pipelines", "Manage pipelines"], ["Power Dialer", "Queue", "Call logs"], ["Map", "Team map", "Door report"], ["Analytics", "Office dashboard"]], JSON.stringify(more));
+    assert.deepEqual(more, [["Schedule", "Fill a Day"], ["Inbox", "Outbox (not sent)", "Approvals", "Team inboxes"], ["Leads", "Forms", "Text blast", "Partners", "Yard signs out", "Giveaway"], ["Service", "Light Studio", "Repeating jobs"], ["Financials", "Autopay run", "Timesheets"], ["Pipelines", "Manage pipelines"], ["Power Dialer", "Queue", "Call logs"], ["Crew", "Truck & Shop", "Contests", "Job checks", "First days", "Staff files", "My week", "Teams", "Supplies used"], ["Map", "Team map", "Measure", "Door report"], ["Analytics", "Office dashboard"]], JSON.stringify(more));
     const all = [...groups.flat(), ...more.flat()];
     for (const gone of ["Follow-ups", "Leads & calls", "Activity", "Team", "Import from Rotor", "Rotor"]) assert.ok(!all.includes(gone), `${gone} is merged or in Settings: ${all.join(", ")}`);
     assert.ok(await f.$('.menu-page a[href="#/settings"]'), "Settings");
@@ -459,7 +459,17 @@ test("every client route in the manifests, as owner and tech, at both phone size
   // a request (Service → Requests) and an expense (Financials → Expenses): Track 3's screens
   const rq = await (await o.ctx.request.post("/api/crm/requests", { headers: { "x-crm": "1", "content-type": "application/json" }, data: { client_id: "00000000-0000-4000-8000-00000000c0re", contact_id: seeded.contacts.lead, services: ["Gutters"] } })).json();
   const exp = await (await o.ctx.request.post("/api/crm/expenses", { headers: { "x-crm": "1", "content-type": "application/json" }, data: { client_id: "00000000-0000-4000-8000-00000000c0rf", date: "2026-11-16", amount_cents: 2500, category: "fuel" } })).json();
+  // the crew's screens: a room, a ladder, a contest
+  const mk = async (path, data) => (await (await o.ctx.request.post("/api/crm" + path, { headers: { "x-crm": "1", "content-type": "application/json" }, data })).json()).data;
+  const room = (await mk("/chat/rooms", { client_id: "00000000-0000-4000-8000-00000000c1a1", name: "Everyone" })).room.id;
+  const gear = (await mk("/gear", { client_id: "00000000-0000-4000-8000-00000000c1a2", name: "24 ft ladder", kind: "tool", have: 2 })).item.id;
+  const race = (await mk("/contests", { client_id: "00000000-0000-4000-8000-00000000c1a3", name: "November push", metric: "sales", start_on: "2026-11-01", end_on: "2026-11-30", prizes: ["$100"] })).contest.id;
+  const webForm = (await mk("/forms", { client_id: "00000000-0000-4000-8000-00000000c1a4", name: "Spring", heading: "Get a price", live: true })).form.id;
+  const partner = (await mk("/partners", { client_id: "00000000-0000-4000-8000-00000000c1a5", name: "Pat Partner", usual_cents: 5000 })).partner.id;
   const ids = {
+    "/forms/:id": webForm, "/own-fields/:id": seeded.contacts.lead,
+    "/repeat/:job": seeded.jobs.tech, "/partners/:id": partner,
+    "/chat/:id": room, "/chat/:id/edit": room, "/gear/:id": gear, "/gear/:id/edit": gear, "/contests/:id": race, "/contests/:id/edit": race,
     "/requests/:id": rq.data.request.id, "/expenses/:id": exp.data.expense.id,
     "/automations/flow/:id": flow.data.flow.id, "/automations/flow/:id/runs": flow.data.flow.id,
     "/claude-connect/:rid": "expired-request",

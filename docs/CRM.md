@@ -33,6 +33,8 @@ core: storage, sign-in, the shell, the engine, messaging and the portal.
 | [CRM-MCP.md](CRM-MCP.md) | M7c | Claude's MCP connector over the CRM (reads, Rotor-compatible reports, asks an owner approves; how to connect claude.ai) and the calendar feed (iCal) | built (in review) |
 | [CRM-AUTOMATIONS.md](CRM-AUTOMATIONS.md) | builder | your own automations: triggers, conditions, steps with waits, stop conditions, a test run, run history, the caps and the loop guard | built (in review) |
 | [CRM-MAP.md](CRM-MAP.md) | maps | Door to door (the knock map, pins, areas, convert to lead, the report) and the live Team map; the map stack, geocoding, outside hosts | live (in review) |
+| [CRM-CREW.md](CRM-CREW.md) | crew | Crew Chat, Truck & Shop (gear and supplies), Contests and teams, Job checks, First days, Staff files, My week, voice memos | built (in review) |
+| [CRM-REACH.md](CRM-REACH.md) | reach | Fill a Day, web forms with day requests, your own fields, repeating jobs, partners, job rules, yard signs, data feeds, the floating glass | built (in review) |
 
 The office side (tabs, the launcher for a start with no signal, web push,
 where the Follow-ups wording comes from): [OFFICE.md](OFFICE.md).
@@ -588,7 +590,7 @@ The manual path, for reference:
   2026, the owner: "make it look more like Flyra"): Flyra's iPhone app
   first, Rotor's where Flyra shows nothing, in Barta's coral (#fb4d3d; AA
   text coral #d0331f in the light, #ff6b5a in the dark; the button fill
-  `--coral-btn` #db3a29 keeps white text AA). The iPhone's own font (San
+  `--coral-btn` #db3a29 keeps white text AA). Poppins since Dec 22 2026 (the owner: not the website's font), over the iPhone's own (San
   Francisco: `-apple-system, BlinkMacSystemFont, "SF Pro Text", ...`; no
   web fonts in the app, the public website keeps Cabinet Grotesk and
   General Sans) on the iOS scale: large titles 34 px bold, rows 17 px,

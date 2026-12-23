@@ -92,6 +92,9 @@ def main():
     # no page references it, so the asset scan alone would drop it.
     if os.path.exists(os.path.join(ROOT, "assets/fonts/FFL.txt")):
         ship.append("assets/fonts/FFL.txt")
+    # and Poppins' (the CRM's font: SIL Open Font License)
+    if os.path.exists(os.path.join(ROOT, "assets/fonts/Poppins-OFL.txt")):
+        ship.append("assets/fonts/Poppins-OFL.txt")
     ship += [f for f in EMAIL_ASSETS if os.path.exists(os.path.join(ROOT, f))]
     gbp_dir = os.path.join(ROOT, GBP_POST_DIR)
     if os.path.isdir(gbp_dir):

@@ -161,6 +161,8 @@ export async function handleInboundSms(params, ctx) {
   const media = [];
   for (let i = 0; i < n; i++) if (/^https:\/\//.test(String(params[`MediaUrl${i}`] || ""))) media.push(String(params[`MediaUrl${i}`]).slice(0, 500));
   const kw = keywordOf(body);
+  // a blocked number (Settings → Job rules): nothing is kept and nobody is told; a STOP still counts
+  if (!(kw && kw.kind === "stop") && ((await getSetting("own_rules").catch(() => null) || {}).blocked || []).some((x) => x.phone === from)) return { status: "blocked" };
   let who;
   let rec;
   try {

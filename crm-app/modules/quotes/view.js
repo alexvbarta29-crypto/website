@@ -125,6 +125,7 @@ function moreRows(s, ctx) {
     [
       send && { label: q.sent_at ? "Send again" : "Send", icon: "send", run: () => sendSheet(ctx), data: { act: "send" } },
       send && { label: "Present to customer", icon: "phone", hint: "on this phone", run: () => present(null, ctx), data: { act: "present" } },
+      ctx.can("contacts:read_all") && { label: "More details", icon: "clipboard", href: `#/own-fields/${id}` },
       sendable(st) && w && { label: "Approved by phone", icon: "check", run: () => phoneSheet(ctx), data: { act: "phone" } },
       st === "approved" && w && s.convertible && { label: "Book it", icon: "check", run: () => runAction(null, ctx, `/quotes/${id}/convert`, "Booked"), data: { act: "convert" } },
     ],

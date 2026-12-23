@@ -334,3 +334,33 @@ a.hm-item:active{background:var(--fill-2)}
   .hm-col.w{grid-column:1/-1}
   .hm-col:empty{display:none}
 }
+
+/* Home on a wide screen (home-desk.js, Dec 22): the work first */
+@media (min-width:1100px){
+  .hd .hm-head{align-items:center}
+  .hd-date{margin:0;color:var(--ink-3);font-size:15px}
+  .hd-strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px}
+  .hd-n{display:flex;flex-direction:column;gap:6px;min-height:112px;padding:16px 18px;border:1px solid var(--line);border-radius:18px;background:var(--hm-card);color:var(--ink);text-decoration:none}
+  .hd-n span{font-size:14px;color:var(--ink-3)}
+  .hd-n b{font:700 32px/1 var(--head);letter-spacing:-.02em}
+  .hd-n small{margin-top:auto;font-size:13px;color:var(--ink-3)}
+  .hd-n.hot b,.hd-n.late small{color:var(--coral-ink)}
+  .hd-n.ink{background:#111214;border-color:#111214;color:#fff}
+  .hd-n.ink span,.hd-n.ink small{color:#c9c9cf}
+  html[data-theme="dark"] .hd-n.ink{background:#f4f4f6;border-color:#f4f4f6;color:#111214}
+  html[data-theme="dark"] .hd-n.ink span,html[data-theme="dark"] .hd-n.ink small{color:#55555c}
+  a.hd-n:hover{border-color:var(--ink-3)}
+  .hm-grid.wide{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:stretch}
+  .hm-grid.wide .hm-col.a .hm-slot,.hm-grid.wide .hm-col.a .hm-card{height:100%}
+  .hd-trio{grid-column:1/-1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:20px}
+  .hd-trio .hm-slot,.hd-trio .hm-card{height:100%}
+  .hd-list{list-style:none;margin:6px 0 0;padding:0}
+  .hd-list li+li{border-top:1px solid var(--line)}
+  .hd-list a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 0;color:var(--ink);text-decoration:none}
+  .hd-list b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hd-list time{color:var(--ink-3);font-size:14px}
+  .hd-list time.num{color:var(--ink);font-weight:600;font-size:15px}
+  .hd-list span{grid-column:1/-1;color:var(--ink-3);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hd-list a.late span{color:var(--coral-ink)}
+  .hd-list a:hover b{text-decoration:underline}
+}

@@ -70,6 +70,7 @@ export default {
   "POST /map/pins/:id/convert": async (fx) => { const w = await world(fx); return { as: fx.owner, path: `/map/pins/${w.pins[3]}/convert`, body: { client_id: cid(), first_name: "Budget", last_name: "Convert", phone: "763-555-0991", email: "budget.convert@example.com", note: "Wants a quote.", sms_consent: true, address: { street1: "3 Sample St", city: "Delano", state: "MN", zip: "55328" } } }; },
   "GET /map/reverse": async (fx) => ({ as: fx.owner, path: "/map/reverse?lat=45.0419&lng=-93.7891" }),
   "GET /map/report": async (fx) => { await world(fx); return { as: fx.owner, path: "/map/report?from=2025-11-01&to=2026-11-17&group=week" }; },
+  "GET /map/export-pins": (fx) => ({ as: fx.owner, path: "/map/export-pins" }),
   "GET /map/territories": async (fx) => { await world(fx); return { as: fx.owner, path: "/map/territories" }; },
   "POST /map/territories": async (fx) => ({ as: fx.owner, path: "/map/territories", body: { name: "Budget area", polygon: [[-93.8, 45.0], [-93.7, 45.0], [-93.7, 45.1]], assignee_ids: [fx.owner.id, fx.admin.id] } }),
   "GET /map/territories/:id": async (fx) => { const w = await world(fx); return { as: fx.owner, path: `/map/territories/${w.territories[0]}` }; },

@@ -98,7 +98,7 @@ test("the desk's sidebar: the sections in the Menu's order (no lists to fold), S
 test("the sections: in the Menu's order and cards (the desk's rail), no sub-lists, each section on its first open tab; the gear; a last group", () => {
   planFor("owner");
   const g = nav.drawerGroups();
-  assert.deepEqual(g.map((x) => x.map((it) => it.label)), [["Home", "Schedule", "Inbox", "Customers", "Leads"], ["Service", "Financials"], ["Pipelines", "Power Dialer", "Tasks"], ["Map", "Analytics", "Marketing"]]);
+  assert.deepEqual(g.map((x) => x.map((it) => it.label)), [["Home", "Schedule", "Inbox", "Customers", "Leads"], ["Service", "Financials"], ["Pipelines", "Power Dialer", "Tasks"], ["Crew", "Map", "Analytics", "Marketing"]]);
   const row = (k) => g.flat().find((it) => it.key === k);
   const tabs = (k) => row(k).tabs.map((t) => t.label);
   const more = (k) => row(k).more.map((m) => m.label);
@@ -109,8 +109,8 @@ test("the sections: in the Menu's order and cards (the desk's rail), no sub-list
   for (const k of ["home", "inbox", "schedule", "customers", "map", "analytics"]) assert.equal(row(k).tabs.length, 1, `${k}: one screen, no tabs yet`);
   assert.deepEqual(tabs("dialer"), ["Dialer", "Queue", "Call logs"], "the Power Dialer's three tabs");
   // (Track 2: Leads and Pipelines draw List | Board, Tasks Board | List)
-  // Leads: its List | Board, then QR codes (the signs); Forms and Referrals wait for their screens
-  assert.deepEqual(row("leads").tabs.map((t) => [t.label, t.path]), [["List", "/leads?view=list"], ["Board", "/leads?view=board"], ["QR codes", "/signs"]]);
+  // Leads: its List | Board, then Forms and QR codes (the signs); Referrals waits for its screen
+  assert.deepEqual(row("leads").tabs.map((t) => [t.label, t.path]), [["List", "/leads?view=list"], ["Board", "/leads?view=board"], ["Forms", "/forms"], ["QR codes", "/signs"]]);
   assert.deepEqual(tabs("pipelines"), ["List", "Board"]);
   assert.deepEqual(tabs("tasks"), ["Board", "List"]);
   assert.deepEqual([row("service").path, row("financials").path, row("marketing").path, row("analytics").path, row("dialer").path], ["/requests", "/invoices", "/automations", "/reports", "/calls"], "the first open tab");
@@ -119,10 +119,10 @@ test("the sections: in the Menu's order and cards (the desk's rail), no sub-list
   assert.deepEqual(more("financials"), ["Autopay run", "Timesheets"]);
   assert.deepEqual(more("analytics"), ["Office dashboard", "Leaderboard"]);
   assert.deepEqual(more("marketing"), [], "Marketing keeps what goes out: workflows, campaigns, reviews, templates");
-  assert.deepEqual(more("leads"), ["Text blast", "Giveaway"], "the Lead report waits for its screen; Giveaway until Forms lists it");
+  assert.deepEqual(more("leads"), ["Text blast", "Partners", "Yard signs out", "Giveaway"], "the Lead report waits for its screen");
   assert.deepEqual(more("pipelines"), ["Manage pipelines"]);
-  assert.deepEqual(more("map"), ["Team map", "Door report"]);
-  assert.deepEqual(more("service"), ["Light Studio"]);
+  assert.deepEqual(more("map"), ["Team map", "Measure", "Door report"]);
+  assert.deepEqual(more("service"), ["Light Studio", "Repeating jobs"]);
   assert.equal(row("inbox").count, "inbox", "Inbox carries the unread count");
   // every screen the old drawer had: a tab, a "...", a link in its own screen, or the person's sheet
   // (a section's view tabs share one screen: Leads List | Board is /leads once)
@@ -162,7 +162,7 @@ test("the Menu (Flyra's): its cards from MENU and SECTIONS, everything Rotor's m
     [null, "tiles", ["Jobs", "Quotes", "Invoices", "Plans"]],
     ["Sales", "rows", ["Pipelines", "Power Dialer", "Requests", "Tasks"]],
     ["Money", "rows", ["Payments", "Payouts", "Payroll", "Expenses"]],
-    [null, "rows", ["Leaderboard", "Map", "Reports", "Automations"]],
+    [null, "rows", ["Leaderboard", "Crew", "Map", "Reports", "Automations"]],
     ["Marketing", "rows", ["Campaigns", "Reviews", "Templates", "QR codes"]],
     [null, "rows", ["Tab bar", "Settings"]],
   ]);
@@ -187,7 +187,7 @@ test("the Menu (Flyra's): its cards from MENU and SECTIONS, everything Rotor's m
   assert.match(h, /<ul class="fm-card fm-tiles"\s*>[\s\S]*?<a class="fm-tile" href="#\/jobs"/);
   assert.match(h, /<h3 class="fm-cap">Money<\/h3>/);
   assert.match(h, /<button type="button" class="fm-row" data-fm-tabs aria-haspopup="dialog">/);
-  assert.equal((h.match(/class="fm-chev"/g) || []).length, 4 + 5 + 4 + 4 + 4 + 2, "a chevron on every row (the tiles have none)");
+  assert.equal((h.match(/class="fm-chev"/g) || []).length, 5 + 4 + 4 + 5 + 4 + 2, "a chevron on every row (the tiles have none)");
   globalThis.document = { querySelectorAll: () => [] };   // (setBadges also paints the bar; no page here)
   try {
     nav.setBadges({ inbox: 3, overdue: 120 });
@@ -224,7 +224,7 @@ test("SECTIONS: one table; every client screen has exactly one home; plain words
   const { ICONS } = await import("../../../crm-app/core/ui.js");
   const S = await import("../../../crm-app/modules/system/settings.js");
   const { readFileSync } = await import("node:fs");
-  assert.deepEqual(nav.SECTIONS.map((x) => x.key), ["home", "inbox", "schedule", "customers", "leads", "pipelines", "dialer", "service", "financials", "tasks", "map", "analytics", "marketing"]);
+  assert.deepEqual(nav.SECTIONS.map((x) => x.key), ["home", "inbox", "schedule", "customers", "leads", "pipelines", "dialer", "service", "financials", "tasks", "crew", "map", "analytics", "marketing"]);
   // each screen in exactly one section (its path, a tab or its "...")
   const owner = new Map();
   for (const sec of nav.SECTIONS) {
@@ -259,7 +259,7 @@ test("SECTIONS and permissions: a tab shows when its screen is there and this pe
   // the office (admin): no Light Studio, no Purchases, no Giveaway, no office dashboard (office tools are the owner's)
   nav.plan({ nav: navFor({ role: "admin" }), manifests: MANIFESTS, can: canOf("admin", false), user: { id: "us_ad", role: "admin" } });
   const row = (k) => nav.drawerGroups().flat().find((it) => it.key === k);
-  assert.deepEqual(row("service").more, [], "no Light Studio without the office tools");
+  assert.deepEqual(row("service").more.map((m) => m.path), ["/repeats"], "no Light Studio without the office tools");
   assert.ok(!row("financials").more.some((m) => m.path === "/tools/purchases"));
   // someone who may open only Payments of Financials: the row opens Payments, no row of tabs
   nav.plan({ nav: navFor({ role: "admin" }), manifests: MANIFESTS, can: (x) => !["payroll:read_all", "expenses:read"].includes(x) && canOf("admin")(x), user: { id: "us_ad2", role: "admin" } });
@@ -279,12 +279,12 @@ test("SECTIONS and permissions: a tab shows when its screen is there and this pe
   const had = leads.views;
   delete leads.views;
   planFor("owner");
-  assert.deepEqual(row("leads").tabs.map((t) => t.label), ["Leads", "QR codes"]);
+  assert.deepEqual(row("leads").tabs.map((t) => t.label), ["Leads", "Forms", "QR codes"]);
   assert.match(String(nav.sectionTabs("leads", "list")), /href="#\/leads" class="rs-seg-b" role="tab" aria-selected="true"[\s\S]*href="#\/signs"/, "the list stays the first tab");
   leads.views = ["list", "board"];
   try {
     planFor("owner");
-    assert.deepEqual(row("leads").tabs.map((t) => [t.label, t.path]), [["List", "/leads?view=list"], ["Board", "/leads?view=board"], ["QR codes", "/signs"]]);
+    assert.deepEqual(row("leads").tabs.map((t) => [t.label, t.path]), [["List", "/leads?view=list"], ["Board", "/leads?view=board"], ["Forms", "/forms"], ["QR codes", "/signs"]]);
     assert.equal(nav.sectionAt("/leads", new URLSearchParams("view=board")).cur.key, "board");
     assert.equal(nav.sectionAt("/leads", new URLSearchParams("")).cur.key, "list", "no view asked: the first");
     assert.match(String(nav.sectionTabs("leads", "board")), /href="#\/leads\?view=board" class="rs-seg-b" role="tab" aria-selected="true"/);
@@ -340,12 +340,12 @@ test("a section's tab whose route comes later (Requests, Payouts...) shows once 
   assert.deepEqual(row("financials").tabs.map((t) => t.label), ["Invoices", "Payments", "Payouts", "Payroll", "Expenses"]);
   assert.equal(nav.isTabRoot("/requests"), true);
   assert.deepEqual(row("financials").more.map((m) => m.label), ["Autopay run", "Timesheets"], "Expenses (a real module now) has taken Purchases in");
-  router.register([{ name: "fake2", routes: [{ path: "/expenses", load: async () => ({ default: {} }), title: "Expenses", perm: "invoices:read_all" }, { path: "/forms", load: async () => ({ default: {} }), title: "Forms", perm: "contacts:read_all" }] }]);
+  router.register([{ name: "fake2", routes: [{ path: "/expenses", load: async () => ({ default: {} }), title: "Expenses", perm: "invoices:read_all" }] }]);
   planFor("owner");
   assert.deepEqual(row("financials").tabs.map((t) => t.label), ["Invoices", "Payments", "Payouts", "Payroll", "Expenses"]);
   assert.deepEqual(row("financials").more.map((m) => m.label), ["Autopay run", "Timesheets"], "Expenses takes Purchases in");
   assert.deepEqual(row("leads").tabs.map((t) => t.label), ["List", "Board", "Forms", "QR codes"]);
-  assert.ok(!row("leads").more.some((m) => m.label === "Giveaway"), "Forms lists the Giveaway");
+  assert.ok(row("leads").more.some((m) => m.label === "Giveaway"), "the Giveaway keeps its place");
 });
 
 test("Customize Tabs: up to five above the line, the rest under MORE MENU; + and −, moves by one, a drop past five", async () => {

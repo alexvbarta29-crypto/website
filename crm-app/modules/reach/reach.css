@@ -1,0 +1,15 @@
+/* Reach: Fill a Day, web forms, your own fields. */
+.rc-bar, .rc-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.rc-say { margin: 0; color: var(--ink-2); }
+.rc-say b { color: var(--ink); }
+.rc-link { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+.rc-link p { margin: 0; overflow-wrap: anywhere; font-weight: 600; }
+.mp-said { cursor: pointer; }
+.mp-said input { width: 18px; height: 18px; margin: 0 6px 0 0; accent-color: var(--coral); }
+.rc-job { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; }
+.rc-job span { color: var(--ink-2); }
+.rc-pad { padding: 16px; }
+.rc-secret { font-family: ui-monospace, monospace; overflow-wrap: anywhere; user-select: all; }
+.rc-set { border: 0; margin: 0; padding: 0; min-width: 0; }
+.rc-set legend { padding: 0 0 6px; color: var(--ink-2); font-size: var(--t-sm); }
+.rc-people { list-style: none; margin: 0; padding: 0; }

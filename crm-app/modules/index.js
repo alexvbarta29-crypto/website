@@ -18,6 +18,8 @@ import map from "./map/manifest.js";
 import automations from "./automations/manifest.js";
 import service from "./service/manifest.js";
 import expenses from "./expenses/manifest.js";
+import crew from "./crew/manifest.js";
+import reach from "./reach/manifest.js";
 
-export const MANIFESTS = Object.freeze([system, contacts, sales, importMod, quotes, plans, work, money, comms, payroll, reports, mcp, map, automations, service, expenses]);
+export const MANIFESTS = Object.freeze([system, contacts, sales, importMod, quotes, plans, work, money, comms, payroll, reports, mcp, map, automations, service, expenses, crew, reach]);
 export default MANIFESTS;

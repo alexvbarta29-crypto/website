@@ -8,6 +8,7 @@ export default {
   routes: [
     { path: "/expenses", load: () => import("./expenses.js"), title: "Expenses", perm: "expenses:read", parent: "/today", skeleton: "list" },
     { path: "/expenses/new", load: () => import("./expense.js"), title: "New expense", perm: "expenses:write", parent: "/expenses" },
+    { path: "/expenses/import", load: () => import("./import.js"), title: "Bring in expenses", perm: "expenses:write", parent: "/expenses" },
     { path: "/expenses/:id", load: () => import("./expense.js"), title: "Expense", perm: "expenses:read", parent: "/expenses" },
   ],
   nav: [],

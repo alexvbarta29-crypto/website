@@ -126,6 +126,7 @@ function validatePin(data, { op, before } = {}) {
     type_color: color,
     outcome: (v, f) => enumValue(v, OUTCOMES, { field: f, required: true, stored }),
     note: (v, f) => str(v, { field: f, max: 1000, trim: false }) || undefined,
+    objections: (v, f) => { const a = arr(v, (x, ff) => str(x, { field: ff, max: 40, required: true }), { field: f, max: 6 }); return a.length ? [...new Set(a)] : undefined; },
     follow_up_on: optDate,
     address: cleanAddress,
     address_source: (v, f) => enumValue(v, ["reverse", "typed"], { field: f, stored }),
@@ -150,12 +151,13 @@ export const pinRow = (r) => ({
   la: r.lat, ln: r.lng, t: r.type_key, o: r.outcome, c: r.canvasser_id,
   k: (r.knocks || []).map((k) => [knockDate(k), k.by, k.outcome]),
   ...(r.follow_up_on ? { fu: r.follow_up_on } : {}),
+  ...((r.objections || []).length ? { ob: r.objections } : {}),
   ...(r.address && r.address.street1 ? { a: r.address.street1 } : {}),
   ...(r.contact_id ? { cv: localDate(new Date(r.converted_at || r.updated_at)), cb: r.converted_by || r.canvasser_id } : {}),
   u: r.updated_at,
 });
 
-export const PIN_TECH_FIELDS = Object.freeze(["id", "type", "v", "wv", "lat", "lng", "type_key", "type_label", "type_color", "outcome", "note", "follow_up_on",
+export const PIN_TECH_FIELDS = Object.freeze(["id", "type", "v", "wv", "lat", "lng", "type_key", "type_label", "type_color", "outcome", "note", "objections", "follow_up_on",
   "address", "address_source", "knocks", "canvasser_id", "converted_at", "created_at", "updated_at"]);
 
 export const pinType = defineType({
@@ -226,3 +228,8 @@ export const territoryType = defineType({
 
 export const isPinId = (v) => isId(v, "pin");
 export const isTerritoryId = (v) => isId(v, "territory");
+
+// What people say at the door when it's a no (the pin's "What they said").
+export const OBJECTIONS = Object.freeze(["Price", "Do it myself", "Have someone", "Not now", "Need to ask spouse", "Renting", "Don't need it"]);
+// The words of `v` that are on the list, in the list's order (a phone with an old list never blocks a pin).
+export const cleanObjections = (v) => OBJECTIONS.filter((x) => Array.isArray(v) && v.includes(x));

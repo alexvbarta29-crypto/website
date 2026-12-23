@@ -109,18 +109,19 @@ const PLACE_NEW = { contacts: ["/contacts/new", "/leads/new"], schedule: ["/jobs
 export const SECTIONS = Object.freeze([
   { key: "home", label: "Home", icon: "home", path: "/today" },
   { key: "inbox", label: "Inbox", icon: "inbox", path: "/inbox", count: "inbox", more: [["/outbox", "Outbox (not sent)", "send"], ["/approvals", "Approvals", "check"], ["/settings/inboxes", "Team inboxes", "inbox"]] },
-  { key: "schedule", label: "Schedule", icon: "cal12", path: "/schedule", own: true, tabs: [["list", "List", "/schedule", "list"], ["day", "Day", "/schedule", "day"], ["3day", "3 Day", "/schedule", "3day"], ["week", "Week", "/schedule", "week"], ["map", "Map", "/schedule", "map"]] },
+  { key: "schedule", label: "Schedule", icon: "cal12", path: "/schedule", own: true, tabs: [["list", "List", "/schedule", "list"], ["day", "Day", "/schedule", "day"], ["3day", "3 Day", "/schedule", "3day"], ["week", "Week", "/schedule", "week"], ["map", "Map", "/schedule", "map"]], more: [["/schedule/fill", "Fill a Day", "map"]] },
   { key: "customers", label: "Customers", icon: "contacts", path: "/contacts" },
-  // (Forms, Referrals and QR codes sit under Leads, Flyra's lead hub (guide-gaps §7.3, owner default Q1); Giveaway waits in "..." until Forms lists it)
+  // (Forms, Referrals and QR codes sit under Leads, Flyra's lead hub (guide-gaps §7.3, owner default Q1); Giveaway stays in "...")
   { key: "leads", label: "Leads", icon: "target", path: "/leads", tabs: [["list", "List", "/leads", "list"], ["board", "Board", "/leads", "board"], ["forms", "Forms", "/forms"], ["referrals", "Referrals", "/referrals"], ["qr", "QR codes", "/signs"]],
-    more: [["/campaigns/new?kind=blast", "Text blast", "send"], ["/leads/report", "Lead report", "chart"], ["/tools/giveaway", "Giveaway", "gift", "/forms"]] },
+    more: [["/campaigns/new?kind=blast", "Text blast", "send"], ["/partners", "Partners", "people"], ["/yard-signs", "Yard signs out", "pin"], ["/leads/report", "Lead report", "chart"], ["/tools/giveaway", "Giveaway", "gift"]] },
   { key: "pipelines", label: "Pipelines", icon: "pipeline", path: "/pipeline", tabs: [["list", "List", "/pipeline", "list"], ["board", "Board", "/pipeline", "board"]], more: [["/settings/cadences", "Manage pipelines", "gear"]] },
   { key: "dialer", label: "Power Dialer", icon: "phone", path: "/calls", tabs: [["dialer", "Dialer", "/calls"], ["queue", "Queue", "/calls/queue"], ["logs", "Call logs", "/calls/logs"]] },
-  { key: "service", label: "Service", icon: "hammer", path: "/jobs", tabs: [["requests", "Requests", "/requests"], ["quotes", "Quotes", "/quotes"], ["jobs", "Jobs", "/jobs"], ["plans", "Plans", "/plans"]], more: [["/tools/lights", "Light Studio", "bulb"]] },
+  { key: "service", label: "Service", icon: "hammer", path: "/jobs", tabs: [["requests", "Requests", "/requests"], ["quotes", "Quotes", "/quotes"], ["jobs", "Jobs", "/jobs"], ["plans", "Plans", "/plans"]], more: [["/tools/lights", "Light Studio", "bulb"], ["/repeats", "Repeating jobs", "auto"]] },
   // (Purchases stays in "..." until the Expenses tab takes it in)
   { key: "financials", label: "Financials", icon: "money", path: "/invoices", count: "overdue", tabs: [["invoices", "Invoices", "/invoices"], ["payments", "Payments", "/payments"], ["payouts", "Payouts", "/payouts"], ["payroll", "Payroll", "/payroll"], ["expenses", "Expenses", "/expenses"]], more: [["/autopay", "Autopay run", "clock"], ["/timesheets", "Timesheets", "clock"], ["/tools/purchases", "Purchases", "cart", "/expenses"]] },
   { key: "tasks", label: "Tasks", icon: "check", path: "/tasks", count: "tasks_overdue", tabs: [["board", "Board", "/tasks", "board"], ["list", "List", "/tasks", "list"]] },
-  { key: "map", label: "Map", icon: "map", path: "/map", more: [["/team-map", "Team map", "team"], ["/knock/report", "Door report", "chart"]] },
+  { key: "crew", label: "Crew", icon: "people", path: "/chat", tabs: [["chat", "Crew Chat", "/chat"], ["gear", "Truck & Shop", "/gear"], ["contests", "Contests", "/contests"]], more: [["/job-checks", "Job checks", "camera"], ["/first-days", "First days", "userplus"], ["/staff-files", "Staff files", "doc"], ["/week", "My week", "trend"], ["/teams", "Teams", "team"], ["/gear-used", "Supplies used", "cart"]] },
+  { key: "map", label: "Map", icon: "map", path: "/map", more: [["/team-map", "Team map", "team"], ["/map/measure", "Measure", "route"], ["/knock/report", "Door report", "chart"]] },
   // (the Leaderboard stays in "..." until the Team tab holds it)
   { key: "analytics", label: "Analytics", icon: "chart", path: "/reports", param: "tab", tabs: [["overview", "Overview", "/reports", "overview"], ["sales", "Sales", "/reports", "sales"], ["plans", "Plans", "/reports", "plans"], ["team", "Team", "/reports", "team"], ["all", "All reports", "/reports", "all"]], more: [["/dashboard", "Office dashboard", "grid"], ["/leaderboard", "Leaderboard", "trophy", "/reports?tab=team"]] },
   { key: "marketing", label: "Marketing", icon: "send", path: "/automations", tabs: [["workflows", "Workflows", "/automations"], ["campaigns", "Campaigns", "/campaigns"], ["reviews", "Reviews", "/reviews"], ["templates", "Templates", "/templates"]] },
@@ -139,7 +140,7 @@ export const MENU = Object.freeze([
   { tiles: [{ path: "/jobs", icon: "hammer" }, { path: "/quotes", icon: "clipboard" }, { path: "/invoices", icon: "receipt", count: "overdue" }, { path: "/plans", icon: "swap" }] },
   { label: "Sales", rows: [{ sec: "pipelines" }, { sec: "dialer" }, { path: "/requests", icon: "flag" }, { sec: "tasks" }] },
   { label: "Money", rows: [{ path: "/payments", icon: "money" }, { path: "/payouts", icon: "building" }, { path: "/payroll", icon: "pay" }, { path: "/expenses", icon: "cart" }] },
-  { rows: [{ path: "/leaderboard", alt: "/reports?tab=team", label: "Leaderboard", icon: "trophy" }, { sec: "map" }, { sec: "analytics", label: "Reports" }, { path: "/automations", label: "Automations", icon: "bolt" }] },
+  { rows: [{ path: "/leaderboard", alt: "/reports?tab=team", label: "Leaderboard", icon: "trophy" }, { sec: "crew" }, { sec: "map" }, { sec: "analytics", label: "Reports" }, { path: "/automations", label: "Automations", icon: "bolt" }] },
   { label: "Marketing", rows: [{ path: "/campaigns", icon: "send" }, { path: "/reviews", icon: "star" }, { path: "/templates", icon: "doc" }, { path: "/signs", label: "QR codes", icon: "qr" }] },
   { rows: [{ tabbar: true }, { settings: true }] },
 ]);

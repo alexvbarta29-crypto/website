@@ -323,7 +323,9 @@ export default {
     "click [data-cf-day]": (e, el, ctx) => { const s = ctx.state; daySheet(ctx.api, { date: s.first, ...(s.time ? { start: s.time, end: fromMin(toMin(s.time) + 120) } : {}), users: s.people }); },
     "click [data-cf-source]": async (e, el, ctx) => {
       if (!ctx.state.contact) { toast("Pick the customer first.", { bad: true }); return; }
-      const v = await pickOne({ title: "Lead source", current: ctx.state.source, items: SOURCES.map((x) => ({ value: x, label: x })) });
+      const own = await ctx.api("/own-rules").catch(() => null);
+      const list = (own && own.data && own.data.all_sources) || SOURCES;
+      const v = await pickOne({ title: "Lead source", current: ctx.state.source, items: list.map((x) => ({ value: x, label: x })) });
       if (v) { ctx.state.source = v; redraw(ctx); }
     },
     "click [data-cf-seller]": async (e, el, ctx) => {

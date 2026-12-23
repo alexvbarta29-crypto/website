@@ -43,8 +43,9 @@
 // need to see the leaderboard ... I also don't need my inbox on the home
 // page"): the full Leaderboard is the Menu's, the Inbox the bar's.
 //
-// On a computer (Flyra's dashboard) two columns: the money (a card there)
-// and Today on the left, the clock and Tasks on the right, Goals across. A tech never comes here (today.js keeps their own
+// On a wide computer screen (Dec 22, home-desk.js): five numbers across,
+// Today on the left, the money, the clock and Goals on the right, then who
+// waits on a reply, who owes you and Tasks side by side. A tech never comes here (today.js keeps their own
 // day). Creating is the shell's New / + button.
 
 import { html, icon, attrs, toast, sheet, delegate, render } from "../../core/ui.js";
@@ -54,6 +55,7 @@ import * as router from "../../core/router.js";
 import { flyraLine, monthBars, srTable } from "./home-charts.js";
 // (the premium pass: the big number climbs once per view per page load, core/ui.js countUpText)
 import { countUpText } from "../../core/ui.js";
+import { WIDE, isWide, loadDesk, strip, waitingCard, owedCard, dateLine } from "./home-desk.js";
 
 // The stylesheet, loaded once; the screen waits for it (a second at most),
 // so its first paint is already laid out and the chart measures its card.
@@ -617,13 +619,14 @@ const remembered = () => { try { return localStorage.getItem(FOLD_KEY) !== "0"; 
 export default {
   title: "Home",
   async load(params, ctx) {
-    const [, home] = await Promise.all([ensureStyles(), ctx.api("/home").then((r) => r.data)]);
+    const wide = isWide();
+    const [, home, desk] = await Promise.all([ensureStyles(), ctx.api("/home").then((r) => r.data), wide ? loadDesk(ctx) : null]);
     // the server's clock and day (a phone's may be off)
     const now = home && home.now && Number.isFinite(Date.parse(home.now)) ? new Date(home.now) : new Date();
     const h = home || {};
     h.cards = h.cards || {};
     return {
-      now, user: ctx.user || {}, home: h,
+      now, user: ctx.user || {}, home: h, wide, desk,
       // Revenue first, this month (Flyra's)
       ui: { money: { view: "revenue", range: "1m", arrRange: "next12", arrMonth: null }, taskFilter: "upcoming", tasksOpen: remembered() },
       moneyTokens: {},
@@ -639,13 +642,19 @@ export default {
     const shown = (s.home.layout || []).filter((c) => c.on && DRAW[c.key] && s.home.cards[c.key]).sort((a, b) => (a.key === "money" ? -1 : b.key === "money" ? 1 : 0));
     const slot = (c, i) => html`<div class="hm-slot" ${attrs({ "data-slot": c.key, style: `order:${i}` })}>${DRAW[c.key](s, ctx)}</div>`;
     const col = (k) => shown.map((c, i) => [c, i]).filter(([c]) => (COLUMN[c.key] || "b") === k).map(([c, i]) => slot(c, i));
-    return html`<div class="stack hm">
+    const pick = (keys) => shown.map((c, i) => [c, i]).filter(([c]) => keys.includes(c.key)).map(([c, i]) => slot(c, i));
+    const kit = { usd, open };
+    const grid = s.wide ? html`${strip(s, kit, ctx)}
+      <div class="hm-grid wide"><div class="hm-col a">${pick(["agenda"])}</div><div class="hm-col b">${pick(["money", "clock", "goals"])}</div>
+        <div class="hd-trio">${waitingCard(s, ctx, kit)}${owedCard(s, ctx, kit)}${pick(["tasks"])}</div></div>`
+      : html`<div class="hm-grid"><div class="hm-col a">${col("a")}</div><div class="hm-col b">${col("b")}</div><div class="hm-col w">${col("w")}</div></div>`;
+    return html`<div ${attrs({ class: "stack hm" + (s.wide ? " hd" : "") })}>
       <header class="hm-head">
-        <div class="hm-hello"><p class="hm-greet">${greeting(s.now)}</p><h2>${first}</h2><span class="sr">${dateLong(s.now)}</span></div>
-        <a class="rnd bell" href="#/notifications" aria-label="${n ? `Notifications, ${n} new` : "Notifications"}">${icon("bell")}${n ? html`<span class="badge">${n > 99 ? "99+" : n}</span>` : ""}</a>
+        <div class="hm-hello"><p class="hm-greet">${greeting(s.now)}</p><h2>${first}</h2>${s.wide ? "" : html`<span class="sr">${dateLong(s.now)}</span>`}</div>
+        ${s.wide ? dateLine(s.now) : ""}<a class="rnd bell" href="#/notifications" aria-label="${n ? `Notifications, ${n} new` : "Notifications"}">${icon("bell")}${n ? html`<span class="badge">${n > 99 ? "99+" : n}</span>` : ""}</a>
       </header>
       ${mode.paused ? html`<a class="card alert hm-alert" href="#/settings/data"><h2>The CRM is paused</h2><p>${mode.paused_reason === "restore" ? "A backup was restored. " : ""}Nothing is texted, emailed, charged or automated${mode.paused_at ? ` since ${dateTime(mode.paused_at)}` : ""}. An owner resumes it on Settings → Data.</p></a>` : ""}
-      <div class="hm-grid"><div class="hm-col a">${col("a")}</div><div class="hm-col b">${col("b")}</div><div class="hm-col w">${col("w")}</div></div>
+      ${grid}
       ${shown.length ? "" : html`<div class="hm-card hm-empty"><b>Your Home is empty</b><p>Pick the cards you want with Edit Home.</p></div>`}
       ${(s.home.layout || []).length ? html`<div class="hm-edit"><button type="button" class="hm-chip" data-hm="edit">${icon("gear")}Edit Home</button></div>` : ""}
     </div>`;
@@ -716,6 +725,12 @@ export default {
         keys: ser.keys, values: ser.values, axis: axisShort,
         onRead: (i) => { if (rd) rd.textContent = i === null ? rest : `${pointWords(mv, ser.keys[i])} · ${usd(ser.values[i])}`; },
       }).destroy);
+    }
+    // a window made wider or narrower across the line gets the other layout
+    if (typeof matchMedia === "function") {
+      const mq = matchMedia(WIDE), flip = () => { if (mq.matches !== s.wide) ctx.refresh(); };
+      mq.addEventListener("change", flip);
+      off.push(() => mq.removeEventListener("change", flip));
     }
     // the clock's hours move on while Home is on screen
     const hours = root.querySelector(".hm-hours[data-since]");

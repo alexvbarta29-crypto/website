@@ -279,6 +279,8 @@ export async function considerEvent(flow, event, h, cfg) {
 
 // The listener every trigger event gets: (event, h) → { result }
 export async function onEvent(event, h) {
+  // data feeds to other apps (reach/feeds.mjs) hear every event first; a problem there never stops an automation
+  if (has("reach.feedEvent")) await call("reach.feedEvent", event).catch((e) => console.error(`crm:automations: a data feed could not start (${safeErr(e)})`));
   const flows = await flowsFor(event.name);
   if (!flows.length) return { result: "skipped:no_flows" };
   const cfg = await readAutomationsCfg();

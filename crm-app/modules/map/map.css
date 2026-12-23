@@ -182,3 +182,10 @@
   .app:not(.no-tabs) .mp-screen .mp-credits{bottom:calc(var(--bar-gap) + var(--pill-h) + 100px + var(--lift,0px))}
   .mp-top{top:calc(12px + var(--top))}
 }
+
+.mp-ms-map{position:relative;height:min(52vh,460px);overflow:hidden;padding:0}
+.mp-ms-map canvas{outline:0}
+.mp-ms-bar,.mp-ms-acts{display:flex;flex-wrap:wrap;gap:8px}
+.mp-ms-acts{margin-top:12px}
+.mp-ms-acts .btn{flex:1}
+.mp-ms-tip{margin:0;padding:0;text-align:left}

@@ -23,7 +23,9 @@ import map from "./map/index.mjs";
 import automations from "./automations/index.mjs";
 import service from "./service/index.mjs";
 import expenses from "./expenses/index.mjs";
+import crew from "./crew/index.mjs";
+import reach from "./reach/index.mjs";
 
-export const MODULES = Object.freeze([system, contacts, sales, importMod, quotes, plans, work, money, comms, payroll, reports, mcp, map, automations, service, expenses]);
+export const MODULES = Object.freeze([system, contacts, sales, importMod, quotes, plans, work, money, comms, payroll, reports, mcp, map, automations, service, expenses, crew, reach]);
 registerModules(MODULES);
 export default MODULES;

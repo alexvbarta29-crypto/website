@@ -31,9 +31,11 @@ import { mapSources } from "../../core/map-sources.mjs";
 import { timeOf } from "../work/timesheets.mjs";
 import { areaTier } from "../contacts/display.mjs";
 import { safeErr } from "../../../referral-lib.mjs";
-import { pinTypesOf, cleanAddress, CLIENT_RE, CONVERSATIONS, MAX_KNOCKS, MAX_OPS, TYPE_KEY_RE, isPinId } from "./types.mjs";
+import { pinTypesOf, cleanAddress, CLIENT_RE, CONVERSATIONS, MAX_KNOCKS, MAX_OPS, TYPE_KEY_RE, isPinId, OBJECTIONS, cleanObjections } from "./types.mjs";
 import { pointInPolygon, parseBbox, inBbox } from "./geo.mjs";
 import { reverseGeocode } from "./geocode.mjs";
+import { auditRead } from "../../core/audit.mjs";
+import { csv, csvResponse } from "../payroll/sheet.mjs";
 
 export const MAX_PINS = 4000;          // pins one map read returns
 export const MAX_PLACES = 6000;
@@ -82,7 +84,7 @@ export async function knockStart(ctx) {
   const center = area && area.center && Number.isFinite(area.center.lat) ? area.center : { lat: 45.0419, lng: -93.7891 };
   return {
     data: {
-      sources: mapSources(), center, today: today(), types, territories, inactive_territories: inactive,
+      sources: mapSources(), center, today: today(), types, objections: OBJECTIONS, territories, inactive_territories: inactive,
       me: { id: me, manage: ctx.can("canvass:manage"), office: ctx.can("contacts:read_all") },
       people: ctx.can("canvass:manage") ? users.rows.filter((u) => u.status === "active").map((u) => ({ id: u.id, name: u.name, color: u.color })) : [],
     },
@@ -159,7 +161,7 @@ export async function createPin(ctx) {
   const note = str(b.note).slice(0, 1000);
   const rec = {
     id, lat, lng, type_key: type.key, type_label: type.label, type_color: type.color, outcome: type.outcome,
-    ...(note ? { note } : {}), ...(isLocalDate(b.follow_up_on) ? { follow_up_on: b.follow_up_on } : {}),
+    ...(note ? { note } : {}), ...(cleanObjections(b.objections).length ? { objections: cleanObjections(b.objections) } : {}), ...(isLocalDate(b.follow_up_on) ? { follow_up_on: b.follow_up_on } : {}),
     ...(address ? { address, address_source: b.address_source === "reverse" ? "reverse" : "typed" } : {}),
     knocks: [{ at: time.at, by: ctx.user.id, type_key: type.key, outcome: type.outcome, ...(time.trusted === false ? { unverified: true } : {}) }],
     canvasser_id: ctx.user.id, client_id: client, ops: [client],
@@ -220,6 +222,7 @@ export async function updatePin(ctx) {
     let next = { ...p, ops: [...(p.ops || []), client].slice(-MAX_OPS) };
     if (type) next = applyKnock(next, type, { by: ctx.user.id, at: time.at, knock: b.knock === true, unverified: time.trusted === false });
     if (b.note !== undefined) { const n = str(b.note).slice(0, 1000); if (n) next.note = n; else delete next.note; }
+    if (b.objections !== undefined) { const o = cleanObjections(b.objections); if (o.length) next.objections = o; else delete next.objections; }
     if (b.follow_up_on !== undefined) { if (isLocalDate(b.follow_up_on)) next.follow_up_on = b.follow_up_on; else delete next.follow_up_on; }
     if (address !== undefined) { if (address) { next.address = address; next.address_source = b.address_source === "reverse" ? "reverse" : "typed"; } else { delete next.address; delete next.address_source; } }
     return next;
@@ -313,6 +316,7 @@ export function buildReport(rows, { from, to, group = "day", territories = [], u
   const periods = new Map();
   const terr = territories.map((t) => ({ id: t.id, name: t.n || t.name, poly: t.p || t.polygon, ...blank(), pins: 0 }));
   const totals = blank();
+  const said = new Map();   // what they said when it was a no: pins knocked in the range
   const bump = (map, key, f, extra = {}) => { if (!map.has(key)) map.set(key, { ...extra, ...blank() }); map.get(key)[f] += 1; };
   const keyOf = (d) => (group === "week" ? weekStart(d) : d);
   for (const r of rows) {
@@ -340,10 +344,12 @@ export function buildReport(rows, { from, to, group = "day", territories = [], u
       counted = true;
     }
     if (counted) for (const t of inside) t.pins += 1;
+    if (counted) for (const x of r.ob || []) said.set(x, (said.get(x) || 0) + 1);
   }
   const order = (a, b) => b.doors - a.doors || b.leads - a.leads || b.booked - a.booked || String(a.name || a.key).localeCompare(String(b.name || b.key));
   return {
     from, to, group, totals,
+    objections: [...said].map(([label, n]) => ({ label, n })).sort((a, b) => b.n - a.n || a.label.localeCompare(b.label)),
     people: [...people.values()].sort(order),
     periods: [...periods.values()].sort((a, b) => a.key.localeCompare(b.key)),
     territories: terr.map(({ poly, ...t }) => t),
@@ -361,6 +367,20 @@ export function presetRange(key, t) {
     case "year": return { from: t.slice(0, 5) + "01-01", to: t, group: "week" };
     default: return null;
   }
+}
+
+// GET /map/export-pins?from=&to= : every pin first knocked in those days as a spreadsheet (the office; logged).
+export async function exportPins(ctx) {
+  const t = today();
+  const to = isLocalDate(ctx.query.get("to")) ? ctx.query.get("to") : t;
+  const from = isLocalDate(ctx.query.get("from")) ? ctx.query.get("from") : `${t.slice(0, 4)}-01-01`;
+  if (from > to) throw new InputError("The start is after the end.", "from");
+  const [rows, users] = await Promise.all([pinRows(shardsFor(from, to).slice(-3)), readIndex("users", "")]);
+  const who = new Map(users.rows.map((u) => [u.id, u.n || u.name || ""]));
+  const list = rows.map((r) => ({ r, first: ((r.k || [])[0] || [])[0] || "", last: ((r.k || [])[(r.k || []).length - 1] || [])[0] || "" })).filter((x) => x.first >= from && x.first <= to).sort((a, b) => a.first.localeCompare(b.first));
+  await auditRead(ctx, "report", "door-pins", "export", { rows: list.length });
+  const body = list.map(({ r, first, last }) => [first, r.a || "", r.la, r.ln, r.t, r.o, (r.k || []).length, last, who.get(r.c) || "", r.fu || "", (r.ob || []).join("; "), r.cv || ""]);
+  return csvResponse(csv(["first_knock", "street", "lat", "lng", "type", "outcome", "times_knocked", "last_knock", "who", "follow_up_on", "what_they_said", "became_a_lead_on"], body), `door-pins-${from}-to-${to}.csv`);
 }
 
 export async function report(ctx) {

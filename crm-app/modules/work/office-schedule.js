@@ -476,6 +476,7 @@ function filterSheet(ctx) {
       { label: "Everyone's routes", icon: "route", hint: dateShort(d), run: () => setView(ctx, "map"), data: { vpick: "map" } },
       { label: "Go to a date", icon: "cal", run: () => jumpSheet(ctx), data: { jump: true } }],
     [canWrite(ctx) && { label: tb ? `${tb} to book` : "To book", icon: "clock", hint: "jobs waiting for a day", run: () => toTray(ctx), data: { totray: true } },
+      canWrite(ctx) && { label: "Fill a Day", icon: "map", hint: "past customers nearby", href: "#/schedule/fill" },
       canWrite(ctx) && { label: "Rain day", icon: "sun", hint: `move ${dateShort(d)}`, href: `#/schedule/move-day?date=${d}` },
       canWrite(ctx) && { label: "Time off", icon: "clock", href: "#/schedule/time-off" },
       canWrite(ctx) && { label: "Block time", icon: "pause", hint: "part of a day, on the grid", run: () => blockSheet(ctx), data: { block: true } },

@@ -32,7 +32,9 @@ export const LAYOUT = Object.freeze([
     ["/settings/company", "Company details", "building", "company"],
     ["/settings/service-area", "Service area", "map", "service area"],
     ["/settings/hours", "Hours & holidays", "clock", "hours"],
-    ["/settings/tracking", "Tracking link", "route", "tracking link"]]],
+    ["/settings/tracking", "Tracking link", "route", "tracking link"],
+    ["/settings/own-fields", "Your own fields", "clipboard", "your own fields"],
+    ["/settings/job-rules", "Lead sources & job rules", "shield", "job rules"]]],
   ["team", "Team", "team", "green", [
     ["/team", "Team", "team", "team"],
     ["/settings/permissions", "Permissions", "shield", "permissions"],
@@ -65,7 +67,8 @@ export const LAYOUT = Object.freeze([
     ["/settings/intake", "Where website leads go", "contacts", "website leads"],
     ["/settings/lead-hooks", "Facebook lead forms", "plug", "Facebook"],
     ["/settings/maps", "Maps & team map", "map", "maps"],
-    ["/settings/knock", "Door to door", "map", "door to door"]]],
+    ["/settings/knock", "Door to door", "map", "door to door"],
+    ["/settings/feeds", "Data feeds to other apps", "plug", "data feeds"]]],
   ["data", "Rotor & data", "data", "grey", [
     ["/import", "Import from Rotor", "data", "import"],
     ["/cutover", "Switch from Rotor", "bolt", "switch"],

@@ -21,9 +21,12 @@ async function load(params, ctx) {
   // (the Customers list's "Add Customer" opens it as a customer: #/contacts/new?as=customer)
   let as = "";
   try { as = new URLSearchParams((typeof location !== "undefined" && location.hash.split("?")[1]) || "").get("as") || ""; } catch (e) { as = ""; }
-  if (!params.id) return { isNew: true, c: { phones: [], emails: [], tags: [], source: { source: "Phone Call" }, lifecycle: as === "customer" ? "customer" : "lead" }, clientId: ctx.keep.clientId || (ctx.keep.clientId = uuid()) };
+  // your own list of lead sources (Settings → Job rules); the standard one when it can't be read
+  const own = ctx.can("contacts:read_all") ? await ctx.api("/own-rules").catch(() => null) : null;
+  const sources = own && own.data && Array.isArray(own.data.all_sources) ? own.data.all_sources : null;
+  if (!params.id) return { isNew: true, sources, c: { phones: [], emails: [], tags: [], source: { source: "Phone Call" }, lifecycle: as === "customer" ? "customer" : "lead" }, clientId: ctx.keep.clientId || (ctx.keep.clientId = uuid()) };
   const r = await ctx.api(`/contacts/${encodeURIComponent(params.id)}`, { cache: false });
-  return { isNew: false, c: r.data.contact, etag: r.etag };
+  return { isNew: false, sources, c: r.data.contact, etag: r.etag };
 }
 
 const phoneRow = (p, i) => html`<div class="grid2" data-phone-row>
@@ -63,7 +66,7 @@ function render(s, ctx) {
     <section class="card form">
       ${s.isNew ? select({ label: "This is", name: "lifecycle", value: c.lifecycle || "lead", options: [{ value: "lead", label: "A lead (wants a quote)" }, { value: "customer", label: "A customer" }] }) : ""}
       ${!c.lifecycle || c.lifecycle === "lead" ? select({ label: "Priority", name: "priority", value: c.priority || "", options: [{ value: "", label: "None" }, { value: "high", label: "High" }, { value: "medium", label: "Medium" }, { value: "low", label: "Low" }] }) : ""}
-      ${select({ label: "Where they came from", name: "source", value: src.source || "Other", options: SOURCES.map((x) => ({ value: x, label: x })) })}
+      ${select({ label: "Where they came from", name: "source", value: src.source || "Other", options: [...new Set([...(s.sources || SOURCES), src.source || "Other"])].map((x) => ({ value: x, label: x })) })}
       ${select({ label: "How they heard about us (optional)", name: "channel", value: src.channel || "", options: [{ value: "", label: "Not asked" }, ...CHANNELS.map((x) => ({ value: x, label: x }))] })}
       ${field({ label: "Tags (commas between)", name: "tags", value: (c.tags || []).join(", "), autocapitalize: "words" })}
       ${sugg.length ? html`<div class="varchips">${sugg.map((t) => html`<button type="button" ${attrs({ "data-addtag": t })}>+ ${t}</button>`)}</div>` : ""}

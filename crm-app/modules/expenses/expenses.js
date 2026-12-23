@@ -39,7 +39,7 @@ export default {
   events: {
     "click [data-tile=ex]": (e, el, ctx) => { const k = tileToggle(ctx.state.cat || "all", el.dataset.key, "all"); ctx.keep.cat = k === "all" ? "" : k; ctx.refresh(); },
     "click [data-period=ex]": async (e, el, ctx) => { const p = await periodSheet(ctx.state.period, { max: localToday() }); if (p) { ctx.keep.period = p.key === "custom" ? p : p.key; ctx.refresh(); } },
-    "click [data-ex-more]": (e, el, ctx) => actionSheet("Expenses", [[{ label: "Purchases (the old page)", icon: "cart", href: "#/tools/purchases" }]]),
+    "click [data-ex-more]": (e, el, ctx) => actionSheet("Expenses", [[...(ctx.can("expenses:write") ? [{ label: "Bring in a spreadsheet", icon: "doc", href: "#/expenses/import" }] : []), { label: "Purchases (the old page)", icon: "cart", href: "#/tools/purchases" }]]),
   },
 };
 

@@ -16,6 +16,14 @@
    (set by the office shell's office:insets message) when it is inside the
    /office frame. */
 
+/* The CRM's type (the owner, Dec 22 2026: not the website's font): Poppins, free to use (SIL Open Font
+   License, assets/fonts/Poppins-OFL.txt), served from this site; the device's font stands in until it loads. */
+
+@font-face{font-family:"Poppins";src:url("/assets/fonts/Poppins-Regular.v1.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Poppins";src:url("/assets/fonts/Poppins-Medium.v1.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Poppins";src:url("/assets/fonts/Poppins-SemiBold.v1.woff2") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Poppins";src:url("/assets/fonts/Poppins-Bold.v1.woff2") format("woff2");font-weight:700 800;font-display:swap}
+
 :root{
   color-scheme:light;
   /* color (light: Rotor's) */
@@ -48,10 +56,10 @@
   --label:#66666c;--fill-pill:#efeff2;--fab-red:#fb4d3d;
   /* the desk's rail and top bar (Flyra's): a faint grey rail, the current icon on a white tile */
   --rail-bg:#fafafb;--rail-on:#fff;--rail-on-line:var(--line-2);--bar-bg:#fff;--thead-bg:#fafafb;--page-desk:#fff;
-  /* type: the iPhone's own */
+  /* type: Barta's, over the device's own */
   --sys:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  --head:var(--sys);
-  --text:var(--sys);
+  --head:"Poppins",var(--sys);
+  --text:"Poppins",var(--sys);
   --fs-xs:12px;--fs-sm:13px;--fs-base:15px;--fs-md:16px;--fs-lg:17px;--fs-xl:20px;--fs-2xl:24px;--fs-3xl:28px;
   /* the type scale (Polish 3, Nov 2026): every kit and shell size is one of these */
   --t-cap:12px;--t-sm:13px;--t-meta:14px;--t-body:15px;--t-row:16px;--t-lg:17px;--t-title:20px;--t-name:26px;--t-display:28px;
@@ -1441,3 +1449,21 @@ body.crm:not(.page) ::selection{background:var(--coral-ring)}
 }
 /* Home's warm glow at the top is Home's: the Schedule (its own head too) keeps the plain canvas */
 @media (max-width:899px){.app.own-head:not(.at-home) .top{background:var(--mist)}}
+
+/* ------------------------------------------------------------ floating glass (Dec 22 2026)
+   The page stays plain: a flat background, solid cards, a thin outline (the
+   owner: no glass over the whole screen). Only what floats over it is
+   frosted: the phone's bar and its +, the quick actions, a drop-down menu. */
+body.crm:not(.page){
+  --glass:rgba(255,255,255,.62);--glass-line:rgba(255,255,255,.75);--bar-pill:rgba(255,255,255,.62);--bar-line:rgba(255,255,255,.8);--pop-bg:rgba(255,255,255,.8);
+  --glass-sh:inset 0 1px 0 rgba(255,255,255,.9),0 0 0 .5px rgba(18,18,21,.1),0 8px 24px rgba(18,18,21,.13);
+}
+html:not([data-theme="light"]) body.crm:not(.page){
+  --glass:rgba(44,45,49,.6);--glass-line:rgba(255,255,255,.13);--bar-pill:rgba(44,45,49,.6);--bar-line:rgba(255,255,255,.15);--pop-bg:rgba(38,39,43,.82);
+  --glass-sh:inset 0 1px 0 rgba(255,255,255,.12),0 10px 30px rgba(0,0,0,.45);
+}
+body.crm:not(.page) :is(.tabs.pill,.fab,.qk-pill,.pop){-webkit-backdrop-filter:saturate(1.8) blur(24px);backdrop-filter:saturate(1.8) blur(24px)}
+@media (prefers-reduced-transparency:reduce){
+  body.crm:not(.page){--glass:#fff;--bar-pill:#fff;--pop-bg:#fff}
+  html:not([data-theme="light"]) body.crm:not(.page){--glass:#232428;--bar-pill:#232428;--pop-bg:#232428}
+}

@@ -73,21 +73,24 @@ test("screens load behind a skeleton, never a spinner", async () => {
   assert.match(readFileSync("netlify/lib/crm/core/shell-html.mjs", "utf8"), /<div class="skel" id="boot"/);
 });
 
-test("the stylesheet keeps the phone rules: 44 px buttons, 16 px inputs, the iPhone's own font, a left rail from 900 px", () => {
+test("the stylesheet keeps the phone rules: 44 px buttons, 16 px inputs, one font of its own, a left rail from 900 px", () => {
   const css = readFileSync("crm-app/styles/crm.css", "utf8");
   // Regressions (M1.2 review): the update banner's button was 36 px with a
   // synthesized 700; the link field was 14 px (iOS zooms); no wide layout.
   assert.match(css, /\.banner button\{[^}]*min-height:44px/);
   assert.match(css, /\.copy-box input\{[^}]*font-size:16px/);
   // the Nov 2026 look (Rotor's and Flyra's): the phone's own font (San Francisco on an iPhone), nothing to load
-  assert.deepEqual([...css.matchAll(/@font-face/g)], [], "no web fonts in the app");
+  // Poppins (Dec 22 2026: not the website's fonts), from this site only
+  const faces = [...css.matchAll(/@font-face\{[^}]*src:url\("([^"]+)"\)/g)].map((m) => m[1]);
+  assert.equal(faces.length, 4);
+  for (const u of faces) assert.match(u, /^\/assets\/fonts\/[\w.-]+\.woff2$/);
   assert.match(css, /--sys:-apple-system,BlinkMacSystemFont,"SF Pro Text"/);
-  assert.match(css, /--text:var\(--sys\)/);
-  assert.match(css, /--head:var\(--sys\)/);
+  assert.match(css, /--text:"Poppins",var\(--sys\)/);
+  assert.match(css, /--head:"Poppins",var\(--sys\)/);
   // no weight the system font doesn't have, in the core and every module
   for (const f of ["crm-app/styles/crm.css", ...readdirSync("crm-app/modules", { withFileTypes: true }).filter((d) => d.isDirectory()).flatMap((d) => readdirSync(`crm-app/modules/${d.name}`).filter((x) => x.endsWith(".css")).map((x) => `crm-app/modules/${d.name}/${x}`))]) {
     const text = readFileSync(f, "utf8");
-    assert.doesNotMatch(text, /Cabinet Grotesk|General Sans/, `${f}: the app uses the phone's own font`);
+    if (f !== "crm-app/styles/crm.css") assert.doesNotMatch(text, /Cabinet Grotesk|General Sans|Poppins/, `${f}: the fonts are named once, in crm.css`);
     assert.doesNotMatch(text, /font(-weight)?:\s*(900|bold)\b/, `${f}: a weight the app doesn't use`);
   }
   for (const m of css.matchAll(/font-size:(\d+(?:\.\d+)?)px/g)) {
