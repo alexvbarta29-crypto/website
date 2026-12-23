@@ -1390,7 +1390,7 @@
       if (xmasReturn && xmasReturn.isConnected && xmasReturn.focus) xmasReturn.focus({ preventScroll: true });
       xmasReturn = null;
     };
-    $$('a[href*="get-quote.html"]').forEach((a) => a.addEventListener("click", openXmas));
+    $$('a[href*="get-quote"]').forEach((a) => a.addEventListener("click", openXmas));
     $$("[data-xmas-close]", xmasModal).forEach((el) => el.addEventListener("click", closeXmas));
     document.addEventListener("keydown", (e) => {
       if (xmasModal.hidden) return;
@@ -1768,10 +1768,17 @@
   });
 
   /* ---- Active nav state ---- */
-  const path = location.pathname.split("/").pop() || "index.html";
+  // Links are clean ("about", "./"), but a page can still be reached at
+  // its .html address, so both sides are compared with .html and index.html
+  // dropped.
+  const pagePath = (p) => p.replace(/\/index\.html$/, "/").replace(/\.html$/, "");
+  const path = pagePath(location.pathname);
   $$(".nav-links a, .drawer-nav a").forEach((a) => {
     const href = a.getAttribute("href");
-    if (href && href.split("/").pop() === path) a.setAttribute("aria-current", "page");
+    if (!href || /^(#|[a-z]+:)/i.test(href)) return;
+    let target;
+    try { target = new URL(href, location.href); } catch (e) { return; }
+    if (target.origin === location.origin && pagePath(target.pathname) === path) a.setAttribute("aria-current", "page");
   });
 
   /* ---- Footer year ---- */

@@ -1,17 +1,16 @@
 # Permanent redirects for the old Wix site's URLs (served by Netlify).
 # Forced rules, these exact paths were verified from the old Wix sitemap.
 
-/about                                       /about.html  301!
-/accessibility-statement                     /accessibility.html  301!
-/service-area                                /service-areas.html  301!
+/accessibility-statement                     /accessibility  301!
+/service-area                                /service-areas  301!
 /softwashing                                 /  301!
-/windowwashing                               /services/exterior-window-cleaning.html  301!
+/windowwashing                               /services/exterior-window-cleaning  301!
 /pressurewashing                             /  301!
-/privacy-policy                              /privacy.html  301!
-/contact                                     /get-quote.html  301!
-/guttercleaning                              /services/gutter-cleaning.html  301!
-/faq                                         /faqs.html  301!
-/cookie-policy                               /privacy.html#cookies  301!
+/privacy-policy                              /privacy  301!
+/contact                                     /get-quote  301!
+/guttercleaning                              /services/gutter-cleaning  301!
+/faq                                         /faqs  301!
+/cookie-policy                               /privacy#cookies  301!
 /plymouth-window-cleaning                    /window-cleaning-plymouth-mn/  301!
 
 # Town pages replaced by their window-cleaning city page (build/city_pages.py).
@@ -27,10 +26,10 @@
 /services/soft-washing.html                  /  301!
 /services/pressure-washing.html              /  301!
 /services/house-washing.html                 /  301!
-/blog/soft-washing-vs-pressure-washing.html  /blog.html  301!
+/blog/soft-washing-vs-pressure-washing.html  /blog  301!
 /landing/free-pressure-washing-quote.html    /  301!
 /landing/house-washing-estimate.html         /  301!
-/services/hard-water-stain-removal.html      /services/exterior-window-cleaning.html  301!
+/services/hard-water-stain-removal.html      /services/exterior-window-cleaning  301!
 
 # Referral program (docs/REFERRAL-PROGRAM.md): the clean address the
 # owner texts customers, and the short links texted to referred friends.
@@ -54,4 +53,40 @@
 # Christmas lights, straight into the quote form (main.js opens the
 # modal when ?quote is present). A short address for sharing by hand;
 # ads should link to the full URL so their tracking parameters survive.
-/christmas-quote           /services/christmas-light-installation.html?quote=1  301
+/christmas-quote           /services/christmas-light-installation?quote=1  301
+
+# Clean page addresses: /about serves about.html (build_redirects).
+/about                                       /about.html  200!
+/accessibility                               /accessibility.html  200!
+/admin/giveaway                              /admin/giveaway.html  200!
+/admin/referrals                             /admin/referrals.html  200!
+/blog                                        /blog.html  200!
+/blog/gutter-cleaning-checklist-fall         /blog/gutter-cleaning-checklist-fall.html  200!
+/blog/hard-water-stains-windows              /blog/hard-water-stains-windows.html  200!
+/blog/how-often-clean-windows-minnesota      /blog/how-often-clean-windows-minnesota.html  200!
+/blog/spring-exterior-cleaning-checklist     /blog/spring-exterior-cleaning-checklist.html  200!
+/blog/window-cleaning-mistakes-to-avoid      /blog/window-cleaning-mistakes-to-avoid.html  200!
+/blog/winter-prep-checklist-minnesota        /blog/winter-prep-checklist-minnesota.html  200!
+/faqs                                        /faqs.html  200!
+/financing                                   /financing.html  200!
+/gallery                                     /gallery.html  200!
+/get-quote                                   /get-quote.html  200!
+/giveaway-rules                              /giveaway-rules.html  200!
+/landing/commercial-quote                    /landing/commercial-quote.html  200!
+/landing/free-gutter-cleaning-estimate       /landing/free-gutter-cleaning-estimate.html  200!
+/landing/free-window-cleaning-quote          /landing/free-window-cleaning-quote.html  200!
+/landing/holiday-lighting-estimate           /landing/holiday-lighting-estimate.html  200!
+/privacy                                     /privacy.html  200!
+/referred                                    /referred.html  200!
+/reviews                                     /reviews.html  200!
+/service-areas                               /service-areas.html  200!
+/services/christmas-light-installation       /services/christmas-light-installation.html  200!
+/services/commercial-cleaning                /services/commercial-cleaning.html  200!
+/services/exterior-window-cleaning           /services/exterior-window-cleaning.html  200!
+/services/gutter-cleaning                    /services/gutter-cleaning.html  200!
+/services/interior-window-cleaning           /services/interior-window-cleaning.html  200!
+/services/screen-cleaning                    /services/screen-cleaning.html  200!
+/services/solar-panel-cleaning               /services/solar-panel-cleaning.html  200!
+/services/track-detailing                    /services/track-detailing.html  200!
+/sitemap                                     /sitemap.html  200!
+/terms                                       /terms.html  200!

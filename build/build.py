@@ -4,7 +4,7 @@ Barta Window Washing, static site generator.
 Run from repo root:  python3 build/build.py
 Outputs HTML pages, sitemap, robots, manifest, and placeholder imagery.
 """
-import hashlib, os, re, sys
+import hashlib, json, os, posixpath, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
@@ -24,6 +24,7 @@ import referral_admin_page as RAP
 import giveaway_pages as GP
 
 PAGES = []  # (relpath, slug, lastmod, priority) for sitemap
+WRITTEN = []  # relpath of every page written this build (clean_urls())
 
 def load_reviews_widget(filename="google-reviews-embed.html"):
     """Return the Google reviews embed code if the owner has pasted one,
@@ -84,6 +85,8 @@ def write(relpath, html, slug=None, priority="0.7"):
     html = _fingerprint_asset_urls(html)
     with open(path, "w", encoding="utf-8") as f:
         f.write(html)
+    if relpath not in WRITTEN:
+        WRITTEN.append(relpath)
     # Pages whose <meta name="robots"> says noindex (legal/utility pages, PPC
     # landing pages) are deliberately excluded from the sitemap, a sitemap
     # entry for a noindexed URL is a direct contradiction search engines flag.
@@ -2405,7 +2408,7 @@ def build_meta_files():
     post_dates = {f"blog/{p['slug']}.html": p["date"] for p in POSTS}
     urls = ""
     for relpath, slug, priority in PAGES:
-        loc = BIZ["domain"] + "/" + (slug if slug else "")
+        loc = BIZ["domain"] + _clean_path("/" + (slug if slug else ""))
         lastmod_tag = f"<lastmod>{post_dates[slug]}</lastmod>" if slug in post_dates else ""
         urls += f"  <url><loc>{loc}</loc>{lastmod_tag}<priority>{priority}</priority></url>\n"
     sitemap = ('<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -2462,6 +2465,95 @@ def remove_retired_pages():
         if os.path.exists(path):
             os.remove(path)
 
+# ---------------------------------------------------------------------------
+# CLEAN ADDRESSES
+# Pages are linked as /about, /services/gutter-cleaning and / instead of
+# about.html, services/gutter-cleaning.html and index.html (the owner asked
+# for links without the ".html"). The files keep their names; _redirects
+# serves each one at its clean address, and the old .html addresses still
+# work, so nothing already bookmarked, texted or indexed breaks. Canonical
+# tags, og:url, JSON-LD and the sitemap all name the clean address, which
+# is how Google moves its results over.
+# ---------------------------------------------------------------------------
+# Pages whose address must stay exactly as it is: the 404 page is served at
+# whatever address was missing, and the Instagram login callback's address
+# is registered with Meta.
+KEEP_ADDRESS = {"404.html", "instagram-callback.html"}
+
+def _cleanable_pages():
+    return {r.replace(os.sep, "/") for r in WRITTEN} - KEEP_ADDRESS
+
+def _clean_path(path):
+    """"/about.html" -> "/about", "/index.html" -> "/", "/x/index.html" -> "/x/".
+    Root-absolute paths only; anything not a cleanable page comes back as is."""
+    rel = path.lstrip("/")
+    if rel not in _cleanable_pages():
+        return path
+    if rel == "index.html" or rel.endswith("/index.html"):
+        return path[:-len("index.html")]
+    return path[:-len(".html")]
+
+_HREF_RE = re.compile(r'(href=)(["\'])([^"\'<>\s]*?)\.html((?:[?#][^"\'<>]*)?)\2')
+_ABS_RE = re.compile(re.escape(BIZ["domain"]) + r'(/[A-Za-z0-9_\-./]*?\.html)(?![A-Za-z0-9_\-])')
+_BASE_RE = re.compile(r'<base\s+href=["\']([^"\']*)["\']', re.I)
+_CHARSET_RE = re.compile(r'<meta charset=[^>]*>', re.I)
+
+# Runs first in <head>, before Google Analytics: saves the full address
+# (utm tags and all) for GA's page_location, then shows the visitor a clean
+# one: the utm_* tracking tags dropped, and /about.html shown as /about. Only
+# this page's own .html address is renamed (never a rewritten address such
+# as /r/CODE), and only to the address _redirects serves it at, so a refresh
+# lands on the same page.
+_CLEAN_JS = ("<script>(function(){try{var l=location,u=new URL(l.href),h=%s,c=%s;"
+             "if(h&&u.pathname===h)u.pathname=c;window.__b3loc=u.href;var k=[];"
+             "u.searchParams.forEach(function(v,n){if(/^utm_/i.test(n))k.push(n);});"
+             "k.forEach(function(n){u.searchParams.delete(n);});"
+             "if(u.href!==l.href)history.replaceState(history.state,'',u.pathname+u.search+u.hash);"
+             "}catch(e){}})();</script>")
+
+def clean_urls():
+    """Rewrite every built page's own links to their clean addresses and add
+    the address-bar clean-up script. Runs once, after every page is written."""
+    pages = _cleanable_pages()
+    for rel in sorted({r.replace(os.sep, "/") for r in WRITTEN}):
+        path = os.path.join(ROOT, rel)
+        html = open(path, encoding="utf-8").read()
+        m = _BASE_RE.search(html)
+        base = m.group(1) if m else "/" + rel
+        if base.startswith(BIZ["domain"]):
+            base = base[len(BIZ["domain"]):] or "/"
+        base_dir = base if base.endswith("/") else posixpath.dirname(base) + "/"
+        def href(mo):
+            attr, q, stem, tail = mo.groups()
+            if re.match(r"[a-z][a-z0-9+.-]*:|//", stem, re.I):
+                if not stem.startswith(BIZ["domain"]):
+                    return mo.group(0)
+                target = stem[len(BIZ["domain"]):] + ".html"
+            elif stem.startswith("/"):
+                target = stem + ".html"
+            else:
+                target = posixpath.normpath(posixpath.join(base_dir, stem + ".html"))
+            if target.lstrip("/") not in pages:
+                return mo.group(0)
+            if stem == "index" or stem.endswith("/index"):
+                new = stem[:-len("index")] or "./"
+            else:
+                new = stem
+            return f"{attr}{q}{new}{tail}{q}"
+        html = _HREF_RE.sub(href, html)
+        html = _ABS_RE.sub(lambda mo: BIZ["domain"] + _clean_path(mo.group(1)), html)
+        if rel != "instagram-callback.html":
+            own = "/" + rel
+            clean = _clean_path(own)
+            js = _CLEAN_JS % (json.dumps(own if clean != own else ""), json.dumps(clean))
+            cm = _CHARSET_RE.search(html)
+            if cm:
+                html = html[:cm.end()] + js + html[cm.end():]
+            else:
+                html = re.sub(r"<head(\s[^>]*)?>", lambda h: h.group(0) + js, html, count=1)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(html)
+
 def build_redirects():
     # A Wix rule whose target page has since been replaced points straight at
     # the replacement, so visitors and Google never go through two hops.
@@ -2480,6 +2572,13 @@ def build_redirects():
             raise SystemExit(f"_redirects: destination {dst} for {src} does not exist")
         if os.path.exists(os.path.join(ROOT, src.strip("/"))):
             raise SystemExit(f"_redirects: forced rule {src} would hide a real file")
+    # Redirect straight to the clean address (clean_urls()). A rule whose
+    # source IS the clean address (/about) would loop, so it is dropped: the
+    # page rewrite below serves that address.
+    clean_dst = lambda d: _clean_path(d.split("#")[0]) + (("#" + d.split("#", 1)[1]) if "#" in d else "")
+    wix = [(src, clean_dst(dst)) for src, dst in wix if src != _clean_path(dst.split("#")[0])]
+    area_rules = [(src, clean_dst(dst)) for src, dst in area_rules]
+    removed_rules = [(src, clean_dst(dst)) for src, dst in removed_rules]
     width = max(len(s) for s, _ in wix + area_rules + removed_rules) + 2
     lines = ["# Permanent redirects for the old Wix site's URLs (served by Netlify).",
              "# Forced rules, these exact paths were verified from the old Wix sitemap.",
@@ -2525,7 +2624,25 @@ def build_redirects():
               "# Christmas lights, straight into the quote form (main.js opens the",
               "# modal when ?quote is present). A short address for sharing by hand;",
               "# ads should link to the full URL so their tracking parameters survive.",
-              "/christmas-quote           /services/christmas-light-installation.html?quote=1  301"]
+              "/christmas-quote           /services/christmas-light-installation?quote=1  301"]
+    # Clean addresses (clean_urls()): every page is linked as /about, not
+    # /about.html, so each gets a rewrite that serves its .html file there.
+    # Forced (200!) so nothing at Netlify's end can shadow it, which is safe
+    # because no clean address is a real file (checked here); /blog is a
+    # folder of posts with no index page, and must still serve blog.html.
+    # Folder pages (/window-cleaning-delano-mn/) are served natively.
+    taken = {ln.split()[0] for ln in lines if ln.startswith("/")}
+    rewrites = []
+    for rel in sorted(_cleanable_pages()):
+        clean = _clean_path("/" + rel)
+        if clean.endswith("/") or clean in taken:
+            continue
+        if os.path.isfile(os.path.join(ROOT, clean.strip("/"))):
+            raise SystemExit(f"_redirects: clean address {clean} is a real file")
+        rewrites.append(f"{clean:<{width}}/{rel}  200!")
+    lines += ["",
+              "# Clean page addresses: /about serves about.html (build_redirects).",
+              *rewrites]
     write_asset("_redirects", "\n".join(lines) + "\n")
 
 # ===========================================================================
@@ -3277,6 +3394,7 @@ def main():
     build_sitemap_page()
     build_images()
     build_meta_files()
+    clean_urls()
     print(f"✓ Generated {len(PAGES)} pages + assets.")
     for relpath, slug, pr in PAGES:
         print(f"   {relpath}")

@@ -536,11 +536,16 @@ def head(title, desc, slug, depth=0, schema=None, og_type="website", primary_kw=
         "function t(){setTimeout(l,15000);}"
         "if(document.readyState==='complete'){t();}else{addEventListener('load',t,{once:true});}"
         "})();</script>")
+    # page_location is passed explicitly because the address bar no longer
+    # holds it by the time gtag.js loads: the clean-URL script build.py puts
+    # at the top of every page drops the utm_* tags (and a trailing .html)
+    # from the address bar, and saves the full address, tags included, in
+    # window.__b3loc so Google Analytics still sees where the visit came from.
     ga_tag = ""
     if GA4_ID and analytics:
         ga_tag = (
             "<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}"
-            f'gtag("js",new Date());gtag("config","{GA4_ID}");'
+            f'gtag("js",new Date());gtag("config","{GA4_ID}",{{page_location:window.__b3loc||location.href}});'
             "__b3p(function(){var s=document.createElement('script');s.async=true;"
             f"s.src='https://www.googletagmanager.com/gtag/js?id={GA4_ID}';"
             "document.head.appendChild(s);});</script>")
