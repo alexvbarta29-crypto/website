@@ -144,7 +144,7 @@ html:not([data-theme="light"]) .hm-delta b.up{color:var(--green-ink)}
 .hm-money[data-view] .hm-note:not(.hm-nochart){margin-top:12px}
 
 /* the line (home-charts.js moneyLine; Dec 24, the owner: "a more smooth experience ... do the line graph"):
-   Revenue and ARR alike: one smooth red line with a soft wash under it, the values at the left on faint
+   Revenue and ARR alike: one smooth red line (no wash under it: Dec 24, "don't add the weird fade"), the values at the left on faint
    lines, no baseline; a tap or a drag puts a hairline, a glowing dot and the point's value in a small
    glass pill on it. ARR adds the month names under it (Dec 23, the owner: "more seamless": no dashes, points or bands). It draws in from the left once (never under Reduce Motion). */
 .hm .hc{position:relative;touch-action:pan-y;outline:0;border-radius:10px;cursor:crosshair;-webkit-user-select:none;user-select:none}
@@ -157,11 +157,7 @@ html:not([data-theme="light"]) .hm-delta b.up{color:var(--green-ink)}
 .hf-t{fill:var(--ink-3);font:400 13px/1 var(--text);font-variant-numeric:tabular-nums}
 .hf-line{fill:none;stroke:var(--hm-line);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .hf-line.ahead{stroke-dasharray:6 6;stroke-opacity:.75}
-.hf-area{stroke:none}
-.hf-area.ahead{opacity:.6}
 .hf-firm{stroke:none}
-.hf-wash-a{stop-color:var(--hm-line);stop-opacity:.24}
-.hf-wash-b{stop-color:var(--hm-line);stop-opacity:0}
 .hf-deep-a{stop-color:var(--hm-line);stop-opacity:.4}
 .hf-deep-b{stop-color:var(--hm-line);stop-opacity:.08}
 /* (the months' points only mark where a tap lands: the line is unbroken, one dot on the month picked) */

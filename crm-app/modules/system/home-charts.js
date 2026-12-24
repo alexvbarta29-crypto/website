@@ -244,8 +244,10 @@ export function moneyLine(el, spec) {
     const runs = runsOf(vals, x, y);
     const line = runs.map((p) => smoothPath(p)).join("");
     const shape = (rs) => rs.filter((p) => p.length > 1).map((p) => `${smoothPath(p)}L${fix(p[p.length - 1][0])},${y1}L${fix(p[0][0])},${y1}Z`).join("");
-    const area = shape(runs);
-    const deep = firm ? shape(runsOf(firm, x, y)) : "";
+    const deep0 = firm ? shape(runsOf(firm, x, y)) : "";
+    // (no wash under the line: Dec 24, the owner: "don't add the weird fade, especially on the dark mode"; the shape only clips a firm part)
+    const area = deep0 ? shape(runs) : "";
+    const deep = deep0;
     // today: the line after it dashed and lighter (ARR ahead); none past the last point
     const cut = spec.nowAt === undefined || spec.nowAt === null || n < 2 || spec.nowAt >= n - 1 ? null : fix(Math.max(0, x0 + ((x1 - x0) * Math.max(0, spec.nowAt)) / (n - 1)));
     const slot = n > 1 ? (x1 - x0) / (n - 1) : x1 - x0;
@@ -258,7 +260,6 @@ export function moneyLine(el, spec) {
     const lx = (i) => { const w = labelWidth(names[i], 11) / 2 + 1; return fix(Math.min(Math.max(x(i), w), W - w)); };
     render(el, html`<svg class="hf-svg" width="${W}" height="${H}" viewBox="${`0 0 ${W} ${H}`}" aria-hidden="true">
       <defs>
-        <linearGradient id="${id}-w" x1="0" y1="0" x2="0" y2="1"><stop class="hf-wash-a" offset="0"/><stop class="hf-wash-b" offset="1"/></linearGradient>
         <linearGradient id="${id}-d" x1="0" y1="0" x2="0" y2="1"><stop class="hf-deep-a" offset="0"/><stop class="hf-deep-b" offset="1"/></linearGradient>
         <clipPath id="${id}-r"><rect x="0" y="0" width="${animate ? 0 : W}" height="${H}">${animate ? html`<animate attributeName="width" from="0" to="${W}" dur="0.9s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.22 1 0.36 1"/>` : ""}</rect></clipPath>
         ${cut !== null ? html`<clipPath id="${id}-p"><rect x="0" y="0" width="${cut}" height="${H}"/></clipPath><clipPath id="${id}-a"><rect x="${cut}" y="0" width="${fix(W - cut)}" height="${H}"/></clipPath>` : ""}
@@ -268,8 +269,6 @@ export function moneyLine(el, spec) {
         <text class="hf-t" x="${x0 - 10}" y="${fix(y(v) + 4)}" text-anchor="end">${spec.axis(v)}</text>`)}
       <line class="hf-base" x1="${x0}" x2="${x1}" y1="${y1 + 9.5}" y2="${y1 + 9.5}"/>
       <g class="hf-plot" clip-path="${`url(#${id}-r)`}">
-        ${area ? (cut !== null ? html`<path class="hf-area" d="${area}" fill="${`url(#${id}-w)`}" clip-path="${`url(#${id}-p)`}"/><path class="hf-area ahead" d="${area}" fill="${`url(#${id}-w)`}" clip-path="${`url(#${id}-a)`}"/>`
-          : html`<path class="hf-area" d="${area}" fill="${`url(#${id}-w)`}"/>`) : ""}
         ${deep ? html`<path class="hf-firm" d="${deep}" fill="${`url(#${id}-d)`}" clip-path="${`url(#${id}-u)`}"/>` : ""}
         ${line ? (cut !== null ? html`<path class="hf-line" d="${line}" clip-path="${`url(#${id}-p)`}"/><path class="hf-line ahead" d="${line}" clip-path="${`url(#${id}-a)`}"/>` : html`<path class="hf-line" d="${line}"/>`) : ""}
         ${spec.points ? filled.map((i) => html`<circle class="${cls("hf-pt", i)}" data-i="${i}" r="3" cx="${fix(x(i))}" cy="${fix(y(vals[i]))}"/>`) : ""}
