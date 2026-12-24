@@ -19,7 +19,7 @@ const LOGO = "/assets/img/logo-bww.png";
 const HEAD = (title, extra = "") => `<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#eeeef2">
+<meta name="theme-color" content="#f2f2f6">
 <meta name="format-detection" content="telephone=no">
 <title>${esc(title)}</title>
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">

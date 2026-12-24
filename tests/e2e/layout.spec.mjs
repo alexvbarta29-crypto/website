@@ -53,7 +53,7 @@ for (const device of ["iphone13", "iphonese"]) {
       assert.notEqual(await pill("home"), "rgba(0, 0, 0, 0)", "the current place sits in a lighter pill");
       assert.equal(await pill("inbox"), "rgba(0, 0, 0, 0)", "the others don't");
       assert.equal(await f.evaluate(() => document.documentElement.dataset.theme), "light", "white first (the owner: \"make it white, not black\")");
-      assert.equal(await f.evaluate(() => getComputedStyle(document.body).backgroundColor), "rgb(238, 238, 242)", "a faint grey canvas (Polish 3)");
+      assert.equal(await f.evaluate(() => getComputedStyle(document.body).backgroundColor), "rgb(242, 242, 246)", "a faint grey canvas (Polish 3)");
       const bar = await box(f, "#tabs");
       const fab = await box(f, "#fab");
       const vh = await f.evaluate(() => innerHeight);
@@ -61,7 +61,7 @@ for (const device of ["iphone13", "iphonese"]) {
       assert.ok(fab.x >= bar.right, "the round + beside it, on the right");
       assert.ok(Math.abs((fab.y + fab.h / 2) - (bar.y + bar.h / 2)) < 4, "level with the bar");
       assert.equal(fab.w, 56, "Flyra's round +");
-      assert.deepEqual(await f.$eval("#fab", (e) => { const c = getComputedStyle(e); return [/^linear-gradient\(rgba\(255, 255, 255, 0\.\d+\)/.test(c.backgroundImage), c.borderTopWidth, c.borderTopStyle, c.borderRadius]; }), [true, "1px", "solid", "50%"], "its own round button with a thin outline, clear glass, not filled red");
+      assert.deepEqual(await f.$eval("#fab", (e) => { const c = getComputedStyle(e); return [/^linear-gradient\(rgba\(\d+, \d+, \d+, 0\.\d+\)/.test(c.backgroundImage), c.borderTopWidth, c.borderTopStyle, c.borderRadius]; }), [true, "1px", "solid", "50%"], "its own round button with a thin outline, clear glass, not filled red");
       assert.equal(await f.getAttribute('#tabs [data-tab="home"]', "aria-current"), "page");
       // the top of a top-level screen (Dec 24, the owner: "nothing up there except just a thing that says Home, and then
       // on the right side ... a search"): the title, and one round search in the right corner; the rest is the Menu's

@@ -27,7 +27,7 @@
 :root{
   color-scheme:light;
   /* color (light: Rotor's) */
-  --ink:#111114;--ink-2:#3a3a3f;--ink-3:#636366;--muted:#636366;--line:#e7e7eb;--line-2:#d9d9df;--mist:#eeeef2;--mist-2:#e6e6eb;--card:#fff;--card-2:#f3f3f6;
+  --ink:#111114;--ink-2:#3a3a3f;--ink-3:#636366;--muted:#636366;--line:#e7e7eb;--line-2:#d9d9df;--mist:#f2f2f6;--mist-2:#e6e6eb;--card:#fff;--card-2:#f3f3f6;
   --fill:rgba(22,22,27,.045);--fill-2:rgba(22,22,27,.085);
   --coral:#fb4d3d;--coral-2:#ff6a3d;--coral-ink:#d0331f;--coral-wash:rgba(251,77,61,.09);--coral-ring:rgba(251,77,61,.22);
   /* the brand red (Nov 2026, the owner: "the same color as my logo red"): every filled red is the logo's
@@ -51,7 +51,7 @@
   --bar-pill:rgba(255,255,255,.92);--bar-line:rgba(18,18,21,.1);
   --tab-on:rgba(18,18,21,.07);--seg-track:#ececf0;--seg-on:#fff;--seg-on-ink:#111114;--seg-on-sh:0 1px 3px rgba(18,18,21,.12),0 1px 1px rgba(18,18,21,.04);
   --sheet-bg:#f6f6f8;--pop-bg:#fff;--input-bg:#fff;--scrim:rgba(10,10,12,.42);--dim:rgba(236,236,240,.55);
-  --avatar-bg:#3a3a3f;--avatar-ink:#fff;--map-blank:#eef0eb;--hero:linear-gradient(180deg,#eeeef2 0%,#eeeef2 100%);--hero-top:#eeeef2;
+  --avatar-bg:#3a3a3f;--avatar-ink:#fff;--map-blank:#eef0eb;--hero:linear-gradient(180deg,#f2f2f6 0%,#f2f2f6 100%);--hero-top:#f2f2f6;
   /* the Rotor-style kit (Nov 2026): caps labels, the grey pill button, the red + */
   --label:#66666c;--fill-pill:#efeff2;--fab-red:#fb4d3d;
   /* the desk's rail and top bar (Flyra's): a faint grey rail, the current icon on a white tile */
@@ -213,6 +213,7 @@ body.crm:not(.page){overflow:hidden;overscroll-behavior:none}
 @media (max-width:899px){
   .app.big-top .top{min-height:calc(66px + var(--top));background:var(--mist);-webkit-backdrop-filter:none;backdrop-filter:none;padding-left:calc(16px + var(--left));padding-right:calc(16px + var(--right))}
   .app.big-top .top-title{padding-left:2px;font-size:var(--t-display);line-height:1.15;letter-spacing:-.02em}
+  .app.big-top.at-home .top-title{font-size:32px;letter-spacing:-.025em}
   .app.big-top .top-rnd{display:flex;gap:8px;margin-left:4px}
   .app.big-top .top-act .btn{border-radius:999px}
   /* the coral + is the screen's own "new": no second New button beside it */
@@ -1479,22 +1480,22 @@ body.crm:not(.page) :is(.tabs.pill,.fab,.qk-pill,.pop){-webkit-backdrop-filter:s
    makes everything solid. Nothing here animates (transform and opacity only,
    in the motion block above). */
 body.crm:not(.page){
-  --gl-card:linear-gradient(180deg,#fff 0%,#fdfdfe 100%);
+  --gl-card:linear-gradient(180deg,#fff 0%,#fff 100%);
   --gl-card-line:rgba(255,255,255,.95);
-  --gl-card-sh:inset 0 1px 0 rgba(255,255,255,.9),0 0 0 .5px rgba(18,18,21,.07),0 2px 4px rgba(18,18,21,.04),0 14px 32px -10px rgba(18,18,21,.18);
-  --gl-float:linear-gradient(180deg,rgba(255,255,255,.46) 0%,rgba(255,255,255,.26) 100%);--gl-fblur:saturate(2) blur(12px);
-  --gl-float-sh:inset 0 1.5px 1px -.5px #fff,inset 0 -1.5px 1px -.5px rgba(255,255,255,.9),inset 0 0 10px rgba(255,255,255,.55),0 0 0 .5px rgba(18,18,21,.3),0 10px 28px -6px rgba(18,18,21,.24);
+  --gl-card-sh:0 0 0 .5px rgba(18,18,40,.04),0 4px 24px rgba(18,18,40,.1);
+  --gl-float:linear-gradient(180deg,rgba(248,248,251,.74) 0%,rgba(242,242,246,.66) 100%);--gl-fblur:saturate(1.15) blur(2.5px);--gl-rim:rgba(255,255,255,.96);
+  --gl-float-sh:inset 0 0 6px 1px rgba(255,255,255,.9),0 0 0 .5px rgba(18,18,21,.17),0 4px 16px rgba(18,18,40,.09);
   --gl-sheet:rgba(250,250,252,.8);
   --gl-blur:saturate(1.8) blur(24px);
-  --gl-track:rgba(118,118,128,.12);--gl-on:linear-gradient(180deg,#fff 0%,rgba(255,255,255,.88) 100%);--gl-on-sh:inset 0 1px 0 #fff,0 0 0 .5px rgba(18,18,21,.08),0 3px 8px rgba(18,18,21,.12);
-  --top-bg:rgba(238,238,242,.6);--toast-bg:rgba(30,30,34,.78);
+  --gl-track:rgba(118,118,128,.12);--gl-on:linear-gradient(180deg,#fff 0%,#fff 100%);--gl-on-sh:0 0 0 .5px rgba(18,18,21,.05),0 2px 7px rgba(18,18,40,.1);
+  --top-bg:rgba(242,242,246,.6);--toast-bg:rgba(30,30,34,.78);
 }
 html:not([data-theme="light"]) body.crm:not(.page){
   --gl-card:linear-gradient(180deg,rgba(44,45,50,.82) 0%,rgba(29,30,34,.76) 100%);
   --gl-card-line:rgba(255,255,255,.09);
   --gl-card-sh:inset 0 1px 0 rgba(255,255,255,.07),0 1px 2px rgba(0,0,0,.3),0 12px 30px -14px rgba(0,0,0,.6);
-  --gl-float:linear-gradient(180deg,rgba(150,152,160,.26) 0%,rgba(110,112,120,.18) 100%);--gl-fblur:saturate(2) blur(12px);
-  --gl-float-sh:inset 0 1.5px 1px -.5px rgba(255,255,255,.6),inset 0 -1.5px 1px -.5px rgba(255,255,255,.4),inset 0 0 10px rgba(255,255,255,.07),0 0 0 .5px rgba(0,0,0,.7),0 12px 32px -6px rgba(0,0,0,.6);
+  --gl-float:linear-gradient(180deg,rgba(96,98,108,.58) 0%,rgba(66,68,78,.5) 100%);--gl-fblur:saturate(1.3) blur(6px);--gl-rim:rgba(255,255,255,.2);
+  --gl-float-sh:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 6px 1px rgba(255,255,255,.05),0 0 0 .5px rgba(0,0,0,.6),0 8px 24px -6px rgba(0,0,0,.6);
   --gl-sheet:rgba(28,29,33,.82);
   --gl-track:rgba(118,118,128,.24);--gl-on:linear-gradient(180deg,rgba(99,100,106,.95) 0%,rgba(78,79,85,.92) 100%);--gl-on-sh:inset 0 1px 0 rgba(255,255,255,.16),0 3px 8px rgba(0,0,0,.35);
   --top-bg:rgba(17,18,20,.5);--toast-bg:rgba(58,58,64,.72);
@@ -1516,12 +1517,13 @@ body.crm:not(.page) .rs-dashed{background:transparent;box-shadow:none}
 /* what floats: frosted glass */
 body.crm:not(.page) .top{-webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur)}
 body.crm:not(.page) :is(.pop,.toast){-webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur)}
-/* (Dec 24, the owner, with the iPhone's Control Center: "as glassy as this": what floats is clear glass with
-   a lit rim, what's behind shows through; the cards stay white) */
+/* (Dec 24, the owner, with the iPhone's Control Center and Flyra's Home after its iOS update: "replicate it just
+   like the Flyra transparency ... the iOS 27 look": what floats is the page's own grey as frosted glass, what
+   passes behind it still readable; a white rim, a hairline outside it, a soft glow inside; the cards solid white) */
 body.crm:not(.page) :is(.tabs.pill,.fab,.qk-pill,.qk-x,.hm-ranges,.hm-seg.hm-mview){-webkit-backdrop-filter:var(--gl-fblur);backdrop-filter:var(--gl-fblur)}
-body.crm:not(.page) .tabs.pill .tab:not([aria-current="page"]){color:var(--ink-2)}
-body.crm:not(.page) :is(.tabs.pill,.fab,.qk-x),body.crm:not(.page) .app.rs-shell :is(.tabs.pill,.fab){background:var(--gl-float);border-color:var(--glass-line);box-shadow:var(--gl-float-sh)}
-body.crm:not(.page) .qk-pill{background:var(--gl-float);box-shadow:var(--gl-float-sh)}
+body.crm:not(.page) .tabs.pill .tab:not([aria-current="page"]){color:var(--ink-3)}
+body.crm:not(.page) :is(.tabs.pill,.fab,.qk-x),body.crm:not(.page) .app.rs-shell :is(.tabs.pill,.fab){background:var(--gl-float);border-color:var(--gl-rim);box-shadow:var(--gl-float-sh)}
+body.crm:not(.page) .qk-pill{background:var(--gl-float);border-color:var(--gl-rim);box-shadow:var(--gl-float-sh)}
 /* (a pay code's full sheet stays solid white to scan; the checkout keeps its own) */
 body.crm:not(.page) .sheet:not(.mn-full):not(.ck-sheet){background:var(--gl-sheet);-webkit-backdrop-filter:saturate(1.8) blur(30px);backdrop-filter:saturate(1.8) blur(30px);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),var(--sh-sheet)}
 html:not([data-theme="light"]) body.crm:not(.page) .sheet{box-shadow:inset 0 1px 0 rgba(255,255,255,.1),var(--sh-sheet)}
@@ -1534,25 +1536,25 @@ body.crm:not(.page) .rnd.sm:not(.grey):not(.red):not(.on)::before{background:var
 @media (max-width:899px){
   .app.big-top .top-bar{display:flex;align-items:center;flex:none;order:10;min-height:0;margin-left:2px}
   .app.big-top:has(.rnd-own [data-own="find"]) .top-bar,.app.own-head .top-bar{display:none}
-  body.crm:not(.page) .top-bar .rnd{background:var(--gl-float);border-color:var(--glass-line);box-shadow:var(--gl-float-sh);color:var(--ink);-webkit-backdrop-filter:var(--gl-fblur);backdrop-filter:var(--gl-fblur)}
+  body.crm:not(.page) .top-bar .rnd{background:var(--gl-float);border-color:var(--gl-rim);box-shadow:var(--gl-float-sh);color:var(--ink);-webkit-backdrop-filter:var(--gl-fblur);backdrop-filter:var(--gl-fblur)}
 }
 /* segmented controls: a clear track, a glass pill */
 body.crm:not(.page) :is(.rs-seg,.hm-seg,.seg-track){background:var(--gl-track);border-color:transparent;box-shadow:inset 0 .5px 1px rgba(0,0,0,.06)}
 /* (a desk's section tabs stay underlines, no track) */
 @media (min-width:900px){body.crm:not(.page) .subnav .rs-seg{background:transparent;box-shadow:none}}
-body.crm:not(.page) .hm-seg.hm-mview{background:var(--gl-float);border-color:var(--glass-line);box-shadow:var(--gl-float-sh)}
+body.crm:not(.page) :is(.hm-seg.hm-mview,.hm-ranges){background:var(--gl-float);border-color:var(--gl-rim);box-shadow:var(--gl-float-sh)}
 body.crm:not(.page) .rs-seg-b[aria-selected="true"]::before,body.crm:not(.page) .hm-seg button.on{background:var(--gl-on);box-shadow:var(--gl-on-sh)}
 /* the Menu's own round buttons, its bell */
 .fm-bell svg{width:22px;height:22px;stroke-width:1.7}
 body.crm:not(.page) .fm-acts .rnd:not(.fm-av){background:var(--gl-on);border-color:var(--gl-card-line);box-shadow:var(--gl-on-sh)}
 /* no backdrop-filter (an old browser): the floating pieces are solid, so text never sits on a busy page */
 @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
-  body.crm:not(.page){--gl-float:#fff;--gl-sheet:#f6f6f8;--top-bg:#eeeef2;--toast-bg:#1e1e22;--pop-bg:#fff}
-  html:not([data-theme="light"]) body.crm:not(.page){--gl-float:#26272b;--gl-sheet:#18191c;--top-bg:#111214;--toast-bg:#3a3a40;--pop-bg:#26272b}
+  body.crm:not(.page){--gl-float:#fff;--gl-rim:var(--line);--gl-sheet:#f6f6f8;--top-bg:#f2f2f6;--toast-bg:#1e1e22;--pop-bg:#fff}
+  html:not([data-theme="light"]) body.crm:not(.page){--gl-float:#26272b;--gl-rim:rgba(255,255,255,.12);--gl-sheet:#18191c;--top-bg:#111214;--toast-bg:#3a3a40;--pop-bg:#26272b}
 }
 /* Reduce Transparency: solid everything, no glows */
 @media (prefers-reduced-transparency:reduce){
   body.crm:not(.page){--gl-card:var(--card);--gl-float:var(--card);--gl-sheet:var(--sheet-bg);--gl-on:var(--card);--top-bg:var(--mist);--toast-bg:#1e1e22}
   html:not([data-theme="light"]) body.crm:not(.page){--gl-card:var(--card);--gl-float:#232428;--gl-sheet:#18191c;--gl-on:#2c2d31;--toast-bg:#3a3a40}
-  body.crm:not(.page) :is(.top,.tabs.pill,.fab,.qk-pill,.qk-x,.pop,.toast,.sheet,.top-bar .rnd){-webkit-backdrop-filter:none;backdrop-filter:none}
+  body.crm:not(.page) :is(.top,.tabs.pill,.fab,.qk-pill,.qk-x,.pop,.toast,.sheet,.top-bar .rnd,.hm-ranges,.hm-seg.hm-mview){-webkit-backdrop-filter:none;backdrop-filter:none}
 }

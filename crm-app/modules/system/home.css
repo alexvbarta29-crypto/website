@@ -17,12 +17,12 @@
 body.crm{
   --hm-line:var(--coral);--hm-accent:var(--coral-ink);--hm-grid:rgba(18,18,21,.07);--hm-base:rgba(18,18,21,.3);
   --hm-pill:rgba(255,255,255,.7);--hm-pill-line:rgba(18,18,21,.08);--hm-card:#fff;--hm-card-line:rgba(18,18,21,.06);
-  --hm-dot-ring:#fff;--hm-tip:#fff;--hm-tip-line:rgba(18,18,21,.1);
+  --hm-dot-ring:#fff;--hm-tip:#fff;--hm-tip-line:rgba(18,18,21,.1);--hm-hair:rgba(18,18,21,.14);
 }
 html:not([data-theme="light"]) body.crm:not(.page){
   --hm-line:var(--coral);--hm-accent:var(--coral-ink);--hm-grid:rgba(255,255,255,.07);--hm-base:rgba(255,255,255,.3);
   --hm-pill:rgba(30,28,28,.6);--hm-pill-line:rgba(255,255,255,.1);--hm-card:#18191c;--hm-card-line:rgba(255,255,255,.08);
-  --hm-dot-ring:#1b1b1d;--hm-tip:rgba(44,45,49,.82);--hm-tip-line:rgba(255,255,255,.14);
+  --hm-hair:rgba(255,255,255,.14);--hm-dot-ring:#1b1b1d;--hm-tip:rgba(44,45,49,.82);--hm-tip-line:rgba(255,255,255,.14);
 }
 
 /* (Dec 24: no glow of Home's own; the canvas's glass glows show through, under the top too) */
@@ -90,36 +90,49 @@ html[data-theme="light"] .hm-chip{background:var(--rnd-bg)}
    switch and the period float on the plain canvas; later that night, "in the page and not the widget":
    on a phone the number and its line sit right on the page, no card) */
 .hm-money{display:flex;flex-direction:column;gap:14px;min-width:0}
-.hm-mcard{min-width:0;padding:8px 4px 0}
-.hm-mrr{margin:6px 0 0;font:500 15px/1.2 var(--text);color:var(--ink-3);font-variant-numeric:tabular-nums}
+.hm-mcard{min-width:0;padding:0 4px}
+.hm-mrr{margin:2px 0 0;font:500 13px/1.2 var(--text);color:var(--ink-3);font-variant-numeric:tabular-nums}
 .hm-mrr b{font-weight:600;color:var(--ink)}
 .hm-mrow{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+/* the switch, and when the numbers were read at its right (Flyra's "Updated 12:03 AM"; a phone) */
+.hm-mtop{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.hm-mupd{font:400 12px/1 var(--text);color:var(--ink-3);white-space:nowrap;padding-right:4px}
 .hm-seg.hm-mview{flex:none;background:var(--hm-pill);border-color:var(--hm-pill-line);padding:4px}
 .hm-seg.hm-mview button{min-width:76px;padding:0 18px;font-size:16px}
 /* the period: a glass row under the line on a phone (Dec 24, the owner's Flyra screen: "more simple like this"), small chips beside the switch on a computer */
 .hm-ranges{display:flex;gap:2px;padding:4px;border:1px solid var(--glass-line);border-radius:999px;background:var(--gl-float);box-shadow:var(--gl-float-sh)}
 .hm-ranges button{flex:1 1 auto;min-width:44px;min-height:44px;padding:0 6px;border:0;border-radius:999px;background:none;color:var(--ink-3);font:500 15px/1 var(--text);white-space:nowrap;cursor:pointer}
 .hm-ranges button.on{background:var(--gl-on);color:var(--ink);box-shadow:var(--gl-on-sh)}
-.hm-delta{display:flex;align-items:center;gap:6px;margin:6px 0 0;font:500 15px/1.2 var(--text);color:var(--ink-3)}
-.hm-delta b{display:inline-flex;align-items:center;gap:7px;font-weight:600}
-.hm-delta b.up{color:var(--green-ink)}
+.hm-delta{display:flex;align-items:center;gap:6px;margin:-1px 0 0;font:500 13px/1.2 var(--text);color:var(--ink-3)}
+.hm-delta b{display:inline-flex;align-items:center;gap:6px;font-weight:500}
+.hm-delta b.up{color:#0f8f58}
+html:not([data-theme="light"]) .hm-delta b.up{color:var(--green-ink)}
 .hm-delta b.down{color:var(--red-ink)}
-.hm-delta i{width:0;height:0;border:5px solid transparent;border-top:0;border-bottom:8px solid currentColor}
+.hm-delta i{width:0;height:0;border:4.5px solid transparent;border-top:0;border-bottom:7.5px solid currentColor}
 .hm-delta b.down i{transform:rotate(180deg)}
 /* a phone: the switch, the number, the line edge to edge, the period; the caps label and the two side numbers are for screen readers */
 @media (max-width:899px){
   .hm-mrow{display:contents}
-  .hm-seg.hm-mview{align-self:flex-start}
-  .hm-ranges{order:2;margin-top:2px}
+  .hm-money{margin-top:-12px}
+  .hm-money[data-view="arr"] .hm-mhead{margin-top:0}
+  .hm-ranges{order:2}
+  /* Flyra's slim capsules (36 px, 13 px words): each button keeps its 44 px to tap, the chosen one's white pill is drawn inside it */
+  .hm-seg.hm-mview,.hm-ranges{height:36px;padding:0 3px;gap:0;align-items:center}
+  .hm-seg.hm-mview button,.hm-ranges button{position:relative;isolation:isolate;min-width:44px;min-height:44px;padding:0 14px;font:500 13px/1 var(--text);letter-spacing:0;color:var(--ink-3)}
+  .hm-ranges button{padding:0 4px}
+  body.crm .hm-seg.hm-mview button.on,body.crm .hm-ranges button.on{background:none;box-shadow:none;color:var(--ink)}
+  .hm-seg.hm-mview button.on::before,.hm-ranges button.on::before{content:"";position:absolute;inset:7.5px 0;z-index:-1;border-radius:999px;background:var(--gl-on,var(--seg-on));box-shadow:var(--gl-on-sh,var(--seg-on-sh))}
+  .hm-ranges button.on::before{inset:7.5px 3px}
   .hm-mcard{order:1}
   .hm-mper,.hm-stats{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-  .hm .hc.hf.hf{--hf-bare:1;height:220px;margin:6px -20px 0;border-radius:0;border-bottom:1px solid var(--line)}
+  .hm .hc.hf.hf{--hf-bare:1;height:200px;margin:10px -20px 0;border-radius:0;border-bottom:1px solid var(--hm-hair)}
+  .hm .hf-line{stroke-width:2}
 }
 .hm-mhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 14px;min-width:0}
 .hm-mmain{min-width:0}
 .hm-mper{margin:0;font:500 12.5px/1.2 var(--text);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hm-mlink{display:flex;align-items:flex-end;min-height:48px;color:inherit;text-decoration:none;border-radius:10px}
-.hm-mbig{display:block;margin-top:8px;font:700 40px/1.05 var(--head);letter-spacing:-.035em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.hm-mlink{display:flex;align-items:center;min-height:44px;color:inherit;text-decoration:none;border-radius:10px}
+.hm-mbig{display:block;font:500 32px/1.1 var(--head);letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .hm-stats{flex:none;display:flex;gap:18px;margin:0 0 4px auto;text-align:right}
 .hm-stats div{min-width:0}
 .hm-stats dt{font:500 13px/1.2 var(--text);color:var(--ink-3);white-space:nowrap}
@@ -278,9 +291,7 @@ a.hm-item:active{background:var(--fill-2)}
   .hm-seg button{padding:0 11px;font-size:15px}
   .hm-ag-top .hm-seg button{padding:0 9px}
   .hm-cd .n{width:38px;height:38px;font-size:19px}
-  .hm-seg.hm-mview button{min-width:84px;padding:0 16px;font-size:16px}
   .hm-hello h2{font-size:40px}
-  .hm-mbig{font-size:36px}
   .hm-stats{gap:18px}
   .hm-stats dd{font-size:17px}
 }
@@ -305,10 +316,12 @@ a.hm-item:active{background:var(--fill-2)}
   .hm-ranges button{flex:none;min-height:32px;min-width:36px;padding:0 8px;border:0;border-radius:999px;background:none;color:var(--ink-3);font:500 13px/1 var(--text);cursor:pointer}
   .hm-ranges button.on{background:var(--seg-on);color:var(--seg-on-ink);box-shadow:var(--seg-on-sh)}
   .hm-ranges button:hover{color:var(--ink)}
+  .hm-mupd{display:none}
   .hm-mhead{justify-content:flex-start;gap:28px}
   .hm-mper{margin-top:6px}
   .hm-stats{text-align:left;gap:28px;margin-left:0}
-  .hm-mbig{font-size:30px}
+  .hm-mbig{font-size:30px;font-weight:700}
+  .hm-mlink{align-items:flex-end;min-height:48px}
   .hm-stats dt{font-size:11px}
   .hm-stats dd{font-size:15px;margin-top:8px}
   .hc.hf{height:230px;margin:18px -4px 0}

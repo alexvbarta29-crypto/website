@@ -658,7 +658,7 @@ test("Reduce Motion (iphonese): nothing moves, nothing is left behind; and a Dar
     await settled(g);
     assert.equal(await g.evaluate(() => document.documentElement.dataset.theme), "light", "moved to Light");
     assert.deepEqual(await g.evaluate(() => [localStorage.getItem("crm-theme"), localStorage.getItem("crm-theme-white")]), ["light", "1"]);
-    assert.equal(await g.evaluate(() => getComputedStyle(document.body).backgroundColor), "rgb(238, 238, 242)");
+    assert.equal(await g.evaluate(() => getComputedStyle(document.body).backgroundColor), "rgb(242, 242, 246)");
     // Dark again, by choice: kept from now on
     await g.evaluate(() => import("/crm-app/core/nav.js").then((n) => n.setTheme("dark")));
     await page.reload();

@@ -46,7 +46,7 @@ test("the sign-in page is Team sign-in only (no office password tab), in the CRM
         assert.equal(await page.$("#seg, [data-mode], #t-office, .bar, [data-tool]"), null, "no Office password tab, no optional office field, no tab row");
         assert.equal(await visible(page, "#office"), false, "the office password form is for setup only");
         assert.equal(await page.getAttribute("html", "data-theme"), "light", "light by default, as the CRM (the owner: \"make it white\")");
-        assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), "rgb(238, 238, 242)");
+        assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), "rgb(242, 242, 246)");
         assert.match(await page.evaluate(() => getComputedStyle(document.body).fontFamily), /-apple-system/);
         assert.deepEqual(await pageProblems(page), [], device);
         if (!office) await shot(page, `signin-${device}-signin`);

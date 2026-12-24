@@ -321,7 +321,7 @@ function moneyTop(s, ctx) {
   const grainWord = v && (v.grain === "week" ? "week" : v.grain === "month" ? "month" : "day");
   return html`<section class="hm-money" data-card="money" ${attrs({ "data-view": view })} aria-labelledby="hm-m-h">
     <div class="hm-mrow">
-      ${seg("m-view", [["revenue", "Revenue"], ["arr", "ARR"]], view, "Revenue or ARR", "hm-mview")}
+      <div class="hm-mtop">${seg("m-view", [["revenue", "Revenue"], ["arr", "ARR"]], view, "Revenue or ARR", "hm-mview")}${!loading && (v.updated_at || m.updated_at) ? html`<span class="hm-mupd" aria-hidden="true">Updated ${fmtTime(v.updated_at || m.updated_at)}</span>` : ""}</div>
       <div class="hm-ranges" role="group" aria-label="Period">${ranges.map(([k, l, words]) => html`<button type="button" class="${k === range ? "on" : ""}" ${attrs({ "data-hm": "m-range", "data-v": k, "aria-pressed": k === range ? "true" : "false", "aria-label": words })}>${l}</button>`)}</div>
     </div>
     <div class="hm-mcard">
