@@ -5,7 +5,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { start } from "./server.mjs";
-import { launch, phone, signIn, crmFrame, goTo, settled, title, hashOf, backShown, badLinks, swipe, frameOffset, screenProblems, shot, noInstallCard, tap, OFFICE_PASSWORD, drawerGo, drawerLabels } from "./kit.mjs";
+import { launch, phone, signIn, crmFrame, goTo, settled, title, hashOf, backShown, badLinks, swipe, frameOffset, screenProblems, shot, noInstallCard, tap, OFFICE_PASSWORD, drawerGo, drawerLabels, openDrawer } from "./kit.mjs";
 
 let srv, browser, seeded;
 before(async () => { srv = await start(); browser = await launch(); });
@@ -272,16 +272,16 @@ test("sheets close on the close button, on a swipe down and on back", async () =
     // the close button on the help sheet (Nov 2026: the + is an overlay, the Menu a drawer)
     assert.equal(!!(await f.$("#fab")), true, "Home: the + button");
     await goTo(f, "/contacts");
-    await f.click("#top-bar [data-tb-help]");
-    await f.waitForSelector(".sheet.on");
+    // (Help is the Menu's since Dec 24: the Menu steps aside for it)
+    const help = async () => { await openDrawer(f); await f.click(".fm-sheet [data-fm-help]"); await f.waitForSelector(".sheet.on [data-where]"); await f.waitForFunction(() => !document.querySelector(".fm-sheet")); };
+    await help();
     assert.equal(await open(), 1);
     assert.deepEqual(await screenProblems(f), [], "the sheet passes the phone checks");
     await shot(page, "core-sheet");
     await f.click(".sheet [data-sheet-x]");
     assert.ok(await gone(), "the close button closes it");
     // a swipe down from the sheet's head
-    await f.click("#top-bar [data-tb-help]");
-    await f.waitForSelector(".sheet.on");
+    await help();
     await page.waitForTimeout(300);
     const o = await frameOffset(page, f);
     const headAt = () => f.$eval(".sheet .sheet-head", (h) => { const r = h.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
@@ -289,8 +289,7 @@ test("sheets close on the close button, on a swipe down and on back", async () =
     await swipe(page, { x: o.x + h1.x, y: o.y + h1.y }, { x: o.x + h1.x, y: o.y + h1.y + 220 });
     assert.ok(await gone(), "a swipe down closes it");
     // a short drag springs back
-    await f.click("#top-bar [data-tb-help]");
-    await f.waitForSelector(".sheet.on");
+    await help();
     await page.waitForTimeout(300);
     const h2 = await headAt();
     await swipe(page, { x: o.x + h2.x, y: o.y + h2.y }, { x: o.x + h2.x, y: o.y + h2.y + 40 });

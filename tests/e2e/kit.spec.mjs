@@ -55,7 +55,8 @@ for (const device of ["iphone13", "iphonese"]) {
         await f.click(`[data-seg=theme][data-key=${theme}]`);
         await f.waitForFunction((th) => document.documentElement.dataset.theme === th, theme);
         assert.equal(await bg(f, "body"), theme === "light" ? "rgb(246, 246, 248)" : "rgb(17, 18, 20)", `${theme}: the canvas`);
-        assert.equal(await bg(f, ".rs-card"), theme === "light" ? "rgb(255, 255, 255)" : "rgb(27, 28, 31)", `${theme}: a card`);
+        // (Dec 24, liquid glass: a glossy card, near white in light, near black in dark)
+        assert.match(await f.$eval(".rs-card", (el) => getComputedStyle(el).backgroundImage), theme === "light" ? /^linear-gradient\(rgba\(255, 255, 255, 0\.9\d\)/ : /^linear-gradient\(rgba\(44, 45, 50, 0\.8\d\)/, `${theme}: a card`);
         assert.equal(await f.$eval(".rs-crow .rnd.red", (el) => getComputedStyle(el, "::before").backgroundColor), "rgb(251, 77, 61)", `${theme}: the red call button`);
         assert.deepEqual(await screenProblems(f), [], `${theme}: no sideways scroll, 44 px targets, 16 px inputs`);
         assert.deepEqual(await badLinks(f), []);

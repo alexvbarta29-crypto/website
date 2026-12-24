@@ -229,8 +229,9 @@ test("the office: Timesheets (approve a week, edit with a reason, decide on an e
     await f.waitForSelector('.hm-c-clock [data-hm="clock"]');
     assert.match(await f.textContent(".hm-c-clock"), /Timesheet/i);
     await checks(f, page, "field-owner-today-iphonese", problems);
-    // My time and My pay under the person's initials; Timesheets in Financials' "..."
-    await f.click("#top-bar [data-tb-me]");
+    // My time and My pay under the person's initials (the Menu's); Timesheets in Financials' "..."
+    await openDrawer(f);
+    await f.click(".fm-sheet [data-fm-me]");
     await f.waitForSelector('.sheet.on [data-me-go="/time"]');
     assert.ok(await f.$('.sheet.on [data-me-go="/pay"]'), "My pay");
     await f.click(".sheet.on [data-sheet-x]");

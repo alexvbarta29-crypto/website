@@ -87,6 +87,8 @@ const blues = (f) => f.evaluate(() => {
   }
   return out;
 });
+// where a month's point is across ARR's line (px from the chart's left)
+const pointX = (f, i) => f.$eval(`[data-chart="arr"] .hf-pt[data-i="${i}"]`, (el) => { const r = el.getBoundingClientRect(), c = el.closest(".hc").getBoundingClientRect(); return Math.round(r.left - c.left + r.width / 2); });
 const box = (f, sel) => f.$eval(sel, (el) => { const r = el.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }; });
 // the screen is drawn again (a card's own read finished)
 const idle = (f) => f.waitForFunction(() => !document.querySelector('#view [aria-busy="true"]'));
@@ -118,8 +120,15 @@ test("before any CRM data: the header, Rotor's money at the top, Clock in and a 
       assert.equal(await title(f), "Home");
       assert.ok(["", "#/today"].includes(await hashOf(f)), "the app opens on Home");
       assert.deepEqual(await f.$$eval("#tabs [data-tab]", (els) => els.map((e) => e.querySelector("span").textContent)), ["Home", "Schedule", "Inbox", "Map", "Menu"]);
-      // Flyra's Home: the greeting, the first name big; the money on the canvas, then the cards
-      assert.match(await text(f, ".hm-head"), /^Good morning Olive/);
+      // Dec 24, the owner: "nothing up there except just a thing that says Home, and then on the right side ... a search":
+      // the plain title and one round search in the right corner (the greeting is for screen readers); the money on the canvas, then the cards
+      if (device !== "desk1440") {
+        assert.equal(await has(f, ".hm-head"), false, "no greeting header");
+        assert.ok(await f.isVisible("#top-bar [data-tb-search]"), "the search");
+        const [tt, sb] = await Promise.all([box(f, "#top-title"), box(f, "#top-bar [data-tb-search]")]);
+        assert.ok(Math.abs(tt.y + tt.h / 2 - (sb.y + sb.h / 2)) <= 6 && sb.x + sb.w >= (await f.evaluate(() => innerWidth)) - 24 && tt.x < 40, `Home on the left, the search in the right corner: ${JSON.stringify([tt, sb])}`);
+        assert.deepEqual(await f.$$eval("#top button, #top a", (els) => els.filter((e) => e.getBoundingClientRect().width && getComputedStyle(e).visibility !== "hidden").map((e) => e.getAttribute("aria-label") || e.textContent.trim())), ["Search"], "nothing else up there");
+      }
       assert.deepEqual(await cards(f), ["money", "clock", "agenda", "tasks", "goals"], "the default cards, in order (the clock: Olive goes out on visits; no Leaderboard, no Inbox since Nov 16)");
       assert.equal(await has(f, ".hm-c-board, .hm-c-inbox, [data-card=leaderboard], [data-card=inbox]"), false);
       assert.equal(await has(f, GONE), false, "nothing of the old Home");
@@ -326,6 +335,7 @@ test("the top (Flyra's, Nov 15): Revenue first, AVG and PEAK, the line, the read
       assert.ok(ticks.length >= 3 && ticks[0] === "0" && ticks.every((x) => /^[\d.]+K?$/.test(x)), ticks.join(" "));
       assert.equal(await f.$$eval('[data-chart="revenue"] .hf-grid', (x) => x.length), ticks.length);
       assert.equal(await f.$$eval('[data-chart="revenue"] .hf-base', (x) => x.length), 1);
+      assert.equal(await f.$$eval('[data-chart="revenue"] .hf-x, [data-chart="revenue"] .hf-pt', (x) => x.length), 0, "no dates or points under Revenue's line (Flyra's)");
       const [top, chart] = await Promise.all([box(f, ".hm-money"), box(f, '[data-chart="revenue"]')]);
       assert.ok(chart.w >= top.w - 2, `the line across the width: ${chart.w} of ${top.w}`);
       // AVG and PEAK on the right of the big number
@@ -350,6 +360,7 @@ test("the top (Flyra's, Nov 15): Revenue first, AVG and PEAK, the line, the read
       await f.click('[data-chart="revenue"]', { position: { x: Math.round(cb.w * 0.35), y: 60 } });
       assert.match(await tc(f, ".hm-read"), /^Nov \d+ · \$[\d,]+$/);
       assert.equal(await f.$$eval('[data-chart="revenue"] .hf-dot[visibility="visible"]', (x) => x.length), 1);
+      assert.match(await tc(f, '[data-chart="revenue"] .hf-tipt'), /^\$\d+(\.\d)?[kM]?$/, "the point's value over its dot");
       // the period: a small sheet with 1W 1M 3M 1Y YTD
       await f.click('[data-hm="m-ranges"]');
       await f.waitForSelector(".sheet.on .hm-ropt");
@@ -386,25 +397,34 @@ test("the top (Flyra's, Nov 15): Revenue first, AVG and PEAK, the line, the read
       assert.ok(dollars(ahead[1]) > 0 && dollars(ahead[2]) > 0, "the seed's plans: some visits on the schedule, the rest projected");
       assert.ok(fwd.some((r) => r[6] !== "0"), "the seed's plans renew in the year ahead");
       console.log(`# ARR ahead on the e2e seed (${device}): ARR ${arr[1]}, scheduled ${ahead[1]}, projected ${ahead[2]}; ${fwd.map((r) => `${r[0]} ${r[1]} (${r[2]} + ${r[3]}, ${r[4]} visits)`).join("; ")}`);
-      // a bar a month with its amount on top, the short names, this month lit (the first) and picked; the projected part lighter
-      assert.equal(await f.$$eval('[data-chart="arr"] .hb-bar', (x) => x.length), 12);
-      assert.equal(await f.$$eval('[data-chart="arr"] .hb-soft', (x) => x.length), fwd.filter((r) => dollars(r[3]) > 0).length, "a lighter part where something is projected");
-      assert.deepEqual(await f.$$eval('[data-chart="arr"] .hb-m', (els) => els.map((e) => e.textContent)), ["Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"]);
+      // Dec 24 (the owner: "Don't do like the bars, do the line graph"): one smooth line, a point a month, the values at the
+      // left, the month names under it (their initials where all 12 can't fit), this month lit (the first) and picked;
+      // the firm part (scheduled) a deeper wash, the line dashed after today
+      assert.equal(await f.$$eval('[data-chart="arr"] .hb-bar, [data-chart="arr"] .hb-soft', (x) => x.length), 0, "no bars");
+      assert.equal(await f.$$eval('[data-chart="arr"] .hf-pt', (x) => x.length), 12, "a point a month");
+      assert.equal(await f.$$eval('[data-chart="arr"] .hf-line:not(.ahead)', (x) => x.length), 1);
+      assert.equal(await f.$$eval('[data-chart="arr"] .hf-line.ahead', (x) => x.length), 1, "the line after today, dashed");
+      assert.equal(await f.$eval('[data-chart="arr"] .hf-line.ahead', (e) => getComputedStyle(e).strokeDasharray !== "none"), true);
+      assert.equal(await f.$$eval('[data-chart="arr"] .hf-firm', (x) => x.length), 1, "the scheduled part a deeper wash");
+      const MONTHS12 = ["Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"];
+      const nameBoxes = async () => f.$$eval('[data-chart="arr"] .hf-x', (els) => els.map((e) => { const r = e.getBoundingClientRect(), c = e.closest(".hc").getBoundingClientRect(); return { t: e.textContent, i: Number(e.dataset.i), l: r.left, r: r.right, inside: r.left >= c.left - 1 && r.right <= c.right + 1 }; }));
+      const fnames = await nameBoxes();
+      assert.deepEqual(fnames.map((x) => x.t), device === "iphone13" ? MONTHS12 : MONTHS12.map((m) => m[0]), "every month named (an SE: its initial)");
+      assert.ok(fnames.every((x, i) => x.inside && (!i || x.l >= fnames[i - 1].r + 2)), `never on each other: ${JSON.stringify(fnames)}`);
+      const fticks = await f.$$eval('[data-chart="arr"] .hf-t', (els) => els.map((e) => e.textContent));
+      assert.ok(fticks.length >= 3 && fticks[0] === "0", fticks.join(" "));
       assert.match(await tc(f, ".hm-bcap"), /^Recurring by month Scheduled Projected$/);
       const amountOk = (t, d) => /^\$?\d+(\.\d)?[kM]?$/.test(t) && Math.abs(Number(t.replace(/[$kM]/g, "")) * (/k$/.test(t) ? 1000 : /M$/.test(t) ? 1e6 : 1) - d) <= Math.max(1, d * 0.06);
-      const flabels = await f.$$eval('[data-chart="arr"] .hb-v', (els) => els.map((e) => { const r = e.getBoundingClientRect(), c = e.closest(".hc").getBoundingClientRect(); return { t: e.textContent, l: r.left, r: r.right, inside: r.left >= c.left - 1 && r.right <= c.right + 1 && r.top >= c.top - 1, fs: parseFloat(getComputedStyle(e).fontSize) }; }));
-      assert.equal(flabels.length, 12, "every month's amount");
-      assert.ok(flabels.every((x, i) => x.inside && x.fs >= 10 && (!i || x.l >= flabels[i - 1].r)), JSON.stringify(flabels));
-      assert.ok(flabels.every((x, i) => amountOk(x.t, dollars(fwd[i][1]))), flabels.map((x) => x.t).join(" "));
-      assert.deepEqual(await f.$$eval('[data-chart="arr"] .hb-bar.now, [data-chart="arr"] .hb-m.now', (els) => els.map((e) => e.dataset.i)), ["0", "0"], "this month lit");
-      assert.equal(await tc(f, '[data-chart="arr"] .hb-m.on'), "Nov");
+      assert.deepEqual(await f.$$eval('[data-chart="arr"] .hf-pt.now, [data-chart="arr"] .hf-x.now', (els) => els.map((e) => e.dataset.i)), ["0", "0"], "this month lit");
+      assert.equal(await f.$eval('[data-chart="arr"] .hf-x.on', (e) => e.dataset.i), "0");
+      assert.ok(amountOk(await tc(f, '[data-chart="arr"] .hf-tipt'), dollars(fwd[0][1])), "this month's value over its dot");
       const pw = (n) => `${n} ${n === "1" ? "plan" : "plans"}`;
       const vw = (n) => `${n} ${n === "1" ? "visit" : "visits"}`;
       const tagOf = (r) => (dollars(r[3]) > 0 ? (dollars(r[2]) > 0 ? " Part projected" : " Projected") : "");
       const readOf = (r) => `${r[0]}${tagOf(r)} Revenue ${r[1]} Plan visits ${vw(r[4])} Scheduled ${r[2]} Projected ${r[3]} Renewing ${pw(r[6])} Ending ${pw(r[7])}${r[8] !== "0" ? ` Starting ${pw(r[8])}` : ""}`;
       assert.equal(await tc(f, ".hm-mread"), readOf(fwd[0]));
-      // Barta's red: the bars, the month lit; no blue anywhere on Home, in either theme
-      const red = await f.$eval('[data-chart="arr"] .hb-bar.now', (e) => getComputedStyle(e).fill);
+      // Barta's red: the line, the month lit; no blue anywhere on Home, in either theme
+      const red = await f.$eval('[data-chart="arr"] .hf-line', (e) => getComputedStyle(e).stroke);
       assert.equal(red, "rgb(251, 77, 61)", "the logo red");
       const [head4, num4, side4] = await Promise.all([box(f, ".hm-mhead"), box(f, ".hm-mbig"), box(f, ".hm-stats")]);
       assert.ok(side4.x + side4.w <= head4.x + head4.w + 1 && (side4.x >= num4.x + num4.w || side4.y >= num4.y + num4.h - 4), "Scheduled and Projected beside the big number, or under it");
@@ -418,9 +438,9 @@ test("the top (Flyra's, Nov 15): Revenue first, AVG and PEAK, the line, the read
       await f.evaluate(() => { document.documentElement.dataset.theme = "dark"; });
       // a tap on a month ahead: its revenue, plan visits, scheduled and projected, the plans renewing and ending in it
       const fb = await box(f, '[data-chart="arr"]');
-      const fslot = await f.$eval('[data-chart="arr"] .hb-bar[data-i="4"]', (el) => { const r = el.getBoundingClientRect(), c = el.closest(".hc").getBoundingClientRect(); return Math.round(r.left - c.left + r.width / 2); });
-      await f.click('[data-chart="arr"]', { position: { x: fslot, y: Math.round(fb.h / 2) } });
-      assert.equal(await tc(f, '[data-chart="arr"] .hb-m.on'), "Mar");
+      const ptX = (i) => pointX(f, i);
+      await f.click('[data-chart="arr"]', { position: { x: await ptX(4), y: Math.round(fb.h / 2) } });
+      assert.equal(await f.$eval('[data-chart="arr"] .hf-x.on', (e) => e.dataset.i), "4", "Mar picked");
       assert.equal(await tc(f, ".hm-mread"), readOf(fwd[4]));
       await f.focus('[data-chart="arr"]');
       await page.keyboard.press("End");
@@ -450,20 +470,20 @@ test("the top (Flyra's, Nov 15): Revenue first, AVG and PEAK, the line, the read
       assert.ok(months.slice(0, 11).some((r) => dollars(r[2]) > 0) && months.slice(0, 11).every((r) => dollars(r[3]) === 0), "past months: the seed's plan visits done, nothing left to do");
       assert.ok(new Set(months.map((r) => r[1])).size > 3, `uneven months: ${months.map((r) => r[1]).join(" ")}`);
       assert.ok(months.some((r) => r[7] !== "0"), "the seed's cancelled plans: a month lost one");
-      // a bar a month, each with its amount on top (no axis, no grid), each month's short name under it, this month lit
-      assert.equal(await f.$$eval('[data-chart="arr"] .hb-bar', (x) => x.length), 12);
-      assert.deepEqual(await f.$$eval('[data-chart="arr"] .hb-m', (els) => els.map((e) => e.textContent)), ["Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov"]);
-      assert.equal(await f.$$eval('[data-chart="arr"] .hf-grid, [data-chart="arr"] .hf-t:not(.hb-m)', (x) => x.length), 0, "no axis, no grid");
+      // the line: a point a month, the values at the left on faint lines, each month's name under it, this month lit; all of it solid (the past)
+      assert.equal(await f.$$eval('[data-chart="arr"] .hf-pt', (x) => x.length), 12);
+      const PAST12 = ["Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov"];
+      const pnames = await nameBoxes();
+      assert.deepEqual(pnames.map((x) => x.t), device === "iphone13" ? PAST12 : PAST12.map((m) => m[0]));
+      assert.ok(pnames.every((x, i) => x.inside && (!i || x.l >= pnames[i - 1].r + 2)), `never on each other: ${JSON.stringify(pnames)}`);
+      assert.ok((await f.$$eval('[data-chart="arr"] .hf-grid', (x) => x.length)) >= 3, "the values at the left on faint lines");
+      assert.equal(await f.$$eval('[data-chart="arr"] .hf-line.ahead', (x) => x.length), 0, "nothing after today in the past");
       assert.match(await tc(f, ".hm-bcap"), /^Recurring by month Done Scheduled$/);
-      const vlabels = await f.$$eval('[data-chart="arr"] .hb-v', (els) => els.map((e) => { const r = e.getBoundingClientRect(), c = e.closest(".hc").getBoundingClientRect(); return { t: e.textContent, l: r.left, r: r.right, inside: r.left >= c.left - 1 && r.right <= c.right + 1 && r.top >= c.top - 1, fs: parseFloat(getComputedStyle(e).fontSize) }; }));
-      assert.equal(vlabels.length, 12, "every month's amount");
-      assert.ok(vlabels.every((x, i) => x.inside && x.fs >= 10 && (!i || x.l >= vlabels[i - 1].r)), `readable, in the chart, never on each other: ${JSON.stringify(vlabels)}`);
-      assert.ok(vlabels.every((x, i) => amountOk(x.t, dollars(months[i][1]))), vlabels.map((x) => x.t).join(" "));
-      if (device === "iphone13") assert.ok(vlabels.every((x) => x.t.startsWith("$")), "with the $ where it fits");
-      assert.deepEqual(await f.$$eval('[data-chart="arr"] .hb-bar.now, [data-chart="arr"] .hb-m.now', (els) => els.map((e) => e.dataset.i)), ["11", "11"], "this month lit");
+      assert.deepEqual(await f.$$eval('[data-chart="arr"] .hf-pt.now, [data-chart="arr"] .hf-x.now', (els) => els.map((e) => e.dataset.i)), ["11", "11"], "this month lit");
+      assert.ok(amountOk(await tc(f, '[data-chart="arr"] .hf-tipt'), dollars(months[11][1])), "this month's value over its dot");
       // the month picked to start with: this one, its readout under the bars
       const pastOf = (r) => `${r[0]} Revenue ${r[1]} Plan visits ${vw(r[4])} Done ${r[2]} Scheduled ${r[3]} Added ${pw(r[6])} Lost ${pw(r[7])}`;
-      assert.equal(await tc(f, '[data-chart="arr"] .hb-m.on'), "Nov");
+      assert.equal(await f.$eval('[data-chart="arr"] .hf-x.on', (e) => e.dataset.i), "11", "Nov picked");
       assert.equal(await tc(f, ".hm-mread"), pastOf(months[11]));
       assert.match(await tc(f, ".hm-read"), /^\d+ active plans? · MRR \$[\d,]+$/);
       assert.match(await tc(f, ".hm-upd"), /^Updated \d+:\d\d [AP]M$/);
@@ -479,27 +499,37 @@ test("the top (Flyra's, Nov 15): Revenue first, AVG and PEAK, the line, the read
       await f.evaluate(() => { document.documentElement.dataset.theme = "dark"; });
       // a tap on a month: its revenue, plan visits, the plans added and lost in it
       const ab = await box(f, '[data-chart="arr"]');
-      const slot = await f.$eval('[data-chart="arr"] .hb-bar[data-i="5"]', (el) => { const r = el.getBoundingClientRect(), c = el.closest(".hc").getBoundingClientRect(); return Math.round(r.left - c.left + r.width / 2); });
-      await f.click('[data-chart="arr"]', { position: { x: slot, y: Math.round(ab.h / 2) } });
-      assert.equal(await tc(f, '[data-chart="arr"] .hb-m.on'), "May");
-      assert.equal(await f.$$eval('[data-chart="arr"] .hb-bar.on', (x) => x.map((e) => e.dataset.i).join()), "5");
+      await f.click('[data-chart="arr"]', { position: { x: await ptX(5), y: Math.round(ab.h / 2) } });
+      assert.equal(await f.$eval('[data-chart="arr"] .hf-x.on', (e) => e.dataset.i), "5", "May picked");
+      assert.equal(await f.$$eval('[data-chart="arr"] .hf-pt.on', (x) => x.map((e) => e.dataset.i).join()), "5");
       assert.equal(await tc(f, ".hm-mread"), pastOf(months[5]));
-      assert.equal(await f.$$eval('[data-chart="arr"] .hb-v.on', (x) => x.map((e) => e.dataset.i).join()), "5", "its value lit too");
+      assert.ok(amountOk(await tc(f, '[data-chart="arr"] .hf-tipt'), dollars(months[5][1])), "its value over its dot");
+      // a drag along the line picks as it goes
+      await page.mouse.move(0, 0);
+      const ob = await f.$eval('[data-chart="arr"]', (e) => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top }; });
+      const fo = await (await f.frameElement()).boundingBox();
+      await page.mouse.move(fo.x + ob.x + (await ptX(2)), fo.y + ob.y + Math.round(ab.h / 2));
+      await page.mouse.down();
+      await page.mouse.move(fo.x + ob.x + (await ptX(8)), fo.y + ob.y + Math.round(ab.h / 2), { steps: 6 });
+      await page.mouse.up();
+      assert.equal(await f.$eval('[data-chart="arr"] .hf-x.on', (e) => e.dataset.i), "8", "a drag reads each month on its way");
+      assert.equal(await tc(f, ".hm-mread"), pastOf(months[8]));
       assert.deepEqual(await screenProblems(f), [], "a month picked");
       await shot(page, `home-arr-month-${device}`);
       // the arrow keys pick the month before and after
       await f.focus('[data-chart="arr"]');
       await page.keyboard.press("ArrowLeft");
-      assert.equal(await tc(f, ".hm-mread"), pastOf(months[4]));
+      assert.equal(await tc(f, ".hm-mread"), pastOf(months[7]));
       await page.keyboard.press("End");
       assert.match(await tc(f, ".hm-mread"), /^Nov 2026 /);
       // the other past periods: 6M YTD All
       for (const [r, label, n, first] of [["6m", "ARR, Jun – Nov 2026", 6, "Jun"], ["ytd", "ARR, Jan – Nov 2026", 11, "Jan"], ["all", "ARR, Oct 2025 – Nov 2026", 14, "Oct"]]) {
         assert.equal(await period(f, r), label);
         assert.equal(await tc(f, ".hm-mbig"), arr[0], "the big number is today's ARR whatever the period");
-        assert.equal(await f.$$eval('[data-chart="arr"] .hb-bar', (x) => x.length), n, r);
-        const names = await f.$$eval('[data-chart="arr"] .hb-m', (els) => els.map((e) => e.textContent));
-        assert.ok(names[names.length - 1] === "Nov" && (names.length === n ? names[0] === first : names.length >= n / 2), `${r}: ${names.join(" ")}`);
+        assert.equal(await f.$$eval('[data-chart="arr"] .hf-pt', (x) => x.length), n, r);
+        const names = (await nameBoxes()).map((x) => x.t);
+        const is = (t, m) => t === m || t === m[0];
+        assert.ok(is(names[names.length - 1], "Nov") && (names.length === n ? is(names[0], first) : names.length >= n / 2), `${r}: ${names.join(" ")}`);
         assert.match(await tc(f, ".hm-mread"), /^Nov 2026 /, "this month picked again");
         assert.deepEqual(await screenProblems(f), [], r);
       }
@@ -776,24 +806,24 @@ test("on a desk: the sidebar, search and New; the work first at 1440 (five numbe
         assert.equal(await period(f, "3m"), "Revenue, September – November");
         assert.equal(await f.getAttribute('[data-hm="m-range"][data-v="3m"]', "aria-pressed"), "true");
         await period(f, "1m");
-        // ARR by month on a desk: its own chips (Next year first), a bar and a name a month, a month picked
+        // ARR by month on a desk: its own chips (Next year first), the line with a point and a name a month, a month picked
         await view(f, "arr");
         assert.deepEqual(await f.$$eval('[data-hm="m-range"]', (els) => els.map((e) => e.textContent)), ["Next year", "Past 6M", "Past year", "YTD", "All"]);
         assert.equal(await f.getAttribute('[data-hm="m-range"][data-v="next12"]', "aria-pressed"), "true");
-        assert.equal(await f.$$eval('[data-chart="arr"] .hb-bar', (x) => x.length), 12);
-        assert.deepEqual(await f.$$eval('[data-chart="arr"] .hb-m', (els) => els.map((e) => e.textContent)), ["Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"]);
+        assert.equal(await f.$$eval('[data-chart="arr"] .hf-pt', (x) => x.length), 12);
+        assert.deepEqual(await f.$$eval('[data-chart="arr"] .hf-x', (els) => els.map((e) => e.textContent)), ["Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"]);
         assert.match(await tc(f, ".hm-stats"), /^Scheduled \$[\d,]+ Projected \$[\d,]+$/);
-        await f.hover('[data-chart="arr"] .hb-m[data-i="6"]');
+        await f.hover('[data-chart="arr"]', { position: { x: await pointX(f, 6), y: 80 } });
         assert.match(await tc(f, ".hm-mread"), /^May 2027( (Part )?[Pp]rojected)? Revenue \$[\d,]+ Plan visits \d+ visits? Scheduled \$[\d,]+ Projected \$[\d,]+ Renewing \d+ plans? Ending \d+ plans?( Starting \d+ plans?)?$/, "a mouse picks as it moves");
         assert.deepEqual(await blues(f), [], "no blue on Home (desk)");
         await shot(page, "home-desk-arr-ahead");
         assert.equal(await period(f, "1y"), "ARR, Dec 2025 – Nov 2026");
-        assert.deepEqual(await f.$$eval('[data-chart="arr"] .hb-m', (els) => els.map((e) => e.textContent)), ["Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov"]);
+        assert.deepEqual(await f.$$eval('[data-chart="arr"] .hf-x', (els) => els.map((e) => e.textContent)), ["Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov"]);
         const [ac, rd] = await Promise.all([box(f, '[data-chart="arr"]'), box(f, ".hm-mread")]);
-        assert.ok(ac.x >= money.x && ac.x + ac.w <= money.x + money.w && rd.y >= ac.y + ac.h, "the bars in the card, the readout under them");
-        await f.hover('[data-chart="arr"] .hb-m[data-i="9"]');
+        assert.ok(ac.x >= money.x && ac.x + ac.w <= money.x + money.w && rd.y >= ac.y + ac.h, "the line in the card, the readout under it");
+        await f.hover('[data-chart="arr"]', { position: { x: await pointX(f, 9), y: 80 } });
         assert.match(await tc(f, ".hm-mread"), /^Sep 2026 Revenue \$[\d,]+ Plan visits \d+ visits? Done \$[\d,]+ Scheduled \$[\d,]+ Added \d+ plans? Lost \d+ plans?$/, "a mouse picks as it moves");
-        assert.ok(await f.$$eval('[data-chart="arr"] .hb-v', (els) => els.length === 12 && els.every((e) => e.textContent.startsWith("$"))), "every month's amount, with the $");
+        assert.match(await tc(f, '[data-chart="arr"] .hf-tipt'), /^\$\d+(\.\d)?[kM]?$/, "the month's amount over its dot, with the $");
         assert.deepEqual(await screenProblems(f), [], "ARR on a desk");
         await shot(page, "home-desk-arr");
         assert.equal(await period(f, "all"), "ARR, Oct 2025 – Nov 2026");

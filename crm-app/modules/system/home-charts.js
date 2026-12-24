@@ -1,5 +1,6 @@
-// Home's charts, drawn in the CRM itself: the top's line (flyraLine,
-// Flyra's, Nov 15), ARR's bars by month with each month's value on its bar (monthBars, Nov 15; Nov 16: its recurring revenue) and Rotor's Money chart (pairChart, Reports uses it):
+// Home's charts, drawn in the CRM itself: the top's line for Revenue and ARR
+// (moneyLine: Flyra's line of Nov 15; Dec 24, ARR's bars by month became the
+// same smooth line) and Rotor's Money chart (pairChart, Reports uses it):
 // Collected in coral and Scheduled in grey per day of
 // a week or a month, smooth lines (monotone: a day of $0 never dips under
 // the baseline), a dashed grid, $ ticks at the left, a few dates under it
@@ -158,71 +159,152 @@ export function pairChart(el, spec) {
   };
 }
 
-// The top of Home (Nov 15, Flyra's): one thin line across the whole width,
-// the values at the left on faint solid grid lines, a dotted line under
-// the baseline, a soft wash under the line, no dates under it. A tap, a
-// drag, the pointer or the arrow keys (once the chart has focus) put a
-// hairline and a dot on a point and call onRead(i); leaving it calls
-// onRead(null). Nothing is read out before that.
+// Home's money line (Dec 24, the owner: "fix the ARR and the revenue line to
+// be a more smooth experience. Don't do like the bars, do the line graph"):
+// one smooth line for both Revenue and ARR. A curved line in Barta's red
+// with a soft wash under it, the values at the left on faint grid lines, a
+// dotted baseline; ARR adds the short month names under it, a small point
+// per month, a deeper wash under the firm part of each month (scheduled
+// ahead, done in the past: the lighter band above it is what's only
+// projected, or still to do) and the line dashed and lighter after today.
+// A tap, a drag, the pointer or the arrow keys put a hairline, a dot and
+// the point's short value on a point and call onRead(i). Revenue reads
+// nothing until it is touched (leaving it calls onRead(null)); ARR keeps a
+// point picked (`sticky`: this month to start with). The line draws in
+// from the left once per data (none under Reduce Motion).
 //
-//   const c = flyraLine(el, { keys, values, axis, onRead })
+//   const c = moneyLine(el, { keys, values, axis, tip?, labels?, initials?, firm?, now?, nowAt?, start?, sticky?, points?, onRead })
 //   c.destroy()
 //
-// values: one per key, null where there is no point (days still ahead): the line stops there.
-let washes = 0;
-export function flyraLine(el, spec) {
+// values: one per key, null where there is no point (days still ahead: the
+// line stops there). labels: the names under the points (as many as fit,
+// always `now`'s; `initials` instead when they can't all fit). firm: the part of each value drawn deeper. nowAt: where
+// today is, in points (1.5: halfway between the second and the third);
+// the line after it is dashed. tip(v): a point's short value over its dot.
+let lines = 0;
+const drawn = new Set();
+// which of n names under the points show: as many as fit without touching
+// (each `gap` px apart at least), counted from `anchor` (this month's)
+export function xMarks(widths, slot, anchor = widths.length - 1, gap = 4) {
+  const n = widths.length;
+  if (!n) return [];
+  const widest = Math.max(0, ...widths);
+  let every = 1;
+  while (every < n && slot * every < widest + gap) every++;
+  const a = Math.max(0, Math.min(n - 1, anchor));
+  return Array.from({ length: n }, (_, i) => i).filter((i) => (((i - a) % every) + every) % every === 0);
+}
+// the runs of points a line goes through (a null breaks it)
+function runsOf(vals, x, y) {
+  const runs = [];
+  let cur = [];
+  vals.forEach((v, i) => {
+    if (v !== null) cur.push([x(i), y(v)]);
+    else if (cur.length) { runs.push(cur); cur = []; }
+  });
+  if (cur.length) runs.push(cur);
+  return runs;
+}
+const still = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+export function moneyLine(el, spec) {
   const keys = spec.keys || [];
   const n = keys.length;
-  const vals = (spec.values || []).map((v) => (v === null || v === undefined || !Number.isFinite(Number(v)) ? null : Number(v)));
+  const num = (v) => (v === null || v === undefined || !Number.isFinite(Number(v)) ? null : Number(v));
+  const vals = (spec.values || []).map(num);
+  const firm = spec.firm ? keys.map((_, i) => (vals[i] === null ? null : Math.max(0, Math.min(vals[i], num(spec.firm[i]) || 0)))) : null;
   const filled = keys.map((_, i) => i).filter((i) => vals[i] !== null);
-  const wash = `hf-wash-${++washes}`;
-  let sel = -1, width = 0, height = 0, geo = null;
+  const labels = spec.labels || null;
+  const nowI = spec.now === undefined || spec.now === null ? -1 : spec.now;
+  const id = `hf-${++lines}`;
+  // draws in once per data on this page (a re-render with the same numbers keeps it still)
+  const sig = `${keys[0] || ""}|${keys[n - 1] || ""}|${n}|${vals.join(",")}`;
+  let animate = spec.animate !== false && !drawn.has(sig) && !still();
+  drawn.add(sig);
+  let sel = spec.sticky && spec.start !== undefined && spec.start !== null && vals[spec.start] !== null && spec.start >= 0 ? spec.start : spec.sticky && filled.length ? filled[0] : -1;
+  let width = 0, height = 0, geo = null;
   function draw() {
     const W = Math.max(160, Math.floor(el.clientWidth));
-    const H = Math.max(110, Math.floor(el.clientHeight) || 200);
+    const H = Math.max(120, Math.floor(el.clientHeight) || 210);
     width = el.clientWidth;
     height = el.clientHeight;
-    const top = 8, bottom = 14;
+    const top = 30, bottom = labels ? 30 : 14;
     const max = Math.max(0, ...filled.map((i) => vals[i]));
     const tk = ticks(max, { most: 4 });
     const top1 = tk[tk.length - 1] || 1;
-    const gutter = Math.max(...tk.map((v) => spec.axis(v).length)) * 7 + 14;
-    const x0 = gutter, x1 = W - 4, y1 = H - bottom;
+    const gutter = Math.max(...tk.map((v) => spec.axis(v).length)) * 6.6 + 12;
+    const x0 = gutter, x1 = W - (labels ? 12 : 6), y1 = H - bottom;
     const x = (i) => (n <= 1 ? (x0 + x1) / 2 : x0 + ((x1 - x0) * i) / (n - 1));
     const y = (v) => y1 - (Math.max(0, v || 0) / top1) * (y1 - top);
-    const runs = [];
-    let cur = [];
-    for (let i = 0; i < n; i++) {
-      if (vals[i] !== null) cur.push([x(i), y(vals[i])]);
-      else if (cur.length) { runs.push(cur); cur = []; }
-    }
-    if (cur.length) runs.push(cur);
+    const runs = runsOf(vals, x, y);
     const line = runs.map((p) => smoothPath(p)).join("");
-    const area = runs.filter((p) => p.length > 1).map((p) => `${smoothPath(p)}L${fix(p[p.length - 1][0])},${y1}L${fix(p[0][0])},${y1}Z`).join("");
+    const shape = (rs) => rs.filter((p) => p.length > 1).map((p) => `${smoothPath(p)}L${fix(p[p.length - 1][0])},${y1}L${fix(p[0][0])},${y1}Z`).join("");
+    const area = shape(runs);
+    const deep = firm ? shape(runsOf(firm, x, y)) : "";
+    // today: the line after it dashed and lighter (ARR ahead); none past the last point
+    const cut = spec.nowAt === undefined || spec.nowAt === null || n < 2 || spec.nowAt >= n - 1 ? null : fix(Math.max(0, x0 + ((x1 - x0) * Math.max(0, spec.nowAt)) / (n - 1)));
+    const slot = n > 1 ? (x1 - x0) / (n - 1) : x1 - x0;
+    // the month names that fit (11 px); where some would have to go, each month's initial instead (iOS's
+    // charts: "N D J F ..."), so every month keeps its name
+    let names = labels;
+    let named = labels ? xMarks(labels.map((t) => labelWidth(t, 11)), slot, nowI >= 0 ? nowI : n - 1) : [];
+    if (labels && spec.initials && named.length < n) { names = spec.initials; named = xMarks(names.map((t) => labelWidth(t, 11)), slot, nowI >= 0 ? nowI : n - 1); }
+    const cls = (base, i) => base + (i === nowI ? " now" : "");
+    const lx = (i) => { const w = labelWidth(names[i], 11) / 2 + 1; return fix(Math.min(Math.max(x(i), w), W - w)); };
     render(el, html`<svg class="hf-svg" width="${W}" height="${H}" viewBox="${`0 0 ${W} ${H}`}" aria-hidden="true">
-      <defs><linearGradient id="${wash}" x1="0" y1="0" x2="0" y2="1"><stop class="hf-wash-a" offset="0"/><stop class="hf-wash-b" offset="1"/></linearGradient></defs>
+      <defs>
+        <linearGradient id="${id}-w" x1="0" y1="0" x2="0" y2="1"><stop class="hf-wash-a" offset="0"/><stop class="hf-wash-b" offset="1"/></linearGradient>
+        <linearGradient id="${id}-d" x1="0" y1="0" x2="0" y2="1"><stop class="hf-deep-a" offset="0"/><stop class="hf-deep-b" offset="1"/></linearGradient>
+        <clipPath id="${id}-r"><rect x="0" y="0" width="${animate ? 0 : W}" height="${H}">${animate ? html`<animate attributeName="width" from="0" to="${W}" dur="0.9s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.22 1 0.36 1"/>` : ""}</rect></clipPath>
+        ${cut !== null ? html`<clipPath id="${id}-p"><rect x="0" y="0" width="${cut}" height="${H}"/></clipPath><clipPath id="${id}-a"><rect x="${cut}" y="0" width="${fix(W - cut)}" height="${H}"/></clipPath>` : ""}
+        ${deep ? html`<clipPath id="${id}-u"><path d="${area}"/></clipPath>` : ""}
+      </defs>
       ${tk.map((v) => html`<line class="hf-grid" x1="${x0}" x2="${x1}" y1="${fix(y(v)) + 0.5}" y2="${fix(y(v)) + 0.5}"/>
-        <text class="hf-t" x="${x0 - 12}" y="${fix(y(v) + 4)}" text-anchor="end">${spec.axis(v)}</text>`)}
+        <text class="hf-t" x="${x0 - 10}" y="${fix(y(v) + 4)}" text-anchor="end">${spec.axis(v)}</text>`)}
       <line class="hf-base" x1="${x0}" x2="${x1}" y1="${y1 + 9.5}" y2="${y1 + 9.5}"/>
-      ${area ? html`<path class="hf-area" d="${area}" fill="${`url(#${wash})`}"/>` : ""}
-      ${line ? html`<path class="hf-line" d="${line}"/>` : ""}
-      <line class="hf-cross" x1="0" x2="0" y1="${top}" y2="${y1}" visibility="hidden"/>
-      <circle class="hf-dot" r="4.5" cx="0" cy="0" visibility="hidden"/>
+      <g class="hf-plot" clip-path="${`url(#${id}-r)`}">
+        ${area ? (cut !== null ? html`<path class="hf-area" d="${area}" fill="${`url(#${id}-w)`}" clip-path="${`url(#${id}-p)`}"/><path class="hf-area ahead" d="${area}" fill="${`url(#${id}-w)`}" clip-path="${`url(#${id}-a)`}"/>`
+          : html`<path class="hf-area" d="${area}" fill="${`url(#${id}-w)`}"/>`) : ""}
+        ${deep ? html`<path class="hf-firm" d="${deep}" fill="${`url(#${id}-d)`}" clip-path="${`url(#${id}-u)`}"/>` : ""}
+        ${line ? (cut !== null ? html`<path class="hf-line" d="${line}" clip-path="${`url(#${id}-p)`}"/><path class="hf-line ahead" d="${line}" clip-path="${`url(#${id}-a)`}"/>` : html`<path class="hf-line" d="${line}"/>`) : ""}
+        ${spec.points ? filled.map((i) => html`<circle class="${cls("hf-pt", i)}" data-i="${i}" r="3" cx="${fix(x(i))}" cy="${fix(y(vals[i]))}"/>`) : ""}
+      </g>
+      <line class="hf-cross" x1="0" x2="0" y1="${top - 6}" y2="${y1}" visibility="hidden"/>
+      <circle class="hf-halo" r="10" cx="0" cy="0" visibility="hidden"/>
+      <circle class="hf-dot" r="5" cx="0" cy="0" visibility="hidden"/>
+      <g class="hf-tip" visibility="hidden"><rect class="hf-tipbg" x="0" y="0" width="10" height="22" rx="11"/><text class="hf-tipt" x="0" y="15" text-anchor="middle"></text></g>
+      ${named.map((i) => html`<text class="${cls("hf-x", i)}" data-i="${i}" x="${lx(i)}" y="${H - 8}" text-anchor="middle">${names[i]}</text>`)}
     </svg>`);
-    geo = { x, y, x0, x1 };
+    animate = false;
+    geo = { x, y, x0, x1, W };
   }
-  function show(i) {
+  function show(i, quiet = false) {
     if (!filled.length || !geo) return;
     sel = vals[i] !== null && vals[i] !== undefined ? i : filled.reduce((b, j) => (b < 0 || Math.abs(j - i) < Math.abs(b - i) ? j : b), -1);
-    const cx = fix(geo.x(sel));
-    const cross = el.querySelector(".hf-cross"), dot = el.querySelector(".hf-dot");
-    if (cross) { cross.setAttribute("x1", cx); cross.setAttribute("x2", cx); cross.setAttribute("visibility", "visible"); }
-    if (dot) { dot.setAttribute("cx", cx); dot.setAttribute("cy", fix(geo.y(vals[sel]))); dot.setAttribute("visibility", "visible"); }
-    if (spec.onRead) spec.onRead(sel);
+    const cx = fix(geo.x(sel)), cy = fix(geo.y(vals[sel]));
+    const set = (sel2, a) => { const e = el.querySelector(sel2); if (e) for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); };
+    set(".hf-cross", { x1: cx, x2: cx, visibility: "visible" });
+    set(".hf-dot", { cx, cy, visibility: "visible" });
+    set(".hf-halo", { cx, cy, visibility: "visible" });
+    const tip = el.querySelector(".hf-tip");
+    if (tip && spec.tip) {
+      const t = spec.tip(vals[sel]);
+      const w = Math.ceil(labelWidth(t, 13)) + 18;
+      const tx = Math.min(Math.max(cx, geo.x0 + w / 2 - 6), geo.W - w / 2 - 1);
+      tip.setAttribute("transform", `translate(${fix(tx - w / 2)},${fix(Math.max(0, cy - 32))})`);
+      tip.querySelector("rect").setAttribute("width", w);
+      const tt = tip.querySelector("text");
+      tt.setAttribute("x", fix(w / 2));
+      tt.textContent = t;
+      tip.setAttribute("visibility", "visible");
+    }
+    el.querySelectorAll(".hf-x, .hf-pt").forEach((b) => b.classList.toggle("on", Number(b.dataset.i) === sel));
+    if (spec.onRead && !quiet) spec.onRead(sel);
   }
   function hide() {
+    if (spec.sticky) return;
     sel = -1;
-    el.querySelectorAll(".hf-cross,.hf-dot").forEach((x) => x.setAttribute("visibility", "hidden"));
+    el.querySelectorAll(".hf-cross,.hf-dot,.hf-halo,.hf-tip").forEach((x) => x.setAttribute("visibility", "hidden"));
+    el.querySelectorAll(".hf-x.on, .hf-pt.on").forEach((x) => x.classList.remove("on"));
     if (spec.onRead) spec.onRead(null);
   }
   const at = (e) => {
@@ -231,7 +313,9 @@ export function flyraLine(el, spec) {
     return n <= 1 ? 0 : Math.max(0, Math.min(n - 1, Math.round(((px - geo.x0) / (geo.x1 - geo.x0)) * (n - 1))));
   };
   const step = (d) => { const k = sel < 0 ? filled.length - 1 : filled.indexOf(sel) + d; if (k >= 0 && k < filled.length) show(filled[k]); };
-  const onPointer = (e) => show(at(e));
+  const onDown = (e) => show(at(e));
+  // a mouse reads as it moves; a finger as it drags along
+  const onMove = (e) => { if (e.pointerType === "mouse" || e.buttons) { const i = at(e); if (i !== sel) show(i); } };
   const onLeave = (e) => { if (e.pointerType === "mouse" && document.activeElement !== el) hide(); };
   const onKey = (e) => {
     if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
@@ -242,155 +326,22 @@ export function flyraLine(el, spec) {
   };
   const onFocus = () => { if (sel < 0 && filled.length) show(filled[filled.length - 1]); };
   const onBlur = () => hide();
-  el.addEventListener("pointerdown", onPointer);
-  el.addEventListener("pointermove", onPointer);
-  el.addEventListener("pointerleave", onLeave);
-  el.addEventListener("keydown", onKey);
-  el.addEventListener("focus", onFocus);
-  el.addEventListener("blur", onBlur);
+  const on = [["pointerdown", onDown], ["pointermove", onMove], ["pointerleave", onLeave], ["keydown", onKey], ["focus", onFocus], ["blur", onBlur]];
+  for (const [k, f] of on) el.addEventListener(k, f);
   draw();
-  const redraw = () => { if (Math.abs(el.clientWidth - width) > 1 || Math.abs(el.clientHeight - height) > 1) { draw(); if (sel >= 0) show(sel); } };
+  if (sel >= 0) show(sel, true);
+  const redraw = () => { if (Math.abs(el.clientWidth - width) > 1 || Math.abs(el.clientHeight - height) > 1) { draw(); if (sel >= 0) show(sel, true); } };
   const ro = typeof ResizeObserver === "function" ? new ResizeObserver(() => redraw()) : null;
   if (ro) ro.observe(el);
   return {
     redraw, show, hide,
-    destroy() {
-      if (ro) ro.disconnect();
-      for (const [k, f] of [["pointerdown", onPointer], ["pointermove", onPointer], ["pointerleave", onLeave], ["keydown", onKey], ["focus", onFocus], ["blur", onBlur]]) el.removeEventListener(k, f);
-    },
+    destroy() { if (ro) ro.disconnect(); for (const [k, f] of on) el.removeEventListener(k, f); },
   };
 }
 
-// ARR by month (the owner's Nov 15 asks: "ARR by month", then "make it like
-// ARR with showing the MRR in all 12 months"): a bar a month, each with its
-// own value on top of it (short: "$154", "$3.2k"; without the "$" when
-// a phone is too narrow for it), so no axis and no grid; short month names
-// under the bars (as many as fit, always this month's). This month is lit
-// (`now`); one month is picked (this month to start with): its bar full,
-// a soft column behind it. A tap, a drag, the pointer or the arrow keys
-// pick another and call onRead(i). Nov 16: a bar is the month's recurring
-// revenue, and the part of it that is only expected (`soft`: projected
-// ahead, still to do in the past) sits on top of the rest in a lighter
-// fill with a dashed edge.
-//
-//   const c = monthBars(el, { keys, labels, values, soft, value, now, start, onRead })
-//   c.destroy()
-//
-// keys: the months (YYYY-MM); labels: their short names; values: one per
-// key, null where there is no point; soft: the lighter part of each value
-// (optional); value(v, tight): a bar's label (tight: the narrow form); now:
-// this month's key; start: the key picked first.
-// (the "$" is drawn at 80%: hb-cur)
-const CHAR_W = { ".": 0.3, ",": 0.3, $: 0.5, k: 0.55, K: 0.66, M: 0.86, "−": 0.62, "-": 0.36 };
 // a label's width at a font size (tabular digits; a little extra for the weight)
+const CHAR_W = { ".": 0.3, ",": 0.3, $: 0.5, k: 0.55, K: 0.66, M: 0.86, "−": 0.62, "-": 0.36, " ": 0.28 };
 export const labelWidth = (text, fs) => [...String(text)].reduce((w, c) => w + (CHAR_W[c] || 0.61), 0) * fs * 1.04;
-// the labels' form and size: the full form at 12.5 px down to 10 px ("$3.2k" on all
-// 12 bars of an iPhone SE), else the tight form, else it on every k-th bar (always this month's)
-export function barLabels(vals, slot, value) {
-  const full = vals.map((v) => (v === null ? "" : value(v, false)));
-  const tight = vals.map((v) => (v === null ? "" : value(v, true)));
-  const room = slot - 2.5;
-  const widest = (xs, fs) => Math.max(0, ...xs.map((x) => labelWidth(x, fs)));
-  for (const fs of [12.5, 12, 11.5, 11, 10.5, 10]) if (widest(full, fs) <= room) return { text: full, fs, every: 1 };
-  for (const fs of [11.5, 11, 10.5, 10]) if (widest(tight, fs) <= room) return { text: tight, fs, every: 1 };
-  let every = 2;
-  while (slot * every - 6 < widest(tight, 10.5) && every < vals.length) every++;
-  return { text: tight, fs: 10.5, every };
-}
-export function monthBars(el, spec) {
-  const keys = spec.keys || [];
-  const labels = spec.labels || keys;
-  const n = keys.length;
-  const vals = (spec.values || []).map((v) => (v === null || v === undefined || !Number.isFinite(Number(v)) ? null : Number(v)));
-  const filled = keys.map((_, i) => i).filter((i) => vals[i] !== null);
-  const first = spec.start ? keys.indexOf(spec.start) : -1;
-  const nowI = spec.now ? keys.indexOf(spec.now) : -1;
-  const value = spec.value || ((v) => String(v));
-  const soft = keys.map((_, i) => { const v = Number(spec.soft && spec.soft[i]); return vals[i] !== null && Number.isFinite(v) && v > 0 ? Math.min(v, vals[i]) : 0; });
-  let sel = first >= 0 && vals[first] !== null ? first : filled.length ? filled[filled.length - 1] : -1;
-  let width = 0, height = 0, geo = null;
-  function draw() {
-    const W = Math.max(160, Math.floor(el.clientWidth));
-    const H = Math.max(120, Math.floor(el.clientHeight) || 220);
-    width = el.clientWidth;
-    height = el.clientHeight;
-    const x0 = 2, x1 = W - 2, band = 26;
-    const slot = (x1 - x0) / Math.max(1, n);
-    const lab = barLabels(vals, slot, value);
-    const top = Math.ceil(lab.fs) + 10, y1 = H - band;
-    const max = Math.max(0, ...filled.map((i) => vals[i])) || 1;
-    const bw = Math.max(4, Math.min(36, slot * 0.66));
-    const cx = (i) => x0 + slot * (i + 0.5);
-    const y = (v) => y1 - (Math.max(0, v || 0) / max) * (y1 - top);
-    // a bar with rounded top corners ($0: a 2 px stub, so its "$0" sits on something)
-    const bar = (i) => {
-      const h = Math.max(2, y1 - y(vals[i]));
-      const r = Math.min(5, bw / 2, h), l = cx(i) - bw / 2, t = y1 - h;
-      return `M${fix(l)},${y1}V${fix(t + r)}Q${fix(l)},${fix(t)} ${fix(l + r)},${fix(t)}H${fix(l + bw - r)}Q${fix(l + bw)},${fix(t)} ${fix(l + bw)},${fix(t + r)}V${y1}Z`;
-    };
-    // a bar in two parts: the solid one from the baseline (square on top), the soft one over it (rounded)
-    const part = (i, lo, hi, round) => {
-      const b = lo > 0 ? y(lo) : y1, t = Math.min(b, y(hi));
-      const r = round ? Math.min(5, bw / 2, b - t) : 0, l = cx(i) - bw / 2;
-      return `M${fix(l)},${fix(b)}V${fix(t + r)}Q${fix(l)},${fix(t)} ${fix(l + r)},${fix(t)}H${fix(l + bw - r)}Q${fix(l + bw)},${fix(t)} ${fix(l + bw)},${fix(t + r)}V${fix(b)}Z`;
-    };
-    // the values on as many bars as fit (every one on a phone's 12), counted back from this month
-    const last = nowI >= 0 ? nowI : n - 1;
-    const valued = filled.filter((i) => lab.every === 1 || (last - i) % lab.every === 0);
-    // as many month names as fit (24 px each at least: every month on a phone's 12), counted back from this month
-    let every = 1;
-    while (slot * every < 24) every++;
-    const named = keys.map((_, i) => i).filter((i) => (n - 1 - i) % every === 0);
-    const cls = (base, i) => base + (i === nowI ? " now" : "");
-    render(el, html`<svg class="hf-svg hb-svg" width="${W}" height="${H}" viewBox="${`0 0 ${W} ${H}`}" aria-hidden="true">
-      <rect class="hb-col" x="0" y="0" width="${fix(Math.min(slot - 2, bw + 16))}" height="${fix(y1 + 4)}" rx="8" visibility="hidden"/>
-      <line class="hb-base" x1="${x0}" x2="${x1}" y1="${y1 + 0.5}" y2="${y1 + 0.5}"/>
-      ${keys.map((_, i) => (vals[i] === null ? "" : !soft[i] ? html`<path class="${cls("hb-bar", i)}" data-i="${i}" d="${bar(i)}"/>`
-        : html`<path class="${cls("hb-bar", i)}" data-i="${i}" d="${part(i, 0, vals[i] - soft[i], false)}"/><path class="${cls("hb-soft", i)}" data-i="${i}" d="${part(i, vals[i] - soft[i], vals[i], true)}"/>`))}
-      ${valued.map((i) => { const [, sign, cur, rest] = /^(−?)(\$?)(.*)$/.exec(lab.text[i]); return html`<text class="${cls("hb-v", i)}" data-i="${i}" x="${fix(cx(i))}" y="${fix(y(vals[i]) - 6)}" text-anchor="middle" style="${`font-size:${lab.fs}px`}">${sign}${cur ? html`<tspan class="hb-cur">$</tspan>` : ""}${rest}</text>`; })}
-      ${named.map((i) => html`<text class="${cls("hf-t hb-m", i)}" data-i="${i}" x="${fix(cx(i))}" y="${H - 7}" text-anchor="middle">${labels[i]}</text>`)}
-    </svg>`);
-    geo = { cx, x0, x1, slot, bw, top, y1 };
-  }
-  function show(i, quiet = false) {
-    if (!filled.length || !geo) return;
-    sel = vals[i] !== null && vals[i] !== undefined ? i : filled.reduce((b, j) => (b < 0 || Math.abs(j - i) < Math.abs(b - i) ? j : b), -1);
-    el.querySelectorAll(".hb-bar, .hb-soft, .hb-m, .hb-v").forEach((b) => b.classList.toggle("on", Number(b.dataset.i) === sel));
-    const col = el.querySelector(".hb-col");
-    if (col) { col.setAttribute("x", fix(geo.cx(sel) - Number(col.getAttribute("width")) / 2)); col.setAttribute("visibility", "visible"); }
-    if (spec.onRead && !quiet) spec.onRead(sel);
-  }
-  const at = (e) => {
-    if (!geo) return sel;
-    const px = e.clientX - el.getBoundingClientRect().left;
-    return Math.max(0, Math.min(n - 1, Math.floor((px - geo.x0) / geo.slot)));
-  };
-  const step = (d) => { const k = filled.indexOf(sel) + d; if (k >= 0 && k < filled.length) show(filled[k]); };
-  const onDown = (e) => show(at(e));
-  // a mouse picks as it moves; a finger as it drags along
-  const onMove = (e) => { if (e.pointerType === "mouse" || e.buttons) { const i = at(e); if (i !== sel) show(i); } };
-  const onKey = (e) => {
-    if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
-    else if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
-    else if (e.key === "Home") { e.preventDefault(); show(filled[0]); }
-    else if (e.key === "End") { e.preventDefault(); show(filled[filled.length - 1]); }
-  };
-  el.addEventListener("pointerdown", onDown);
-  el.addEventListener("pointermove", onMove);
-  el.addEventListener("keydown", onKey);
-  draw();
-  show(sel, true);
-  const redraw = () => { if (Math.abs(el.clientWidth - width) > 1 || Math.abs(el.clientHeight - height) > 1) { draw(); show(sel, true); } };
-  const ro = typeof ResizeObserver === "function" ? new ResizeObserver(() => redraw()) : null;
-  if (ro) ro.observe(el);
-  return {
-    redraw, show,
-    destroy() {
-      if (ro) ro.disconnect();
-      for (const [k, f] of [["pointerdown", onDown], ["pointermove", onMove], ["keydown", onKey]]) el.removeEventListener(k, f);
-    },
-  };
-}
 
 // The running total of a period's buckets (the Money card's Collected and
 // Scheduled lines climb to the big number, so a partial week or day never

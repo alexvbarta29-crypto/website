@@ -1467,3 +1467,91 @@ body.crm:not(.page) :is(.tabs.pill,.fab,.qk-pill,.pop){-webkit-backdrop-filter:s
   body.crm:not(.page){--glass:#fff;--bar-pill:#fff;--pop-bg:#fff}
   html:not([data-theme="light"]) body.crm:not(.page){--glass:#232428;--bar-pill:#232428;--pop-bg:#232428}
 }
+
+/* ------------------------------------------------------------ liquid glass (Dec 24 2026)
+   The owner: "give everything like the glossy type look or the glassy see-through transparent like on
+   Flyra and iOS 27". Over the Dec 22 floating glass: the canvas gets a few soft, brand-tinted glows (the
+   logo red, a peach, a rose; never blue) so glass has something to show; what floats (the top, the
+   bar and the +, sheets and menus, toasts, the round buttons) is frosted (a blur and more saturation,
+   a bright hairline on top, a soft layered shadow); cards and lists get a glossy sheen (a light gradient,
+   a hairline highlight, a gentle shadow) with no blur of their own, so long lists scroll as fast as
+   before. Segmented controls are a clear track with a glass pill. Text stays on near-opaque glass (4.5:1
+   and up in both themes). Without backdrop-filter the floating pieces are solid; Reduce Transparency
+   makes everything solid and takes the glows away. Nothing here animates (transform and opacity only,
+   in the motion block above). */
+body.crm:not(.page){
+  --glow:radial-gradient(520px 380px at 92% -4%,rgba(251,77,61,.16),transparent 70%),radial-gradient(460px 360px at -12% 30%,rgba(255,159,112,.16),transparent 70%),radial-gradient(520px 420px at 108% 72%,rgba(255,120,140,.11),transparent 70%),radial-gradient(480px 380px at 12% 108%,rgba(251,77,61,.09),transparent 70%);
+  --gl-card:linear-gradient(180deg,rgba(255,255,255,.94) 0%,rgba(255,255,255,.8) 100%);
+  --gl-card-line:rgba(255,255,255,.95);
+  --gl-card-sh:inset 0 1px 0 rgba(255,255,255,.9),0 0 0 .5px rgba(18,18,21,.07),0 1px 2px rgba(18,18,21,.04),0 10px 28px -12px rgba(18,18,21,.14);
+  --gl-float:rgba(255,255,255,.6);
+  --gl-float-sh:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35),0 0 0 .5px rgba(18,18,21,.1),0 10px 30px -6px rgba(18,18,21,.18);
+  --gl-sheet:rgba(250,250,252,.8);
+  --gl-blur:saturate(1.8) blur(24px);
+  --gl-track:rgba(118,118,128,.12);--gl-on:linear-gradient(180deg,#fff 0%,rgba(255,255,255,.88) 100%);--gl-on-sh:inset 0 1px 0 #fff,0 0 0 .5px rgba(18,18,21,.08),0 3px 8px rgba(18,18,21,.12);
+  --top-bg:rgba(246,246,248,.55);--toast-bg:rgba(30,30,34,.78);
+}
+html:not([data-theme="light"]) body.crm:not(.page){
+  --glow:radial-gradient(520px 380px at 92% -4%,rgba(251,77,61,.2),transparent 70%),radial-gradient(460px 360px at -12% 30%,rgba(255,120,80,.1),transparent 70%),radial-gradient(520px 420px at 108% 72%,rgba(255,90,120,.09),transparent 70%),radial-gradient(480px 380px at 12% 108%,rgba(251,77,61,.08),transparent 70%);
+  --gl-card:linear-gradient(180deg,rgba(44,45,50,.82) 0%,rgba(29,30,34,.76) 100%);
+  --gl-card-line:rgba(255,255,255,.09);
+  --gl-card-sh:inset 0 1px 0 rgba(255,255,255,.07),0 1px 2px rgba(0,0,0,.3),0 12px 30px -14px rgba(0,0,0,.6);
+  --gl-float:rgba(40,41,46,.6);
+  --gl-float-sh:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(255,255,255,.04),0 0 0 .5px rgba(255,255,255,.08),0 12px 32px -6px rgba(0,0,0,.6);
+  --gl-sheet:rgba(28,29,33,.82);
+  --gl-track:rgba(118,118,128,.24);--gl-on:linear-gradient(180deg,rgba(99,100,106,.95) 0%,rgba(78,79,85,.92) 100%);--gl-on-sh:inset 0 1px 0 rgba(255,255,255,.16),0 3px 8px rgba(0,0,0,.35);
+  --top-bg:rgba(17,18,20,.5);--toast-bg:rgba(58,58,64,.72);
+}
+/* the canvas: the glows stay put while the page scrolls over them */
+body.crm:not(.page) .app{background:var(--glow),var(--mist)}
+body.crm:not(.page) .subnav{background:transparent}
+@media (max-width:899px){
+  /* (nothing scrolls under a top-level screen's top: clear, no blur to pay for) */
+  body.crm:not(.page) .app.big-top .top,body.crm:not(.page) .app.own-head .top,body.crm:not(.page) .app.own-head:not(.at-home) .top{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+/* cards and lists: a glossy sheen, no blur of their own */
+body.crm:not(.page) :is(.card:not(.alert),.rs-card,.list,.fm-card,.cc,.lc,.vl-card:not(:active),.rs-lcard,.hm-card,.hd-n:not(.ink)){background:var(--gl-card);border-color:var(--gl-card-line);box-shadow:var(--gl-card-sh)}
+/* (a tile keeps its outline: the one that is on is drawn outlined) */
+body.crm:not(.page) .rs-tile:not(.info){background:var(--gl-card)}
+body.crm:not(.page) .rs-tile:not(.info):not([aria-pressed="true"]):not([aria-current="true"]){box-shadow:var(--gl-card-sh)}
+body.crm:not(.page) :is(.card,.rs-card,.list) :is(.card,.rs-card,.list){box-shadow:none}
+body.crm:not(.page) .rs-dashed{background:transparent;box-shadow:none}
+/* what floats: frosted glass */
+body.crm:not(.page) .top{-webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur)}
+body.crm:not(.page) :is(.tabs.pill,.fab,.qk-pill,.qk-x,.pop,.toast){-webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur)}
+body.crm:not(.page) :is(.tabs.pill,.fab,.qk-x),body.crm:not(.page) .app.rs-shell :is(.tabs.pill,.fab){background:var(--gl-float);border-color:var(--glass-line);box-shadow:var(--gl-float-sh)}
+body.crm:not(.page) .qk-pill{background:var(--gl-float);box-shadow:var(--gl-float-sh)}
+/* (a pay code's full sheet stays solid white to scan; the checkout keeps its own) */
+body.crm:not(.page) .sheet:not(.mn-full):not(.ck-sheet){background:var(--gl-sheet);-webkit-backdrop-filter:saturate(1.8) blur(30px);backdrop-filter:saturate(1.8) blur(30px);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),var(--sh-sheet)}
+html:not([data-theme="light"]) body.crm:not(.page) .sheet{box-shadow:inset 0 1px 0 rgba(255,255,255,.1),var(--sh-sheet)}
+body.crm:not(.page) .sheet:not(.mn-full):not(.ck-sheet)::after{background:var(--gl-sheet)}
+body.crm:not(.page) .toast:not(.bad){background:var(--toast-bg);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),var(--sh-pop)}
+/* round buttons: small glass lenses (no blur: they sit on the page; the top's search is frosted) */
+body.crm:not(.page) .rnd:not(.coral):not(.red):not(.grey):not(.on):not(.sm):not(.tb-av):not(.fm-av),body.crm:not(.page) :is(.top-back,.hm-round,.hm-chip){background:var(--gl-on);border-color:var(--gl-card-line);box-shadow:var(--gl-on-sh)}
+body.crm:not(.page) .rnd.sm:not(.grey):not(.red):not(.on)::before{background:var(--gl-on);border-color:var(--gl-card-line);box-shadow:var(--gl-on-sh)}
+/* the top's search: one round frosted lens in the right corner of a top-level screen */
+@media (max-width:899px){
+  .app.big-top .top-bar{display:flex;align-items:center;flex:none;order:10;min-height:0;margin-left:2px}
+  .app.big-top:has(.rnd-own [data-own="find"]) .top-bar,.app.own-head .top-bar{display:none}
+  body.crm:not(.page) .top-bar .rnd{background:var(--gl-float);border-color:var(--glass-line);box-shadow:var(--gl-float-sh);color:var(--ink);-webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur)}
+}
+/* segmented controls: a clear track, a glass pill */
+body.crm:not(.page) :is(.rs-seg,.hm-seg,.seg-track){background:var(--gl-track);border-color:transparent;box-shadow:inset 0 .5px 1px rgba(0,0,0,.06)}
+/* (a desk's section tabs stay underlines, no track) */
+@media (min-width:900px){body.crm:not(.page) .subnav .rs-seg{background:transparent;box-shadow:none}}
+body.crm:not(.page) .hm-seg.hm-mview{background:var(--gl-float);border-color:var(--glass-line);box-shadow:var(--gl-float-sh)}
+body.crm:not(.page) .rs-seg-b[aria-selected="true"]::before,body.crm:not(.page) .hm-seg button.on{background:var(--gl-on);box-shadow:var(--gl-on-sh)}
+/* the Menu's own round buttons, its bell */
+.fm-bell svg{width:22px;height:22px;stroke-width:1.7}
+body.crm:not(.page) .fm-acts .rnd:not(.fm-av){background:var(--gl-on);border-color:var(--gl-card-line);box-shadow:var(--gl-on-sh)}
+/* no backdrop-filter (an old browser): the floating pieces are solid, so text never sits on a busy page */
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  body.crm:not(.page){--gl-float:#fff;--gl-sheet:#f6f6f8;--top-bg:#f6f6f8;--toast-bg:#1e1e22;--pop-bg:#fff}
+  html:not([data-theme="light"]) body.crm:not(.page){--gl-float:#26272b;--gl-sheet:#18191c;--top-bg:#111214;--toast-bg:#3a3a40;--pop-bg:#26272b}
+}
+/* Reduce Transparency: solid everything, no glows */
+@media (prefers-reduced-transparency:reduce){
+  body.crm:not(.page){--glow:linear-gradient(var(--mist),var(--mist));--gl-card:var(--card);--gl-float:var(--card);--gl-sheet:var(--sheet-bg);--gl-on:var(--card);--top-bg:var(--mist);--toast-bg:#1e1e22}
+  html:not([data-theme="light"]) body.crm:not(.page){--gl-card:var(--card);--gl-float:#232428;--gl-sheet:#18191c;--gl-on:#2c2d31;--toast-bg:#3a3a40}
+  body.crm:not(.page) :is(.top,.tabs.pill,.fab,.qk-pill,.qk-x,.pop,.toast,.sheet,.top-bar .rnd){-webkit-backdrop-filter:none;backdrop-filter:none}
+}

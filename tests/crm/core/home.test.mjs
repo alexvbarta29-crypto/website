@@ -990,23 +990,29 @@ test("the client's ARR by month: the bars' recurring revenue (Nov 16), what's sc
   assert.equal(read({ ...v.points[2], added: 1 }), "Nov 2026 Revenue $1,170 Plan visits 3 visits Done $1,020 Scheduled $150 Added 1 plan Lost 0 plans");
 });
 
-test("the client's amount on each month's bar (Nov 15; Nov 16: the month's recurring revenue): short labels that fit 12 bars on an iPhone SE", async () => {
+test("the money line (Dec 24: a smooth line for Revenue and ARR, not bars): a point's short value, the month names that fit, a smooth path", async () => {
   const C = await import("../../../crm-app/modules/system/home.js");
   const H = await import("../../../crm-app/modules/system/home-charts.js");
+  // the short value over the dot picked
   assert.deepEqual([0, 4200, 15400, 99900, 320000, 994900, 995000, 1250000, 12000000, 123456700].map((c) => C.mrrShort(c)), ["$0", "$42", "$154", "$999", "$3.2k", "$9.9k", "$10k", "$13k", "$120k", "$1.2M"]);
   assert.deepEqual([C.mrrShort(320000, true), C.mrrShort(-15400), C.mrrShort(null)], ["3.2k", "−$154", "-"]);
-  // the labels: "$3.2k" on every bar of an iPhone SE (a 29.6 px slot), bigger where there is room; the tight form, then every k-th bar
-  const vals = [300000, 310000, 320000, 330000, 340000, 350000, 360000, 370000, 380000, 390000, 400000, 410000];
-  const se = H.barLabels(vals, 29.6, C.mrrShort);
-  assert.deepEqual([se.every, se.text[2]], [1, "$3.2k"]);
-  assert.ok(se.fs >= 10 && se.text.every((t) => H.labelWidth(t, se.fs) <= 29.6 - 2.5), JSON.stringify(se));
-  const desk = H.barLabels(vals, 52, C.mrrShort);
-  assert.deepEqual([desk.fs, desk.every, desk.text[11]], [12.5, 1, "$4.1k"]);
-  const narrow = H.barLabels(vals, 25, C.mrrShort);
-  assert.deepEqual([narrow.every, narrow.text[1]], [1, "3.1k"], "too narrow for the \"$\": the tight form");
-  const all = H.barLabels(Array.from({ length: 60 }, () => 3200000), 5.6, C.mrrShort);
-  assert.ok(all.every > 1 && all.text[0] === "32k", "All over five years: a value on every k-th bar");
-  assert.equal(H.barLabels([null, 15400], 30, C.mrrShort).text[0], "", "no label for a month still ahead");
+  // the month names under the line: every one where there is room (an iPhone SE's 12 months), else every k-th, always this month's
+  const names = ["Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"];
+  const w = names.map((t) => H.labelWidth(t, 11));
+  assert.ok(w.every((x) => x > 18 && x < 25), w.join(" "));
+  assert.equal(H.xMarks(w, 28, 0).length, 12, "an iPhone 13: all 12");
+  assert.equal(H.xMarks(names.map((t) => H.labelWidth(t.slice(0, 1), 11)), 26.5, 0).length, 12, "an iPhone SE: all 12 initials");
+  const tight = H.xMarks(w, 18, 0);
+  assert.deepEqual(tight, [0, 2, 4, 6, 8, 10], "too narrow: every other, from this month");
+  assert.ok(H.xMarks(w, 18, 11).includes(11), "counted back from this month when it is last");
+  const all = H.xMarks(Array.from({ length: 60 }, () => 22), 4.5, 59);
+  assert.ok(all.includes(59) && all.length < 15 && all.every((i, k) => !k || (i - all[k - 1]) * 4.5 >= 22 + 4), "All over five years: never on each other");
+  assert.deepEqual(H.xMarks([], 30), []);
+  // the line through the points: a smooth curve (cubic), never above the highest point or under the baseline
+  const d = H.smoothPath([[0, 100], [10, 0], [20, 100], [30, 100]]);
+  assert.match(d, /^M0,100C/);
+  const ys = [...d.matchAll(/-?\d+(?:\.\d+)?,(-?\d+(?:\.\d+)?)/g)].map((m) => Number(m[1]));
+  assert.ok(ys.every((y) => y >= 0 && y <= 100), ys.join(" "));
 });
 
 // ------------------------------------------------------------ the client's navigation

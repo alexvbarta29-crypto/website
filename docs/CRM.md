@@ -706,9 +706,11 @@ cards; the line, the bars, the month lit and picked in the logo red
 (`--coral`, #fb4d3d; small red words in `--coral-ink`), axes and labels in
 the greys. Top to bottom:
 
-- **The header**: "Good morning" / "Good afternoon" / "Good evening" small
-  and grey, the first name big and bold, and the bell (unread
-  notifications) as a round button.
+- **The top** (Dec 24, the owner: "nothing up there except just a thing
+  that says Home, and then on the right side ... a search"): the plain
+  "Home" title and the round glass search in the right corner, like every
+  top-level screen; the greeting is read to screen readers only, the bell
+  is the Menu's. (Before: "Good morning" and the first name big, the bell.)
 - **The money** (`reports:read` or the office sign-in), always at the top
   (Edit Home can hide it, not move it): Flyra's **Revenue | ARR** pill
   (Revenue each time Home opens) and the period on the right, **1M ⌄**
@@ -718,10 +720,15 @@ the greys. Top to bottom:
   keeping its own. Under them the
   period in small caps (NOVEMBER, NOV 16 – 22, DEC 2025 – NOV 2026), the
   big number (a link to Payments or Plans) and two small caps figures on
-  the right; then one thin red line across the width, the values at
+  the right; then one smooth red line across the width (Dec 24, the
+  owner: "fix the ARR and the revenue line to be a more smooth
+  experience ... do the line graph": `moneyLine` in home-charts.js, for
+  Revenue and ARR alike) with a soft red wash under it, the values at
   the left on faint lines, a dotted baseline, no dates under it (a tap,
-  a drag or the arrow keys read a point out under the line: "Nov 13 ·
-  $195"; every value in a hidden table), and "Updated 5:16 PM" (or where
+  a drag or the arrow keys put a hairline, a glowing dot and the point's
+  short value in a small glass pill on it and read it out under the line:
+  "Nov 13 · $195"; every value in a hidden table; the line draws in from
+  the left once per data, never under Reduce Motion), and "Updated 5:16 PM" (or where
   Collected comes from: "From Rotor's import of Nov 15", "From Rotor ·
   updated Nov 16").
   - **Revenue**: Collected over the period, **AVG** (a day, through the
@@ -731,7 +738,14 @@ the greys. Top to bottom:
     $0. `revenue_view` in `GET /home` (1M),
     `GET /home/money?metric=revenue&range=1w|1m|3m|1y|ytd` for the others
     (`revenueView()` in home-kpis.mjs).
-  - **ARR by month, each bar the recurring revenue that lands in it**
+  - **ARR by month, each point the recurring revenue that lands in it**
+    (a bar a month until Dec 24; now the same smooth line as Revenue with
+    a small point a month, the values at the left and the month names
+    under it: all twelve on an iPhone 13, their initials where they
+    can't all fit; this month lit; the line dashed and lighter after
+    today; each month's firm part, scheduled ahead or done in the past, a
+    deeper wash under the line, so the lighter band above it is what's only
+    projected or still to do, as the bars' lighter part was)
     (Nov 16 evening, the owner: "For the month-to-month ARR that you
     have, I don't think that's corrected. It's not that even."). ARR at a
     month's end hardly moves (plans barely change month to month), so a
@@ -739,7 +753,7 @@ the greys. Top to bottom:
     month. A semi-annual plan is worth its year in ARR every day, but its
     money comes in the two months its visits are in. The big number stays
     today's ARR (planArr/arrAt, unchanged), with "n active plans · MRR"
-    (ARR / 12, the average a month) under the bars.
+    (ARR / 12, the average a month) under the line.
     A plan's visits are its jobs (the jobs index: `pl` the plan, `tot` the
     job's total after its discounts, `bill`, `fv` its first visit's local
     day, `tm` the month an unscheduled one is for, `done`); a job lands on
@@ -750,7 +764,7 @@ the greys. Top to bottom:
     touch-up, a warranty visit, a lights takedown) never.
     - **Next year** (the ARR view's first period; the owner's Nov 16 ask,
       "the ARR for next year per month"): this month and the 11 after it.
-      A bar is the plan visits on the schedule in that month (done already
+      A point is the plan visits on the schedule in that month (done already
       this month included, whatever became of the plan since; one still
       to do while its plan goes on: not after a cancellation takes effect
       or a term that doesn't renew ends) plus, past a plan's last visit
@@ -763,8 +777,8 @@ the greys. Top to bottom:
       all is spread by its cadence from the month it starts. Over a regular
       year the bars add up to the plans' year values, the ARR (never
       exactly: plans are priced by the year, jobs by the visit). The
-      projected part of a bar is lighter with a dashed edge (the key over
-      the bars: Scheduled, Projected); beside the big number
+      projected part of a month is the lighter band over the deeper wash (the key over
+      the line: Scheduled, Projected); beside the big number
       **SCHEDULED** and **PROJECTED**, the 12 months' of each. A tap, a
       drag, the pointer or the arrow keys pick a month (this one to start
       with); the readout says its revenue, plan visits, scheduled and
@@ -776,7 +790,7 @@ the greys. Top to bottom:
       later start `so` counts from its month, pending never), which also
       rides along as each point's `arr` (and `end`, the last month's).
     - **The past** (Past 6M, Past year, YTD, All since the first plan's
-      month): a bar is the plan visits that landed in that month: **done**
+      month): a point is the plan visits that landed in that month: **done**
       (completed) and still **scheduled** (the current month's rest, or an
       overdue one while its plan is live), the scheduled part lighter;
       beside the big number **CHANGE** (ARR's, since the period began, $
@@ -930,9 +944,9 @@ calls), `GET /home/agenda?view=&date=`, `PUT /home/layout { cards }`.
 - **The Menu** (Flyra's, holding everything Rotor's menu has: "have the
   menu then hold each additional thing that is on Rotor"; `core/nav.js`
   `MENU` says which rows, `SECTIONS` where each screen lives, its tabs and
-  its "..."): the Menu tab and the round hamburger slide up a sheet with a
-  grabber, a large "Menu" title and three round buttons (Help, Light or
-  dark in one tap, the person's initials), then inset cards of rows (an
+  its "..."): the Menu tab slides up a sheet with a
+  grabber, a large "Menu" title and four round buttons (the bell with its
+  count, Help, Light or dark in one tap, the person's initials), then inset cards of rows (an
   icon, the name, a badge, a chevron):
   - **Home**, **Schedule**, **Inbox** (the unread count), **Customers**, **Leads**
   - four tiles: **Jobs**, **Quotes**, **Invoices** (the overdue count), **Plans**
@@ -954,12 +968,17 @@ calls), `GET /home/agenda?view=&date=`, `PUT /home/layout { cards }`.
   out, the version). On a desk the icon rail is the sections in the
   Menu's order (Home, Schedule, Inbox, Customers, Leads | Service,
   Financials | Pipelines, Power Dialer, Tasks | Map, Analytics, Marketing).
-- **The top bar** of a top-level screen (a tab's, or one the Menu opens):
-  the round hamburger (the Menu) on the left; the round search (the +
-  overlay's), the time, a round help (Where do I go to..., Report a
-  problem, What moved, Calendar feed help) and the person's initials (My
-  account, Light or dark, Customize Tabs, Sign out of this phone). The
-  screen's large title sits under it with its own round buttons.
+- **The top** of a top-level screen (a tab's, or one the Menu opens; Dec
+  24, the owner: "clean up the top to have nothing up there except just a
+  thing that says Home, and then on the right side have like a search
+  bar"): the screen's large title on the left, its own round buttons, and
+  one round frosted search (the + overlay's) in the right corner; a list's
+  own round search stands in for it, and the Schedule keeps its own head.
+  What the bar held before is the Menu's (its last tab): the bell, Help
+  (Where do I go to..., Report a problem, What moved, Calendar feed help)
+  and the person's initials (My account, My time, Light or dark, Customize
+  Tabs, Sign out of this phone). A desk keeps its own top bar (the wide
+  search, + Create, the bell, help, the person).
 - **Merged in the Nov 2026 tidy-up** (old links keep working: a route may
   be `{ path, redirect }`, and the router opens the screen it became in its
   place): Visits → the Schedule's List (`#/visits` redirects to

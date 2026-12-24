@@ -62,11 +62,18 @@ for (const device of ["iphone13", "iphonese"]) {
         const d = await box(f, ".fm-sheet");
         assert.ok(d.x === 0 && d.w === vw && Math.abs(d.bottom - vh) < 1 && d.h >= vh - 60, `up from the bottom, nearly the whole height (${JSON.stringify(d)})`);
         assert.ok(await f.isVisible(".fm-sheet .grab"), "the grabber");
-        assert.deepEqual(await f.evaluate(() => [".fm-sheet", ".fm-sheet .fm-card"].map((s) => getComputedStyle(document.querySelector(s)).backgroundColor)),
-          theme === "light" ? ["rgb(246, 246, 248)", "rgb(255, 255, 255)"] : ["rgb(17, 18, 20)", "rgb(27, 28, 31)"], "grey sheet, white cards in light; near black, dark cards in dark");
+        // (Dec 24, liquid glass: a frosted sheet, glossy cards: near white in light, near black in dark)
+        const look = await f.evaluate(() => { const sh = getComputedStyle(document.querySelector(".fm-sheet")), c = getComputedStyle(document.querySelector(".fm-sheet .fm-card")); return { bg: sh.backgroundColor, blur: sh.backdropFilter, card: c.backgroundImage }; });
+        const [r, g2, b, a] = look.bg.match(/[\d.]+/g).map(Number);
+        assert.ok(a < 1 && a >= 0.75 && /blur/.test(look.blur), `a frosted sheet: ${JSON.stringify(look)}`);
+        assert.ok(theme === "light" ? r > 240 && g2 > 240 && b > 240 : r < 40 && g2 < 40 && b < 40, `light in light, dark in dark: ${look.bg}`);
+        assert.match(look.card, /linear-gradient/, "glossy cards");
         assert.equal(await f.textContent(".fm-sheet .sheet-head h2"), "Menu");
         assert.equal(await f.$eval(".fm-sheet .sheet-head h2", (e) => parseFloat(getComputedStyle(e).fontSize)), 34, "the large title");
-        assert.deepEqual(await f.$$eval(".fm-sheet .fm-acts .rnd", (els) => els.map((e) => e.getAttribute("aria-label"))), ["Help", theme === "light" ? "Switch to dark" : "Switch to light", "Olive Owner: account"], "Help, Light or dark, the person");
+        // (Dec 24: the bell moved here from the top, with its count)
+        const acts = await f.$$eval(".fm-sheet .fm-acts .rnd", (els) => els.map((e) => e.getAttribute("aria-label")));
+        assert.match(acts[0], /^Notifications(, \d+ new)?$/, "the bell");
+        assert.deepEqual(acts.slice(1), ["Help", theme === "light" ? "Switch to dark" : "Switch to light", "Olive Owner: account"], "the bell, Help, Light or dark, the person");
         assert.deepEqual(await f.$$eval(".fm-sheet .fm-grp", (els) => els.map((g) => [...g.querySelectorAll(".fm-l, .fm-tl")].map((e) => e.textContent))), [["Home", "Schedule", "Inbox", "Customers", "Leads"], ["Jobs", "Quotes", "Invoices", "Plans"], ["Pipelines", "Power Dialer", "Requests", "Tasks"], ["Payments", "Payouts", "Payroll", "Expenses"], ["Leaderboard", "Crew", "Map", "Reports", "Automations"], ["Campaigns", "Reviews", "Templates", "QR codes"], ["Tab bar", "Settings"]]);
         assert.deepEqual(await f.$$eval(".fm-sheet .fm-cap", (els) => els.map((e) => e.textContent)), ["Sales", "Money", "Marketing"]);
         assert.deepEqual([...new Set(await f.$$eval(".fm-sheet [data-fm-sec]", (els) => els.map((e) => e.dataset.fmSec)))].sort(), [...KEYS].sort(), "every section of SECTIONS is in it");
@@ -104,9 +111,8 @@ for (const device of ["iphone13", "iphonese"]) {
         const gb = await box(f, ".fm-sheet .grab");
         await swipe(page, { x: o.x + vw / 2, y: o.y + gb.y + 2 }, { x: o.x + vw / 2, y: o.y + gb.y + 260 });
         await gone(f, ".fm-sheet");
-        // the round hamburger; Help
-        await f.click("#top-bar [data-tb-menu]");
-        await f.waitForSelector(".fm-sheet.on");
+        // Help (Dec 24: the Menu's, the top holds only the title and the search)
+        await openDrawer(f);
         await f.click(".fm-sheet [data-fm-help]");
         await f.waitForSelector(".sheet.on [data-where]");
         await gone(f, ".fm-sheet");   // (the Menu steps aside for Help)
@@ -139,8 +145,9 @@ for (const device of ["iphone13", "iphonese"]) {
     test(`a section (${device}, ${theme}): its tabs under the title, the tab used last, its round "...", a deeper screen and back; the bell; Where do I go to; the person's sheet`, async () => {
       const { p, page, f } = await open("olive", device, theme);
       try {
-        // Home has its own bell: the top bar's steps aside there
-        assert.equal(await f.isVisible("#top-bar [data-tb-bell]"), false, "Home's own bell only");
+        // Dec 24, the owner: nothing at the top but the title and a search (the bell, Help and the person are the Menu's)
+        assert.equal(await f.$("#top-bar [data-tb-bell], #top-bar [data-tb-help], #top-bar [data-tb-me], #top-bar [data-tb-menu], #tb-time"), null, "only the search up there");
+        assert.ok(await f.isVisible("#top-bar [data-tb-search]"), "Home's search in the corner");
         // the Menu's Requests (a row of Sales), with Service's tabs under the title
         await openDrawer(f);
         await f.click('.fm-sheet a.fm-row[href="#/requests"]');
@@ -154,9 +161,9 @@ for (const device of ["iphone13", "iphonese"]) {
         const sg = await box(f, "#subnav .rs-seg");
         const vw = await f.evaluate(() => innerWidth);
         assert.ok(sg.y >= tt.bottom - 1 && sg.x >= 15 && sg.right <= vw - 15, "the tabs under the title, inside the screen");
-        // the bell, on every top-level screen but Home
-        assert.ok(await f.isVisible("#top-bar [data-tb-bell]"), "the bell");
-        assert.equal(await f.isVisible("#tb-time"), device === "iphone13", "the clock steps aside under 390 px");
+        // the title on the left and a round search in the right corner, on every top-level screen (a list's own search stands in)
+        const sb = await box(f, (await f.isVisible("#top-bar [data-tb-search]")) ? "#top-bar [data-tb-search]" : '#top-rnd [data-own="find"]');
+        assert.ok(sb.x >= tt.right - 1 && sb.right <= vw && Math.abs((sb.y + sb.bottom) / 2 - (tt.y + tt.bottom) / 2) <= 8, `the search on the right, level with the title: ${JSON.stringify([tt, sb])}`);
         assert.deepEqual(await screenProblems(f), []);
         // a tab: Plans
         await f.click('#subnav [data-key="plans"]');
@@ -195,8 +202,9 @@ for (const device of ["iphone13", "iphonese"]) {
         await g.click("#top-back");
         await settled(g, { hash: "#/invoices" });
         assert.deepEqual((await secTabs(g)).map(([k]) => k), ["invoices", "payments", "payouts", "payroll", "expenses"]);
-        // Help: Where do I go to...
-        await g.click("#top-bar [data-tb-help]");
+        // Help (the Menu's): Where do I go to...
+        await openDrawer(g);
+        await g.click(".fm-sheet [data-fm-help]");
         await g.waitForSelector(".sheet.on [data-where]");
         await g.click(".sheet.on [data-where]");
         await g.waitForFunction(() => document.querySelectorAll(".sheet.on .rs-where li").length === 17);
@@ -205,12 +213,14 @@ for (const device of ["iphone13", "iphonese"]) {
         await shot(page, `shell-where-${device}-${theme}`);
         await g.click(".sheet.on [data-sheet-x]");
         await sheetGone(g);
-        // the bell opens the notifications
-        await g.click("#top-bar [data-tb-bell]");
+        // the bell (the Menu's, with its count) opens the notifications
+        await openDrawer(g);
+        await g.click(".fm-sheet [data-fm-bell]");
         await settled(g, { hash: "#/notifications" });
         await goTo(g, "/invoices");
-        // the person's sheet: My time and My pay sit here now
-        await g.click("#top-bar [data-tb-me]");
+        // the person's sheet (the Menu's initials): My time and My pay sit here now
+        await openDrawer(g);
+        await g.click(".fm-sheet [data-fm-me]");
         await g.waitForSelector(".sheet.on [data-tabs-btn]");
         const rows = await g.$$eval(".sheet.on .rs-act-l", (els) => els.map((e) => e.textContent));
         assert.deepEqual([rows[0], ...rows.slice(-3)], ["My account", "Light or dark", "Customize Tabs", "Sign out of this phone"]);
@@ -317,7 +327,8 @@ for (const device of ["iphone13", "iphonese"]) {
   test(`Customize Tabs (${device}): − and +, the arrow keys, a drag, Done saves; a long press opens it; the standard bar back`, async () => {
     const { p, page, f } = await open("olive", device);
     try {
-      await f.click("#top-bar [data-tb-me]");
+      await openDrawer(f);
+      await f.click(".fm-sheet [data-fm-me]");
       await f.click(".sheet.on [data-tabs-btn]");
       await f.waitForSelector(".sheet.on .ctb-list");
       assert.match(await f.textContent(".sheet.on .sheet-head h2"), /Customize Tabs/);

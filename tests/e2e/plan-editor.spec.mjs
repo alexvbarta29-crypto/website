@@ -44,7 +44,8 @@ for (const device of ["iphone13", "iphonese"]) {
       assert.deepEqual(await f.$$eval("#top-act .rnd", (els) => els.map((e) => e.getAttribute("aria-label"))), ["Edit the plan", "More"]);
       for (const t of ["light", "dark"]) {
         await theme(f, t);
-        assert.equal(await bg(f, ".rs-card"), t === "light" ? "rgb(255, 255, 255)" : "rgb(27, 28, 31)", `${t}: a card`);
+        // (Dec 24, liquid glass: a glossy card, near white in light, near black in dark)
+        assert.match(await f.$eval(".rs-card", (el) => getComputedStyle(el).backgroundImage), t === "light" ? /^linear-gradient\(rgba\(255, 255, 255, 0\.9\d\)/ : /^linear-gradient\(rgba\(44, 45, 50, 0\.8\d\)/, `${t}: a card`);
         for (const tab of ["service", "agree", "schedule"]) {
           await f.click(`[data-seg=plan][data-key=${tab}]`);
           await f.waitForFunction((k) => document.querySelector(`[data-seg=plan][data-key=${k}]`).getAttribute("aria-selected") === "true", tab);

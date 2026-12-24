@@ -15,18 +15,20 @@
    targets on a phone; room at the bottom for the floating tab bar. */
 
 body.crm{
-  --hm-glow:linear-gradient(180deg,#fff 0%,#fbfbfc 280px,var(--mist) 620px);--hm-top:#fff;
+  --hm-glow:linear-gradient(180deg,rgba(255,255,255,.75) 0%,rgba(255,255,255,.35) 300px,rgba(255,255,255,0) 620px);--hm-top:#fff;
   --hm-line:var(--coral);--hm-accent:var(--coral-ink);--hm-grid:rgba(18,18,21,.07);--hm-base:rgba(18,18,21,.3);
   --hm-pill:rgba(255,255,255,.7);--hm-pill-line:rgba(18,18,21,.08);--hm-card:#fff;--hm-card-line:rgba(18,18,21,.06);
+  --hm-dot-ring:#fff;--hm-tip:rgba(255,255,255,.82);--hm-tip-line:rgba(18,18,21,.1);
 }
 html:not([data-theme="light"]) body.crm:not(.page){
-  --hm-glow:linear-gradient(180deg,#221d1d 0%,#1c1a1a 280px,#151415 560px,#111214 860px);--hm-top:#221d1d;
+  --hm-glow:linear-gradient(180deg,rgba(60,36,34,.55) 0%,rgba(40,30,30,.3) 300px,rgba(17,18,20,0) 640px);--hm-top:#221d1d;
   --hm-line:var(--coral);--hm-accent:var(--coral-ink);--hm-grid:rgba(255,255,255,.07);--hm-base:rgba(255,255,255,.3);
   --hm-pill:rgba(30,28,28,.6);--hm-pill-line:rgba(255,255,255,.1);--hm-card:#18191c;--hm-card-line:rgba(255,255,255,.08);
+  --hm-dot-ring:#1b1b1d;--hm-tip:rgba(44,45,49,.82);--hm-tip-line:rgba(255,255,255,.14);
 }
 
-#view:has(> .stack.hm){background:var(--hm-glow) top/100% 1000px no-repeat local,var(--mist)}
-@media (max-width:899px){.app.own-head .top{background:var(--hm-top)}}
+/* (Dec 24: no glow of Home's own; the canvas's glass glows show through, under the top too) */
+#view:has(> .stack.hm){background:none}
 .hm{gap:22px}
 .hm-card{position:relative;background:var(--hm-card);border:1px solid var(--hm-card-line);border-radius:20px;padding:18px;box-shadow:none;min-width:0}
 /* the cards in the person's order on a phone (each slot's order); in columns on a computer */
@@ -119,49 +121,50 @@ html[data-theme="light"] .hm-chip{background:var(--rnd-bg)}
 .hm-ropt svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;color:var(--ink)}
 .hm-ropt.on{background:var(--fill-2)}
 
-/* the line (home-charts.js flyraLine): faint lines, values at the left, a dotted baseline, one thin line */
+/* the line (home-charts.js moneyLine; Dec 24, the owner: "a more smooth experience ... do the line graph"):
+   Revenue and ARR alike: one smooth red line with a soft wash under it, the values at the left on faint
+   lines, a dotted baseline; a tap or a drag puts a hairline, a glowing dot and the point's value in a small
+   glass pill on it. ARR adds the month names under it, a small point a month, a deeper wash under each
+   month's firm part (scheduled ahead, done in the past; the lighter band over it projected or still to
+   do) and the line dashed after today. It draws in from the left once (never under Reduce Motion). */
 .hm .hc{position:relative;touch-action:pan-y;outline:0;border-radius:10px;cursor:crosshair;-webkit-user-select:none;user-select:none}
-.hc.hf{height:210px;margin:26px -4px 0 -4px}
+.hc.hf{height:226px;margin:22px -4px 0 -4px}
+.hc.hf.hl{height:246px;margin-top:12px}
 .hm .hc:focus-visible{outline:2px solid var(--hm-line);outline-offset:4px}
 .hm .hc svg{display:block;fill:none;stroke:none;overflow:visible}
 .hf-grid{stroke:var(--hm-grid);stroke-width:1}
 .hf-base{stroke:var(--hm-base);stroke-width:1.2;stroke-dasharray:2 4}
 .hf-t{fill:var(--ink-3);font:400 13px/1 var(--text);font-variant-numeric:tabular-nums}
-.hf-line{fill:none;stroke:var(--hm-line);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.hf-line{fill:none;stroke:var(--hm-line);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.hf-line.ahead{stroke-dasharray:6 6;stroke-opacity:.75}
 .hf-area{stroke:none}
-.hf-wash-a{stop-color:var(--hm-line);stop-opacity:.16}
+.hf-area.ahead{opacity:.6}
+.hf-firm{stroke:none}
+.hf-wash-a{stop-color:var(--hm-line);stop-opacity:.24}
 .hf-wash-b{stop-color:var(--hm-line);stop-opacity:0}
+.hf-deep-a{stop-color:var(--hm-line);stop-opacity:.4}
+.hf-deep-b{stop-color:var(--hm-line);stop-opacity:.08}
+.hf-pt{fill:var(--hm-dot-ring);stroke:var(--hm-line);stroke-width:1.8}
+.hf-pt.now{fill:var(--hm-line)}
 .hf-cross{stroke:var(--ink-3);stroke-width:1;stroke-dasharray:2 3}
-.hf-dot{fill:var(--hm-line);stroke:var(--mist);stroke-width:2}
-/* ARR by month (home-charts.js monthBars): a bar a month with its amount on top (Nov 16: the month's
-   recurring revenue), no axis and no grid; this month lit, the month picked full with a soft column
-   behind it; the part only expected (projected ahead, still scheduled in the past) lighter, dashed */
-.hc.hb{height:232px;margin:10px -12px 0}
-.hm-bcap{display:flex;justify-content:space-between;gap:12px;margin:22px 0 0;font:600 12px/1.2 var(--text);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+.hf-halo{fill:var(--hm-line);opacity:.18}
+.hf-dot{fill:var(--hm-line);stroke:var(--hm-dot-ring);stroke-width:2.5}
+.hf-tipbg{fill:var(--hm-tip);stroke:var(--hm-tip-line);stroke-width:1}
+.hf-tipt{fill:var(--ink);font:700 13px/1 var(--text);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.hf-x{fill:var(--ink-3);font:500 11px/1 var(--text)}
+.hf-x.now{fill:var(--hm-accent);font-weight:700}
+.hf-x.on{fill:var(--ink);font-weight:700}
+/* the key over ARR's line: the deeper wash (scheduled, done) and the lighter band (projected, still to do) */
+.hm-bcap{display:flex;justify-content:space-between;gap:12px;margin:22px 0 0;font:600 12px/1.2 var(--text);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);white-space:nowrap}
 .hm-bcap span{font-weight:500;letter-spacing:.04em;text-transform:none;color:var(--ink-3)}
-.hb-base{stroke:var(--hm-base);stroke-width:1}
-.hb-bar{fill:var(--hm-line);opacity:.5}
-.hb-bar.now,.hb-bar.on{opacity:1}
-.hb-soft{fill:var(--hm-line);fill-opacity:.16;stroke:var(--hm-line);stroke-opacity:.6;stroke-width:1;stroke-dasharray:3 2}
-.hb-soft.now,.hb-soft.on{fill-opacity:.3;stroke-opacity:1}
-.hm-bcap{white-space:nowrap}
 .hm-bcap .hb-key{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;letter-spacing:0}
-.hb-key i{position:relative;display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--hm-line)}
-.hb-key i.k-soft{margin-left:6px;background:none;border:1px dashed var(--hm-line)}
-.hb-key i.k-soft::after{content:"";position:absolute;inset:0;background:var(--hm-line);opacity:.2}
-.hb-col{fill:var(--hm-line);opacity:.12}
-.hb-v{fill:var(--ink-2);font-family:var(--text);font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
-.hb-v .hb-cur{font-size:80%}
-.hb-v.now{fill:var(--hm-accent);font-weight:700}
-.hb-v.on{fill:var(--ink);font-weight:700}
-.hb-m{font-size:12px;fill:var(--ink-2)}
-.hb-m.now{fill:var(--hm-accent);font-weight:700}
-.hb-m.on{fill:var(--ink);font-weight:700}
+.hb-key i{position:relative;display:inline-block;width:12px;height:9px;border-radius:3px;background:linear-gradient(180deg,rgba(251,77,61,.55),rgba(251,77,61,.2));border-top:2px solid var(--hm-line)}
+.hb-key i.k-soft{margin-left:6px;background:rgba(251,77,61,.12);border-top:2px dashed var(--hm-line)}
 /* ARR's two stats keep beside the big number on a phone (they go under it only when it is long) */
 .hm-money[data-view="arr"] .hm-mhead{margin-top:6px}
 .hm-money[data-view="arr"] .hm-stats{gap:18px}
 .hm-money[data-view="arr"] .hm-stats dt{letter-spacing:.1em}
-.hm-mread{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--hm-pill);border:1px solid var(--hm-pill-line)}
+.hm-mread{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--gl-card,var(--hm-pill));border:1px solid var(--gl-card-line,var(--hm-pill-line));box-shadow:var(--gl-card-sh,none)}
 @media (min-width:420px){.hm-mread{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .hm-mread .mr-h{grid-column:1/-1;display:flex;align-items:baseline;gap:8px;margin:0;font:600 15px/1.2 var(--head);color:var(--ink)}
 .hm-mread .mr-h small{font:500 11.5px/1.2 var(--text);letter-spacing:.14em;text-transform:uppercase;color:var(--hm-accent)}
@@ -289,7 +292,6 @@ a.hm-item:active{background:var(--fill-2)}
 
 /* ------------------------------------------------------------ a computer (900 px and up): Flyra's dashboard */
 @media (min-width:900px){
-  #view:has(> .stack.hm){background:var(--mist)}
   .view>.stack.hm{max-width:1160px}
   .hm{gap:20px;padding-bottom:32px}
   .hm-card{padding:22px;border-color:var(--card-line)}
@@ -300,6 +302,7 @@ a.hm-item:active{background:var(--fill-2)}
   /* the money is a card again (Flyra's desk): the switch and the chips on one row */
   .hm-money{padding:22px;background:var(--hm-card);border:1px solid var(--card-line);border-radius:20px}
   html[data-theme="light"] .hm-money{border-color:var(--line)}
+  body.crm:not(.page) .hm-money{background:var(--gl-card);border-color:var(--gl-card-line);box-shadow:var(--gl-card-sh)}
   .hm-seg.hm-mview{background:var(--fill)}
   .hm-seg.hm-mview button{min-width:0;padding:0 14px;font-size:14px}
   .hm-range{display:none}
@@ -313,8 +316,8 @@ a.hm-item:active{background:var(--fill-2)}
   .hm-mbig{font-size:30px}
   .hm-stats dt{font-size:11px}
   .hm-stats dd{font-size:15px;margin-top:8px}
-  .hc.hf{height:220px;margin-top:18px}
-  .hc.hb{height:240px;margin:10px -4px 0}
+  .hc.hf{height:230px;margin-top:18px}
+  .hc.hf.hl{height:250px;margin-top:10px}
   .hm-mfoot{font-size:12.5px}
   .hm-seg button{min-height:38px}
   .hm-round{width:40px;height:40px}

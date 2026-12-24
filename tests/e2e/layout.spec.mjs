@@ -63,10 +63,15 @@ for (const device of ["iphone13", "iphonese"]) {
       assert.equal(fab.w, 56, "Flyra's round +");
       assert.deepEqual(await f.$eval("#fab", (e) => { const c = getComputedStyle(e); return [c.backgroundImage, c.borderTopWidth, c.borderTopStyle, c.borderRadius]; }), ["none", "1px", "solid", "50%"], "its own round button with a thin outline, not filled red");
       assert.equal(await f.getAttribute('#tabs [data-tab="home"]', "aria-current"), "page");
-      // the top bar of a top-level screen: the hamburger, search, the time, help, the person
-      for (const sel of ["#top-bar [data-tb-menu]", "#top-bar [data-tb-search]", "#top-bar [data-tb-help]", "#top-bar [data-tb-me]"]) assert.ok(await f.isVisible(sel), sel);
-      assert.equal(await f.isVisible("#tb-time"), device === "iphone13", "the time, which steps aside under 390 px");
-      assert.match(await f.textContent("#tb-time"), /^\d{1,2}:\d{2} [AP]M$/);
+      // the top of a top-level screen (Dec 24, the owner: "nothing up there except just a thing that says Home, and then
+      // on the right side ... a search"): the title, and one round search in the right corner; the rest is the Menu's
+      assert.equal(await title(f), "Home");
+      assert.ok(await f.isVisible("#top-title"), "the title shows");
+      assert.ok(await f.isVisible("#top-bar [data-tb-search]"), "the search");
+      for (const sel of ["#top-bar [data-tb-menu]", "#top-bar [data-tb-help]", "#top-bar [data-tb-me]", "#tb-time"]) assert.equal(await f.$(sel), null, sel);
+      const [st, ss] = await Promise.all([box(f, "#top-title"), box(f, "#top-bar [data-tb-search]")]);
+      assert.ok(ss.right >= (await f.evaluate(() => innerWidth)) - 24 && ss.x > st.x, "the search in the right corner");
+      assert.equal(await f.$eval("#top-bar [data-tb-search]", (e) => getComputedStyle(e).backdropFilter !== "none"), true, "frosted glass");
       // What moved: once, as a toast (never a banner over Home)
       await toastSays(f, /Menu holds everything/);
       assert.equal(await f.$("#moved"), null, "no banner");
@@ -94,13 +99,12 @@ for (const device of ["iphone13", "iphonese"]) {
       await shot(page, `layout-leaderboard-${device}`);
       // (a section's "..." screen sits deeper: a back button, no top bar)
       assert.equal(await g.isVisible("#top-back"), true);
-      // the hamburger of a top-level screen opens it too; Escape closes it
+      // the Menu tab opens it on any screen; Escape closes it
       // (back: where the Menu was opened, Home)
       await g.click("#top-back");
       await settled(g, { hash: "#/today" });
       await goTo(g, "/reports");
-      await g.click("#top-bar [data-tb-menu]");
-      await g.waitForSelector(".fm-sheet.on");
+      await openDrawer(g);
       await page.keyboard.press("Escape");
       await g.waitForFunction(() => !document.querySelector(".fm-sheet"));
       // the +: the screen blurs, search on top, the things to make above the +
@@ -120,9 +124,7 @@ for (const device of ["iphone13", "iphonese"]) {
       assert.ok(await g.evaluate(() => document.getElementById("app").classList.contains("big-top")));
       assert.equal(await g.isVisible("#top-back"), false, "top-level: no back button");
       assert.ok(await g.isVisible("#top-rnd .rnd.coral"), "a coral + for a new customer");
-      const tb = await box(g, "#top-bar");
-      const tt = await box(g, "#top-title");
-      assert.ok(tt.y >= tb.bottom - 1, "the big title under the top bar");
+      assert.equal(await g.isVisible("#top-bar [data-tb-search]"), false, "the list's own search stands in for the top's");
       assert.deepEqual(await g.$$eval("#top-rnd .rnd-own .rnd", (els) => els.map((e) => e.dataset.own)), ["find", "filter", "more"], "the round buttons: search, filter, and the \"...\" (Select, Export, Merge review); the Archived are a tile (Track 2)");
       assert.equal(await g.isVisible("#ct-q"), false, "no search bar under the title until the round search button asks");
       await g.click('#top-rnd [data-own="find"]');
@@ -144,7 +146,8 @@ for (const device of ["iphone13", "iphonese"]) {
       assert.deepEqual((await server(p, "/me")).nav, ["home", "schedule", "inbox", "map", "menu"], "the standard bar again");
       // Dark (Flyra's) from the person's initials, on this phone; Light again
       await goTo(g, "/today");
-      await g.click("#top-bar [data-tb-me]");
+      await openDrawer(g);
+      await g.click(".fm-sheet [data-fm-me]");
       await g.waitForSelector(".sheet.on [data-theme-btn]");
       await g.click(".sheet.on [data-theme-btn]");
       await g.click('[data-theme-pick="dark"]');

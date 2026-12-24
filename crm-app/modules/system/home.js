@@ -4,7 +4,11 @@
 // home page look like Flyra". One read (GET /home) brings the header and
 // the data of the cards that are on:
 //
-//   the top     no card: a soft warm glow behind it (dark: dark grey with a
+//   the top     (Dec 24, the owner: "nothing up there except just a thing
+//               that says Home, and then on the right side ... a search":
+//               the shell's plain "Home" title and its round search; the
+//               greeting is for screen readers, the bell is the Menu's)
+//               no card: a soft warm glow behind it (dark: dark grey with a
 //               faint red to the near-black canvas), white to light grey
 //               (light), Barta's red for the line, the bars and what's
 //               picked, never blue (Nov 16, the owner: "make it my
@@ -52,10 +56,10 @@ import { html, icon, attrs, toast, sheet, delegate, render } from "../../core/ui
 import { dateLong, dateShort, plural, dateTime, initials, clock, time as fmtTime, localDate } from "../../core/format.js";
 import { uuid } from "../../core/api.js";
 import * as router from "../../core/router.js";
-import { flyraLine, monthBars, srTable } from "./home-charts.js";
+import { moneyLine, srTable } from "./home-charts.js";
 // (the premium pass: the big number climbs once per view per page load, core/ui.js countUpText)
 import { countUpText } from "../../core/ui.js";
-import { WIDE, isWide, loadDesk, strip, waitingCard, owedCard, dateLine } from "./home-desk.js";
+import { WIDE, isWide, loadDesk, strip, waitingCard, owedCard } from "./home-desk.js";
 
 // The stylesheet, loaded once; the screen waits for it (a second at most),
 // so its first paint is already laid out and the chart measures its card.
@@ -91,8 +95,8 @@ export const usdShort = (cents) => {
   if (Math.abs(d) >= 1000) return `$${+(d / 1000).toFixed(d % 1000 ? 1 : 0)}K`;
   return `$${Math.round(d)}`;
 };
-// a bar's amount (Nov 15; Nov 16: the month's recurring revenue): "$154", "$3.2k", "$32k", "$1.2M";
-// tight (a phone too narrow for the "$"): "154", "3.2k"
+// a point's short value over its dot on the line (Nov 15 a bar's amount; Dec 24 the line's): "$154", "$3.2k",
+// "$32k", "$1.2M"; tight (no "$"): "154", "3.2k"
 export const mrrShort = (cents, tight = false) => {
   if (cents === null || cents === undefined || !Number.isFinite(Number(cents))) return "-";
   const d = Math.round(Number(cents) / 100);
@@ -267,7 +271,7 @@ export function monthPicked(v, key) {
 }
 const plansWord = (n) => `${Number(n || 0).toLocaleString("en-US")} ${n === 1 ? "plan" : "plans"}`;
 const visitsWord = (n) => `${Number(n || 0).toLocaleString("en-US")} ${n === 1 ? "visit" : "visits"}`;
-// a bar's lighter part: what's projected (ahead) or still to do (the past)
+// a month's lighter part (the band over the deeper wash on the line): what's projected (ahead) or still to do (the past)
 export const softOf = (x, ahead = false) => (!x || x.value === null || x.value === undefined ? 0 : Number((ahead ? x.projected : x.scheduled) || 0));
 // the picked month's readout (Nov 16): the month, its recurring revenue and plan visits; ahead what's on the
 // schedule and what's projected, the plans renewing and ending in it (and starting, when one does); the past
@@ -295,7 +299,7 @@ function moneyTop(s, ctx) {
   const target = view === "arr" ? open(ctx, "/plans") : open(ctx, "/payments");
   const ser = loading ? null : lineSeries(v);
   const drawn = !!ser && ser.values.some((x) => x !== null && x > 0);
-  // ARR by month (Nov 15): bars (Nov 16: each month's recurring revenue), a readout of the month picked
+  // ARR by month (Nov 15; Nov 16: each month's recurring revenue; Dec 24: a line, not bars), a readout of the month picked
   const months = !loading && view === "arr" && v.grain === "month";
   const ahead = months && !!v.ahead;
   const stats = sideStats(view, v);
@@ -322,7 +326,7 @@ function moneyTop(s, ctx) {
     ${!loading && view === "revenue" && v.missing ? html`<p class="hm-note">${MISSING[v.missing] || "Rotor's numbers aren't in yet."}</p>` : ""}
     ${loading ? html`<div class="hc hf" aria-hidden="true"></div>`
       : drawn && months ? html`<p class="hm-bcap" aria-hidden="true">Recurring by month<span class="hb-key"><i class="k-solid"></i>${ahead ? "Scheduled" : "Done"}<i class="k-soft"></i>${ahead ? "Projected" : "Scheduled"}</span></p>
-        <div class="hc hf hb" data-chart="arr" tabindex="0" role="group" aria-label="${`Recurring revenue each month: the plan visits in it${ahead ? ", scheduled and projected" : ""}, ${v.label || ""}. Arrow keys pick a month.`}"></div>
+        <div class="hc hf hl" data-chart="arr" tabindex="0" role="group" aria-label="${`Recurring revenue each month: the plan visits in it${ahead ? ", scheduled and projected" : ""}, ${v.label || ""}. Drag along the line or use the arrow keys to pick a month.`}"></div>
         <div class="hm-mread" id="hm-mread" aria-live="polite">${monthRead(monthPicked(v, ui.arrMonth), ahead)}</div>
         ${ahead ? srTable(`Recurring revenue each month, ${v.label || ""}`, ["Month", "Recurring revenue", "Scheduled", "Projected", "Plan visits", "ARR at the month's end", "Plans renewing", "Plans ending", "Plans starting"], v.points.map((x) => [pointWords(v, x.key), usd(x.value), usd(x.scheduled), usd(x.projected), String(x.visits), usd(x.arr), String(x.renewing), String(x.ending), String(x.starting)]))
           : srTable(`Recurring revenue each month, ${v.label || ""}`, ["Month", "Recurring revenue", "Done", "Scheduled", "Plan visits", "ARR at the month's end", "Plans added", "Plans lost"], v.points.filter((x) => x.value !== null).map((x) => [pointWords(v, x.key), usd(x.value), usd(x.done), usd(x.scheduled), String(x.visits), usd(x.arr), String(x.added), String(x.lost)]))}`
@@ -636,7 +640,6 @@ export default {
   render(s, ctx) {
     const u = s.home.user || s.user || {};
     const first = u.first_name || (u.name || "").split(" ")[0] || "there";
-    const n = Number(s.home.notifications) || 0;
     const mode = s.home.mode || {};
     // the money first (the top of Home), then the person's order; on a computer each card in its column
     const shown = (s.home.layout || []).filter((c) => c.on && DRAW[c.key] && s.home.cards[c.key]).sort((a, b) => (a.key === "money" ? -1 : b.key === "money" ? 1 : 0));
@@ -649,10 +652,7 @@ export default {
         <div class="hd-trio">${waitingCard(s, ctx, kit)}${owedCard(s, ctx, kit)}${pick(["tasks"])}</div></div>`
       : html`<div class="hm-grid"><div class="hm-col a">${col("a")}</div><div class="hm-col b">${col("b")}</div><div class="hm-col w">${col("w")}</div></div>`;
     return html`<div ${attrs({ class: "stack hm" + (s.wide ? " hd" : "") })}>
-      <header class="hm-head">
-        <div class="hm-hello"><p class="hm-greet">${greeting(s.now)}</p><h2>${first}</h2>${s.wide ? "" : html`<span class="sr">${dateLong(s.now)}</span>`}</div>
-        ${s.wide ? dateLine(s.now) : ""}<a class="rnd bell" href="#/notifications" aria-label="${n ? `Notifications, ${n} new` : "Notifications"}">${icon("bell")}${n ? html`<span class="badge">${n > 99 ? "99+" : n}</span>` : ""}</a>
-      </header>
+      <p class="sr">${greeting(s.now)}, ${first}. ${dateLong(s.now)}</p>
       ${mode.paused ? html`<a class="card alert hm-alert" href="#/settings/data"><h2>The CRM is paused</h2><p>${mode.paused_reason === "restore" ? "A backup was restored. " : ""}Nothing is texted, emailed, charged or automated${mode.paused_at ? ` since ${dateTime(mode.paused_at)}` : ""}. An owner resumes it on Settings → Data.</p></a>` : ""}
       ${grid}
       ${shown.length ? "" : html`<div class="hm-card hm-empty"><b>Your Home is empty</b><p>Pick the cards you want with Edit Home.</p></div>`}
@@ -706,23 +706,31 @@ export default {
     const mv = m && (s.ui.money.view === "arr" ? m.arr_view : m.revenue_view);
     const el = root.querySelector(`[data-chart="${s.ui.money.view}"]`);
     if (mv && el && !mv.loading && s.ui.money.view === "arr" && mv.grain === "month") {
-      // ARR by month: each bar its month's recurring revenue (the projected or still to do part lighter);
-      // a tap picks a month, its readout under the bars
+      // ARR by month (Dec 24: a smooth line, not bars): each point its month's recurring revenue, the firm part
+      // (scheduled ahead, done in the past) a deeper wash under it, the line dashed after today; a tap or a drag
+      // picks a month, its readout under the line
       const pts = mv.points || [];
       const rd = root.querySelector("#hm-mread");
       const last = pts.filter((x) => x.value !== null && x.value !== undefined).pop();
-      off.push(monthBars(el, {
-        keys: pts.map((x) => x.key), labels: pts.map((x) => x.label), values: pts.map((x) => x.value), soft: pts.map((x) => softOf(x, !!mv.ahead)), value: mrrShort,
-        now: String(mv.through || mv.to || "").slice(0, 7) || (last && last.key),
-        start: (monthPicked(mv, s.ui.money.arrMonth) || {}).key,
+      const keys = pts.map((x) => x.key);
+      const nowKey = String(mv.through || mv.to || "").slice(0, 7) || (last && last.key);
+      const today = localDate(s.now);
+      const ti = keys.indexOf(today.slice(0, 7));
+      const days = new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)), 0)).getUTCDate();
+      const nowAt = ti >= 0 ? ti + (Number(today.slice(8, 10)) - 1) / days : keys.length && keys[0] > today.slice(0, 7) ? 0 : null;
+      const start = (monthPicked(mv, s.ui.money.arrMonth) || {}).key;
+      off.push(moneyLine(el, {
+        keys, labels: pts.map((x) => x.label), initials: pts.map((x) => String(x.label || "").slice(0, 1)), values: pts.map((x) => x.value), axis: axisShort, tip: (v) => mrrShort(v),
+        firm: pts.map((x) => (x.value === null || x.value === undefined ? null : Number(x.value) - softOf(x, !!mv.ahead))),
+        now: keys.indexOf(nowKey), nowAt, start: keys.indexOf(start), sticky: true, points: true,
         onRead: (i) => { s.ui.money.arrMonth = pts[i].key; if (rd) render(rd, monthRead(pts[i], !!mv.ahead)); },
       }).destroy);
     } else if (mv && el && !mv.loading) {
       const ser = lineSeries(mv);
       const rd = root.querySelector(".hm-read");
       const rest = rd ? rd.textContent : "";
-      off.push(flyraLine(el, {
-        keys: ser.keys, values: ser.values, axis: axisShort,
+      off.push(moneyLine(el, {
+        keys: ser.keys, values: ser.values, axis: axisShort, tip: (v) => mrrShort(v),
         onRead: (i) => { if (rd) rd.textContent = i === null ? rest : `${pointWords(mv, ser.keys[i])} · ${usd(ser.values[i])}`; },
       }).destroy);
     }

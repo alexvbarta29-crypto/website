@@ -31,13 +31,14 @@
 // Time · Pay · Me, as before. A tab shows only once a module has registered
 // its screen.
 //
-// The top bar of a top-level screen (a tab's, or one the Menu lists): a
-// round hamburger (the Menu) on the left; on the right the round search (the + overlay's
-// search), the time (hidden under 390 px), the bell (#/notifications; Home
-// has its own), a round help (Where do I go to..., Report a problem, What
-// moved, the calendar feed) and the person's initials (My account, My time,
-// My pay, My performance, Light or dark, Customize Tabs, Sign out). The screen's large title sits under it with its
-// own round buttons (search, filter, and a coral + for that screen's "new");
+// The top of a top-level screen (a tab's, or one the Menu lists; Dec 24,
+// the owner: nothing up there but the title and a search): the screen's
+// large title on the left, its own round buttons (search, filter, and a
+// coral + for that screen's "new") and the round glass search (the +
+// overlay's) in the right corner. The bell, Help (Where do I go to...,
+// Report a problem, What moved, the calendar feed) and the person's
+// initials (My account, My time, My pay, My performance, Light or dark,
+// Customize Tabs, Sign out) are the Menu's;
 // deeper screens get a round back button. The Sales tab (for someone who
 // pins it) is Pipeline, Leads, Calls, Quotes and Tasks, one tap apart in a
 // switch under the header. The bar hides while an input has focus. A
@@ -55,7 +56,7 @@
 // which set shows; one codebase.
 
 import { html, raw, render, sheet, icon, attrs, toast, rnd, actionSheet, seg, setMoreExtra, armMoreExtra, revealOn, addressHold, haptic } from "./ui.js";
-import { initials, time as fmtTime } from "./format.js";
+import { initials } from "./format.js";
 import { api } from "./api.js";
 import * as router from "./router.js";
 
@@ -423,13 +424,13 @@ export function update(path) {
   const big = atRoot || (!active && inMenu(path) && !st.secMore.has(path));
   const app = document.getElementById("app");
   if (app) app.classList.toggle("big-top", big);
-  // Home brings its own bell: the top bar's steps aside there
+  // (Home: its top was its own until Dec 24; the class stays for its warm glow)
   if (app) app.classList.toggle("at-home", path === "/today");
   // a form that makes or edits something (…/new, …/edit) has the whole phone: no bar, no + under the thumb
   if (app) app.classList.toggle("form-route", FORM_PATH.test(path));
-  // the office's Home brings its own header (the avatar, Welcome back, the bell): the bar's title steps aside on a phone
-  // (and so does the Schedule, Flyra's: its big title and pills are its own)
-  if (app) app.classList.toggle("own-head", (path === "/today" && !st.tabs.some((t) => t.key === "today")) || (path === "/schedule" && !!menuDest()));
+  // the Schedule brings its own header (Flyra's: its big title and pills): the bar's title steps aside on a phone
+  // (Dec 24: Home's top is the plain "Home" title and the search, like every other top-level screen)
+  if (app) app.classList.toggle("own-head", path === "/schedule" && !!menuDest());
   drawRound(active || (big ? { key: placeOf(path) } : null), big, at ? at.sec : null);
   let fab = document.getElementById("fab");
   const creates = quickCreates(st.creates, st.can);
@@ -1106,7 +1107,7 @@ export function openMenu() {
   const s = sheet({
     title: "Menu",
     className: "fm-sheet",
-    headEnd: html`<span class="fm-acts">${rnd("help", "Help", { data: { "fm-help": true }, popup: true })}<span class="fm-th">${themeBtn()}</span>${avatarBtn()}</span>`,
+    headEnd: html`<span class="fm-acts">${routeOk("/notifications") ? html`<a class="rnd fm-bell" href="#/notifications" data-fm-bell ${attrs({ "aria-label": st.badges.notifications ? `Notifications, ${st.badges.notifications} new` : "Notifications" })}>${icon("bell")}${st.badges.notifications ? html`<span class="badge">${st.badges.notifications > 99 ? "99+" : st.badges.notifications}</span>` : ""}</a>` : ""}${rnd("help", "Help", { data: { "fm-help": true }, popup: true })}<span class="fm-th">${themeBtn()}</span>${avatarBtn()}</span>`,
     body: menuBody(),
     onClose: () => { menuSheet = null; window.removeEventListener("hashchange", onHash); },
     events: {
@@ -1149,33 +1150,26 @@ function longPress(box) {
 
 // ------------------------------------------------------------ the top bar of a top-level screen (a phone)
 //
-// Rotor's: the round hamburger (the Menu) on the left; the round search,
-// the time, the round help and the person's initials on the right. The
-// screen's own large title sits under it (CSS: .big-top).
+// Dec 24, the owner: "clean up the top to have nothing up there except just
+// a thing that says Home, and then on the right side have like a search".
+// A top-level screen's top is its large title on the left and one round
+// glass search in the right corner (the + overlay's search); a list's own
+// search button (findButton) stands in for it. What the bar held before
+// lives in the Menu: the Menu is the bar's last tab, and its sheet has the
+// bell, Help, Light or dark and the person's initials (My account, My time,
+// Customize Tabs, Sign out).
 
 function mountTopBar() {
   const top = document.getElementById("top");
   if (!top || !menuDest() || document.getElementById("top-bar")) return;
-  const u = st.user || {};
   const bar = document.createElement("div");
   bar.id = "top-bar";
   bar.className = "top-bar";
-  render(bar, html`${rnd("menu", "Menu", { data: { "tb-menu": true }, popup: true })}<span class="tb-gap"></span>
-    ${st.can("contacts:read_all") ? rnd("search", "Search", { data: { "tb-search": true }, popup: true }) : ""}
-    <span class="tb-time num" id="tb-time" aria-hidden="true"></span>
-    ${routeOk("/notifications") ? html`<a class="rnd tb-bell" href="#/notifications" data-tb-bell aria-label="Notifications">${icon("bell")}<span class="badge" hidden></span></a>` : ""}
-    ${rnd("help", "Help", { data: { "tb-help": true }, popup: true })}
-    <button type="button" class="rnd tb-av" data-tb-me aria-haspopup="dialog" ${attrs({ "aria-label": `${u.name || "My account"}: account`, style: /^#[0-9a-f]{6}$/i.test(u.color || "") ? `background:${u.color};color:#fff` : null })}>${initials(u.name)}</button>`);
-  top.insertBefore(bar, top.firstChild);
+  render(bar, html`${st.can("contacts:read_all") ? rnd("search", "Search", { data: { "tb-search": true }, popup: true }) : ""}`);
+  top.appendChild(bar);
   bar.addEventListener("click", (e) => {
-    if (e.target.closest("[data-tb-menu]")) openMenu();
-    else if (e.target.closest("[data-tb-search]")) openQuick({ creates: [], search: true, can: st.can });
-    else if (e.target.closest("[data-tb-help]")) helpSheet();
-    else if (e.target.closest("[data-tb-me]")) meSheet();
+    if (e.target.closest("[data-tb-search]")) openQuick({ creates: [], search: true, can: st.can });
   });
-  const tick = () => { const el = document.getElementById("tb-time"); if (el) el.textContent = fmtTime(new Date()); };
-  tick();
-  setInterval(tick, 15000);
 }
 
 // The round help: Where do I go to..., Report a problem, What moved, the calendar feed.
