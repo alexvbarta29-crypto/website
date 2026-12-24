@@ -321,6 +321,7 @@ function moneyTop(s, ctx) {
     <div class="hm-mhead" ${attrs({ "aria-busy": loading ? "true" : "false" })}>
       <div class="hm-mmain">
         ${target ? html`<a class="hm-mlink" href="${target}">${head}</a>` : head}
+        ${view === "arr" && !loading && v.total ? html`<p class="hm-mrr">MRR <b>${usd(v.mrr)}</b></p>` : ""}
       </div>
       <dl class="hm-stats">${stats.map((x) => html`<div ${attrs({ title: x.title || null })}><dt>${x.label}</dt><dd class="${x.tone || ""}">${x.value}${x.sub ? html`<small>${x.sub}</small>` : ""}</dd></div>`)}</dl>
     </div>

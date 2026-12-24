@@ -134,6 +134,7 @@ test("before any CRM data: the header, Rotor's money at the top, Clock in and a 
       assert.equal(await has(f, GONE), false, "nothing of the old Home");
       // the top: no card; Revenue first, this month; no import yet, so Collected is Rotor's snapshot and its weeks
       assert.equal(await f.$eval(".hm-money", (e) => !!e.closest(".hm-card")), false, "no card around the top");
+      assert.equal(await f.$eval(".hm-mcard", (e) => { const c = getComputedStyle(e); return c.boxShadow + c.backgroundImage + c.borderTopStyle; }), "nonenonenone", "the money sits on the page (Dec 23)");
       assert.equal(await f.getAttribute('[data-hm="m-view"][data-v="revenue"]', "aria-pressed"), "true", "Revenue first, as Flyra");
       assert.deepEqual(await f.$$eval('[data-hm="m-view"]', (els) => els.map((e) => e.textContent)), ["Revenue", "ARR"]);
       assert.equal(await tc(f, '[data-hm="m-ranges"]'), "1M");
@@ -337,7 +338,7 @@ test("the top (Flyra's, Nov 15): Revenue first, AVG and PEAK, the line, the read
       assert.equal(await f.$$eval('[data-chart="revenue"] .hf-base', (x) => x.length), 1);
       assert.equal(await f.$$eval('[data-chart="revenue"] .hf-x, [data-chart="revenue"] .hf-pt', (x) => x.length), 0, "no dates or points under Revenue's line (Flyra's)");
       const [top, chart] = await Promise.all([box(f, ".hm-money"), box(f, '[data-chart="revenue"]')]);
-      assert.ok(chart.w >= top.w - 36, `the line across the width: ${chart.w} of ${top.w}`);
+      assert.ok(chart.w >= top.w - 2, `the line across the width: ${chart.w} of ${top.w}`);
       // AVG and PEAK on the right of the big number
       const [num, side] = await Promise.all([box(f, ".hm-mbig"), box(f, ".hm-stats")]);
       assert.ok(side.x >= num.x + num.w && side.x + side.w <= top.x + top.w + 1, "AVG and PEAK on the right");
@@ -407,7 +408,7 @@ test("the top (Flyra's, Nov 15): Revenue first, AVG and PEAK, the line, the read
       const MONTHS12 = ["Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"];
       const nameBoxes = async () => f.$$eval('[data-chart="arr"] .hf-x', (els) => els.map((e) => { const r = e.getBoundingClientRect(), c = e.closest(".hc").getBoundingClientRect(); return { t: e.textContent, i: Number(e.dataset.i), l: r.left, r: r.right, inside: r.left >= c.left - 1 && r.right <= c.right + 1 }; }));
       const fnames = await nameBoxes();
-      assert.deepEqual(fnames.map((x) => x.t), device === "iphone13" ? MONTHS12 : MONTHS12.map((m) => m[0]), "every month named (an SE: its initial)");
+      assert.deepEqual(fnames.map((x) => x.t), MONTHS12, "every month named");
       assert.ok(fnames.every((x, i) => x.inside && (!i || x.l >= fnames[i - 1].r + 2)), `never on each other: ${JSON.stringify(fnames)}`);
       const fticks = await f.$$eval('[data-chart="arr"] .hf-t', (els) => els.map((e) => e.textContent));
       assert.ok(fticks.length >= 3 && fticks[0] === "0", fticks.join(" "));
@@ -422,6 +423,7 @@ test("the top (Flyra's, Nov 15): Revenue first, AVG and PEAK, the line, the read
       const readOf = (r) => `${r[0]}${tagOf(r)} Revenue ${r[1]} Plan visits ${vw(r[4])} Scheduled ${r[2]} Projected ${r[3]} Renewing ${pw(r[6])} Ending ${pw(r[7])}${r[8] !== "0" ? ` Starting ${pw(r[8])}` : ""}`;
       assert.equal(await tc(f, ".hm-mread"), readOf(fwd[0]));
       // Barta's red: the line, the month lit; no blue anywhere on Home, in either theme
+      assert.match(await tc(f, ".hm-mrr"), /^MRR \$[\d,]+$/, "MRR under the ARR");
       const red = await f.$eval('[data-chart="arr"] .hf-line', (e) => getComputedStyle(e).stroke);
       assert.equal(red, "rgb(251, 77, 61)", "the logo red");
       const [head4, num4, side4] = await Promise.all([box(f, ".hm-mhead"), box(f, ".hm-mbig"), box(f, ".hm-stats")]);
@@ -472,7 +474,7 @@ test("the top (Flyra's, Nov 15): Revenue first, AVG and PEAK, the line, the read
       assert.equal(await f.$$eval('[data-chart="arr"] .hf-pt', (x) => x.length), 12);
       const PAST12 = ["Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov"];
       const pnames = await nameBoxes();
-      assert.deepEqual(pnames.map((x) => x.t), device === "iphone13" ? PAST12 : PAST12.map((m) => m[0]));
+      assert.deepEqual(pnames.map((x) => x.t), PAST12);
       assert.ok(pnames.every((x, i) => x.inside && (!i || x.l >= pnames[i - 1].r + 2)), `never on each other: ${JSON.stringify(pnames)}`);
       assert.ok((await f.$$eval('[data-chart="arr"] .hf-grid', (x) => x.length)) >= 3, "the values at the left on faint lines");
       assert.equal(await f.$$eval('[data-chart="arr"] .hf-line.ahead', (x) => x.length), 0, "nothing after today in the past");
