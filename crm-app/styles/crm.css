@@ -1494,7 +1494,7 @@ html:not([data-theme="light"]) body.crm:not(.page){
   --gl-card:linear-gradient(180deg,rgba(255,255,255,.115) 0%,rgba(255,255,255,.105) 100%);--gl-in:rgba(255,255,255,.055);--gl-in-line:rgba(255,255,255,.08);
   --gl-card-line:rgba(255,255,255,.16);
   --gl-card-sh:inset 0 0 12px rgba(255,255,255,.07);
-  --gl-float:linear-gradient(180deg,rgba(88,88,94,.44) 0%,rgba(84,84,90,.4) 100%);--gl-fblur:brightness(1.25) saturate(1.2) blur(3px);--gl-rim:rgba(255,255,255,.22);
+  --gl-float:linear-gradient(180deg,rgba(88,88,94,.44) 0%,rgba(84,84,90,.4) 100%);--gl-fblur:brightness(1.45) saturate(1.2) blur(3px);--gl-rim:rgba(255,255,255,.22);
   --gl-float-sh:inset 0 0 12px rgba(255,255,255,.1),0 8px 24px -8px rgba(0,0,0,.45);
   --gl-sheet:rgba(36,36,39,.76);
   --gl-track:rgba(118,118,128,.24);--gl-on:linear-gradient(180deg,rgba(255,255,255,.19) 0%,rgba(255,255,255,.17) 100%);--gl-on-sh:inset 0 0 0 .5px rgba(255,255,255,.14);
