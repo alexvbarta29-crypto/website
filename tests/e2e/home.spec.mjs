@@ -100,14 +100,9 @@ async function view(f, v) {
   await f.waitForSelector(`.hm-money[data-view="${v}"]`);
   await topIdle(f);
 }
-// a period from the phone's sheet (or a desk's chip); → the caps label
+// a period from the row of chips; → the caps label
 async function period(f, r) {
-  if (await f.isVisible('[data-hm="m-ranges"]')) {
-    await f.click('[data-hm="m-ranges"]');
-    await f.waitForSelector(".sheet.on .hm-ropt");
-    await f.click(`.sheet.on [data-r="${r}"]`);
-    await f.waitForFunction(() => !document.querySelector(".sheet.on"));
-  } else await f.click(`[data-hm="m-range"][data-v="${r}"]`);
+  await f.click(`[data-hm="m-range"][data-v="${r}"]`);
   await f.waitForFunction((r) => { const b = document.querySelector('[data-hm="m-range"][aria-pressed="true"]'); return b && b.dataset.v === r; }, r);
   await topIdle(f);
   return tc(f, ".hm-mper");
@@ -137,7 +132,7 @@ test("before any CRM data: the header, Rotor's money at the top, Clock in and a 
       assert.equal(await f.$eval(".hm-mcard", (e) => { const c = getComputedStyle(e); return c.boxShadow + c.backgroundImage + c.borderTopStyle; }), "nonenonenone", "the money sits on the page (Dec 23)");
       assert.equal(await f.getAttribute('[data-hm="m-view"][data-v="revenue"]', "aria-pressed"), "true", "Revenue first, as Flyra");
       assert.deepEqual(await f.$$eval('[data-hm="m-view"]', (els) => els.map((e) => e.textContent)), ["Revenue", "ARR"]);
-      assert.equal(await tc(f, '[data-hm="m-ranges"]'), "1M");
+      assert.equal(await tc(f, '[data-hm="m-range"].on'), "1M");
       assert.equal(await tc(f, ".hm-mper"), "Revenue, November");
       assert.equal(await tc(f, ".hm-mbig"), "Collected, $10,453");
       assert.match(await tc(f, ".hm-stats"), /^Avg \$[\d,]+ Best week \$[\d,]+$/, "Rotor's weeks: its best week");
@@ -332,16 +327,13 @@ test("the top (Flyra's, Nov 15): Revenue first, AVG and PEAK, the line, the read
       assert.equal(await f.getAttribute(".hm-mlink", "href"), "#/payments", "a tap on the number opens Payments");
       // the line: one, the values at the left from 0, faint lines, a dotted baseline, no dates under it
       assert.equal(await f.$$eval('[data-chart="revenue"] .hf-line', (x) => x.length), 1);
-      const ticks = await f.$$eval('[data-chart="revenue"] .hf-t', (els) => els.map((e) => e.textContent));
-      assert.ok(ticks.length >= 3 && ticks[0] === "0" && ticks.every((x) => /^[\d.]+K?$/.test(x)), ticks.join(" "));
-      assert.equal(await f.$$eval('[data-chart="revenue"] .hf-grid', (x) => x.length), ticks.length);
-      assert.equal(await f.$$eval('[data-chart="revenue"] .hf-base', (x) => x.length), 1);
-      assert.equal(await f.$$eval('[data-chart="revenue"] .hf-x, [data-chart="revenue"] .hf-pt', (x) => x.length), 0, "no dates or points under Revenue's line (Flyra's)");
+      // (Dec 24, "more simple like this": the line alone, edge to edge)
+      assert.equal(await f.$$eval('[data-chart="revenue"] :is(.hf-t,.hf-grid,.hf-x,.hf-pt)', (x) => x.length), 0, "no values, lines, dates or points");
       const [top, chart] = await Promise.all([box(f, ".hm-money"), box(f, '[data-chart="revenue"]')]);
-      assert.ok(chart.w >= top.w - 2, `the line across the width: ${chart.w} of ${top.w}`);
-      // AVG and PEAK on the right of the big number
-      const [num, side] = await Promise.all([box(f, ".hm-mbig"), box(f, ".hm-stats")]);
-      assert.ok(side.x >= num.x + num.w && side.x + side.w <= top.x + top.w + 1, "AVG and PEAK on the right");
+      assert.ok(Math.abs(chart.w - (await f.evaluate(() => innerWidth))) <= 1 && chart.x <= 1, `the line edge to edge: ${chart.w} of ${top.w}`);
+      assert.ok((await box(f, ".hm-stats")).w <= 1 && (await box(f, ".hm-mper")).w <= 1, "one number: the rest is for screen readers");
+      const chips = await box(f, ".hm-ranges");
+      assert.ok(chips.y >= chart.y + chart.h && chips.w >= top.w - 2, "the period under the line");
       for (const theme of ["dark", "light"]) {
         await f.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
         await page.waitForTimeout(150);
@@ -352,27 +344,19 @@ test("the top (Flyra's, Nov 15): Revenue first, AVG and PEAK, the line, the read
       // the readout: nothing until the line is touched; then the day and its money
       assert.equal(await tc(f, ".hm-read"), "");
       await f.focus('[data-chart="revenue"]');
-      assert.match(await tc(f, ".hm-read"), /^Nov 15 · \$[\d,]+$/, "the latest day counted");
+      assert.match(await tc(f, ".hm-read"), /^Nov 15 · \$[\d,]+ so far$/, "the latest day counted");
       await page.keyboard.press("Home");
-      assert.match(await tc(f, ".hm-read"), /^Nov 1 · \$[\d,]+$/);
+      assert.match(await tc(f, ".hm-read"), /^Nov 1 · \$[\d,]+ so far$/);
       await page.keyboard.press("ArrowRight");
-      assert.match(await tc(f, ".hm-read"), /^Nov 2 · \$[\d,]+$/);
+      assert.match(await tc(f, ".hm-read"), /^Nov 2 · \$[\d,]+ so far$/);
       const cb = await box(f, '[data-chart="revenue"]');
       await f.click('[data-chart="revenue"]', { position: { x: Math.round(cb.w * 0.35), y: 60 } });
-      assert.match(await tc(f, ".hm-read"), /^Nov \d+ · \$[\d,]+$/);
+      assert.match(await tc(f, ".hm-read"), /^Nov \d+ · \$[\d,]+ so far$/);
       assert.equal(await f.$$eval('[data-chart="revenue"] .hf-dot[visibility="visible"]', (x) => x.length), 1);
       assert.match(await tc(f, '[data-chart="revenue"] .hf-tipt'), /^Nov \d+ · \$\d+(\.\d)?[kM]?$/, "the point's day and value over its dot");
       // the period: a small sheet with 1W 1M 3M 1Y YTD
-      await f.click('[data-hm="m-ranges"]');
-      await f.waitForSelector(".sheet.on .hm-ropt");
-      assert.deepEqual(await f.$$eval(".sheet.on .hm-ropt", (els) => els.map((e) => e.querySelector("b").textContent + " " + e.querySelector("span").textContent)), ["1W This week", "1M This month", "3M The last 3 months", "1Y The last 12 months", "YTD This year"]);
-      assert.equal(await f.getAttribute('.sheet.on [data-r="1m"]', "aria-pressed"), "true");
-      assert.deepEqual(await screenProblems(f), [], "the sheet");
-      await shot(page, `home-period-${device}`);
-      await page.keyboard.press("Escape");
-      await f.waitForFunction(() => !document.querySelector(".sheet.on"));
       assert.equal(await period(f, "3m"), "Revenue, September – November");
-      assert.equal(await tc(f, '[data-hm="m-ranges"]'), "3M");
+      assert.equal(await tc(f, '[data-hm="m-range"].on'), "3M");
       assert.equal(await tc(f, ".hm-mbig"), big, "the import's payments are all in November");
       assert.equal(await period(f, "1w"), "Revenue, Nov 16 – 22");
       assert.equal(await tc(f, ".hm-mbig"), "Collected, -", "this week is after the import's day: '-', never $0");
@@ -380,7 +364,7 @@ test("the top (Flyra's, Nov 15): Revenue first, AVG and PEAK, the line, the read
       // ARR ahead by month (the owner's Nov 16 ask, "the ARR for next year per month"): the next 12 months to start with
       await view(f, "arr");
       assert.equal(await tc(f, ".hm-mper"), "ARR, Nov 2026 – Oct 2027");
-      assert.equal(await tc(f, '[data-hm="m-ranges"]'), "Next year");
+      assert.equal(await tc(f, '[data-hm="m-range"].on'), "Next year");
       const arr = (await tc(f, ".hm-mbig")).match(/^ARR, (\$[\d,]+)$/);
       const ahead = (await tc(f, ".hm-stats")).match(/^Scheduled (\$[\d,]+) Projected (\$[\d,]+)$/);
       assert.ok(arr && ahead, await tc(f, ".hm-money"));
@@ -405,18 +389,10 @@ test("the top (Flyra's, Nov 15): Revenue first, AVG and PEAK, the line, the read
       assert.equal(await f.$$eval('[data-chart="arr"] .hf-pt', (x) => x.length), 12, "a point a month");
       assert.equal(await f.$$eval('[data-chart="arr"] .hf-line:not(.ahead)', (x) => x.length), 1);
       assert.equal(await f.$$eval('[data-chart="arr"] .hf-line.ahead, [data-chart="arr"] .hf-firm', (x) => x.length), 0, "one unbroken line and wash (Dec 23)");
-      const MONTHS12 = ["Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"];
-      const nameBoxes = async () => f.$$eval('[data-chart="arr"] .hf-x', (els) => els.map((e) => { const r = e.getBoundingClientRect(), c = e.closest(".hc").getBoundingClientRect(); return { t: e.textContent, i: Number(e.dataset.i), l: r.left, r: r.right, inside: r.left >= c.left - 1 && r.right <= c.right + 1 }; }));
-      const fnames = await nameBoxes();
-      assert.deepEqual(fnames.map((x) => x.t), MONTHS12, "every month named");
-      assert.ok(fnames.every((x, i) => x.inside && (!i || x.l >= fnames[i - 1].r + 2)), `never on each other: ${JSON.stringify(fnames)}`);
-      const fticks = await f.$$eval('[data-chart="arr"] .hf-t', (els) => els.map((e) => e.textContent));
-      assert.ok(fticks.length >= 3 && fticks[0] === "0", fticks.join(" "));
+      assert.equal(await f.$$eval('[data-chart="arr"] :is(.hf-x,.hf-t,.hf-grid)', (x) => x.length), 0, "no names, values or lines");
+      assert.equal(await f.$$eval('[data-chart="arr"] .hf-dot[visibility="visible"]', (x) => x.length), 0, "no dot until it is touched");
       assert.ok((await box(f, ".hm-mread")).h <= 1 && (await box(f, ".hm-mfoot")).h <= 1, "nothing shown under the line (Dec 23): its details are for screen readers");
-      const amountOk = (t, d) => /^\$?\d+(\.\d)?[kM]?$/.test(t) && Math.abs(Number(t.replace(/[$kM]/g, "")) * (/k$/.test(t) ? 1000 : /M$/.test(t) ? 1e6 : 1) - d) <= Math.max(1, d * 0.06);
-      assert.deepEqual(await f.$$eval('[data-chart="arr"] .hf-pt.now, [data-chart="arr"] .hf-x.now', (els) => els.map((e) => e.dataset.i)), ["0", "0"], "this month lit");
-      assert.equal(await f.$eval('[data-chart="arr"] .hf-x.on', (e) => e.dataset.i), "0");
-      assert.ok(amountOk(await tc(f, '[data-chart="arr"] .hf-tipt'), dollars(fwd[0][1])), "this month's value over its dot");
+      const amountOk = (tip, d) => { const t = tip.split(" · ").pop(); return /^\$?\d+(\.\d)?[kM]?$/.test(t) && Math.abs(Number(t.replace(/[$kM]/g, "")) * (/k$/.test(t) ? 1000 : /M$/.test(t) ? 1e6 : 1) - d) <= Math.max(1, d * 0.06); };
       const pw = (n) => `${n} ${n === "1" ? "plan" : "plans"}`;
       const vw = (n) => `${n} ${n === "1" ? "visit" : "visits"}`;
       const tagOf = (r) => (dollars(r[3]) > 0 ? (dollars(r[2]) > 0 ? " Part projected" : " Projected") : "");
@@ -426,8 +402,6 @@ test("the top (Flyra's, Nov 15): Revenue first, AVG and PEAK, the line, the read
       assert.match(await tc(f, ".hm-mrr"), /^MRR \$[\d,]+$/, "MRR under the ARR");
       const red = await f.$eval('[data-chart="arr"] .hf-line', (e) => getComputedStyle(e).stroke);
       assert.equal(red, "rgb(251, 77, 61)", "the logo red");
-      const [head4, num4, side4] = await Promise.all([box(f, ".hm-mhead"), box(f, ".hm-mbig"), box(f, ".hm-stats")]);
-      assert.ok(side4.x + side4.w <= head4.x + head4.w + 1 && (side4.x >= num4.x + num4.w || side4.y >= num4.y + num4.h - 4), "Scheduled and Projected beside the big number, or under it");
       for (const theme of ["dark", "light"]) {
         await f.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
         await page.waitForTimeout(150);
@@ -440,22 +414,16 @@ test("the top (Flyra's, Nov 15): Revenue first, AVG and PEAK, the line, the read
       const fb = await box(f, '[data-chart="arr"]');
       const ptX = (i) => pointX(f, i);
       await f.click('[data-chart="arr"]', { position: { x: await ptX(4), y: Math.round(fb.h / 2) } });
-      assert.equal(await f.$eval('[data-chart="arr"] .hf-x.on', (e) => e.dataset.i), "4", "Mar picked");
+      assert.equal(await f.$eval('[data-chart="arr"] .hf-pt.on', (e) => e.dataset.i), "4", "Mar picked");
       assert.equal(await tc(f, ".hm-mread"), readOf(fwd[4]));
       await f.focus('[data-chart="arr"]');
       await page.keyboard.press("End");
       assert.equal(await tc(f, ".hm-mread"), readOf(fwd[11]));
       assert.deepEqual(await screenProblems(f), [], "a month ahead picked");
       // ARR's periods: Next year, then the past (a small sheet on a phone)
-      await f.click('[data-hm="m-ranges"]');
-      await f.waitForSelector(".sheet.on .hm-ropt");
-      assert.deepEqual(await f.$$eval(".sheet.on .hm-ropt", (els) => els.map((e) => e.querySelector("b").textContent + " " + e.querySelector("span").textContent)), ["Next year The next 12 months", "Past 6M The past 6 months", "Past year The past 12 months", "YTD This year so far", "All Since the first plan"]);
-      assert.equal(await f.getAttribute('.sheet.on [data-r="next12"]', "aria-pressed"), "true");
-      await page.keyboard.press("Escape");
-      await f.waitForFunction(() => !document.querySelector(".sheet.on"));
       // ARR by month, the past year (the owner's Nov 15 ask; Nov 16: each bar the plan visits of its month)
       assert.equal(await period(f, "1y"), "ARR, Dec 2025 – Nov 2026");
-      assert.equal(await tc(f, '[data-hm="m-ranges"]'), "Past year");
+      assert.equal(await tc(f, '[data-hm="m-range"].on'), "Past year");
       assert.equal(await tc(f, ".hm-mbig"), arr[0], "the big number is today's ARR whatever the period");
       const side2 = (await tc(f, ".hm-stats")).match(/^Change ([+−]\$[\d,]+)(?: ([+−][\d.,]+%))? Recurring (\$[\d,]+)$/);
       assert.ok(side2, await tc(f, ".hm-money"));
@@ -472,23 +440,13 @@ test("the top (Flyra's, Nov 15): Revenue first, AVG and PEAK, the line, the read
       assert.ok(months.some((r) => r[7] !== "0"), "the seed's cancelled plans: a month lost one");
       // the line: a point a month, the values at the left on faint lines, each month's name under it, this month lit; all of it solid (the past)
       assert.equal(await f.$$eval('[data-chart="arr"] .hf-pt', (x) => x.length), 12);
-      const PAST12 = ["Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov"];
-      const pnames = await nameBoxes();
-      assert.deepEqual(pnames.map((x) => x.t), PAST12);
-      assert.ok(pnames.every((x, i) => x.inside && (!i || x.l >= pnames[i - 1].r + 2)), `never on each other: ${JSON.stringify(pnames)}`);
-      assert.ok((await f.$$eval('[data-chart="arr"] .hf-grid', (x) => x.length)) >= 3, "the values at the left on faint lines");
       assert.equal(await f.$$eval('[data-chart="arr"] .hf-line.ahead', (x) => x.length), 0, "nothing after today in the past");
-      assert.deepEqual(await f.$$eval('[data-chart="arr"] .hf-pt.now, [data-chart="arr"] .hf-x.now', (els) => els.map((e) => e.dataset.i)), ["11", "11"], "this month lit");
-      assert.ok(amountOk(await tc(f, '[data-chart="arr"] .hf-tipt'), dollars(months[11][1])), "this month's value over its dot");
       // the month picked to start with: this one, its readout under the bars
       const pastOf = (r) => `${r[0]} Revenue ${r[1]} Plan visits ${vw(r[4])} Done ${r[2]} Scheduled ${r[3]} Added ${pw(r[6])} Lost ${pw(r[7])}`;
-      assert.equal(await f.$eval('[data-chart="arr"] .hf-x.on', (e) => e.dataset.i), "11", "Nov picked");
       assert.equal(await tc(f, ".hm-mread"), pastOf(months[11]));
       assert.match(await tc(f, ".hm-read"), /^\d+ active plans? · MRR \$[\d,]+$/);
       assert.match(await tc(f, ".hm-upd"), /^Updated \d+:\d\d [AP]M$/);
       assert.equal(await f.getAttribute(".hm-mlink", "href"), "#/plans");
-      const [head2, num2, side3] = await Promise.all([box(f, ".hm-mhead"), box(f, ".hm-mbig"), box(f, ".hm-stats")]);
-      assert.ok(side3.x >= num2.x + num2.w && side3.y < num2.y + num2.h && side3.x + side3.w <= head2.x + head2.w + 1, "the change and the recurring total on the right of the big number");
       for (const theme of ["dark", "light"]) {
         await f.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
         await page.waitForTimeout(150);
@@ -499,7 +457,7 @@ test("the top (Flyra's, Nov 15): Revenue first, AVG and PEAK, the line, the read
       // a tap on a month: its revenue, plan visits, the plans added and lost in it
       const ab = await box(f, '[data-chart="arr"]');
       await f.click('[data-chart="arr"]', { position: { x: await ptX(5), y: Math.round(ab.h / 2) } });
-      assert.equal(await f.$eval('[data-chart="arr"] .hf-x.on', (e) => e.dataset.i), "5", "May picked");
+      assert.equal(await f.$eval('[data-chart="arr"] .hf-pt.on', (e) => e.dataset.i), "5", "May picked");
       assert.equal(await f.$$eval('[data-chart="arr"] .hf-pt.on', (x) => x.map((e) => e.dataset.i).join()), "5");
       assert.equal(await tc(f, ".hm-mread"), pastOf(months[5]));
       assert.ok(amountOk(await tc(f, '[data-chart="arr"] .hf-tipt'), dollars(months[5][1])), "its value over its dot");
@@ -511,7 +469,7 @@ test("the top (Flyra's, Nov 15): Revenue first, AVG and PEAK, the line, the read
       await page.mouse.down();
       await page.mouse.move(fo.x + ob.x + (await ptX(8)), fo.y + ob.y + Math.round(ab.h / 2), { steps: 6 });
       await page.mouse.up();
-      assert.equal(await f.$eval('[data-chart="arr"] .hf-x.on', (e) => e.dataset.i), "8", "a drag reads each month on its way");
+      assert.equal(await f.$eval('[data-chart="arr"] .hf-pt.on', (e) => e.dataset.i), "8", "a drag reads each month on its way");
       assert.equal(await tc(f, ".hm-mread"), pastOf(months[8]));
       assert.deepEqual(await screenProblems(f), [], "a month picked");
       await shot(page, `home-arr-month-${device}`);
@@ -526,9 +484,6 @@ test("the top (Flyra's, Nov 15): Revenue first, AVG and PEAK, the line, the read
         assert.equal(await period(f, r), label);
         assert.equal(await tc(f, ".hm-mbig"), arr[0], "the big number is today's ARR whatever the period");
         assert.equal(await f.$$eval('[data-chart="arr"] .hf-pt', (x) => x.length), n, r);
-        const names = (await nameBoxes()).map((x) => x.t);
-        const is = (t, m) => t === m || t === m[0];
-        assert.ok(is(names[names.length - 1], "Nov") && (names.length === n ? is(names[0], first) : names.length >= n / 2), `${r}: ${names.join(" ")}`);
         assert.match(await tc(f, ".hm-mread"), /^Nov 2026 /, "this month picked again");
         assert.deepEqual(await screenProblems(f), [], r);
       }
@@ -536,14 +491,14 @@ test("the top (Flyra's, Nov 15): Revenue first, AVG and PEAK, the line, the read
       // back to Revenue: it keeps its own period
       await view(f, "revenue");
       assert.equal(await tc(f, ".hm-mper"), "Revenue, November");
-      assert.equal(await tc(f, '[data-hm="m-ranges"]'), "1M");
+      assert.equal(await tc(f, '[data-hm="m-range"].on'), "1M");
       assert.deepEqual(await screenProblems(f), []);
       await view(f, "arr");
       await f.click(".hm-mlink");
       await settled(f, { hash: "#/plans" });
       await goTo(f, "/today");
       assert.equal(await f.getAttribute('[data-hm="m-view"][data-v="revenue"]', "aria-pressed"), "true", "Home opens on Revenue, this month, again");
-      assert.equal(await tc(f, '[data-hm="m-ranges"]'), "1M");
+      assert.equal(await tc(f, '[data-hm="m-range"].on'), "1M");
       await f.click(".hm-mlink");
       await settled(f, { hash: "#/payments" });
       await p.clean();
@@ -787,7 +742,6 @@ test("on a desk: the sidebar, search and New; the work first at 1440 (five numbe
       assert.ok(grid.w <= 1160, `Home's width ${grid.w}`);
       // the money is a card on a desk, the period as chips
       assert.equal(await f.$eval(".hm-money", (e) => getComputedStyle(e).borderTopStyle), "solid");
-      assert.equal(await f.isVisible('[data-hm="m-ranges"]'), false);
       assert.deepEqual(await f.$$eval('[data-hm="m-range"]', (els) => els.map((e) => e.textContent)), ["1W", "1M", "3M", "1Y", "YTD"]);
       if (device === "desk1440") {
         const [strip, waiting, owed] = await Promise.all([".hd-strip", "[data-card=waiting]", "[data-card=owed]"].map((s) => box(f, s)));
@@ -822,7 +776,7 @@ test("on a desk: the sidebar, search and New; the work first at 1440 (five numbe
         assert.ok(ac.x >= money.x && ac.x + ac.w <= money.x + money.w, "the line in the card");
         await f.hover('[data-chart="arr"]', { position: { x: await pointX(f, 9), y: 80 } });
         assert.match(await tc(f, ".hm-mread"), /^Sep 2026 Revenue \$[\d,]+ Plan visits \d+ visits? Done \$[\d,]+ Scheduled \$[\d,]+ Added \d+ plans? Lost \d+ plans?$/, "a mouse picks as it moves");
-        assert.match(await tc(f, '[data-chart="arr"] .hf-tipt'), /^\$\d+(\.\d)?[kM]?$/, "the month's amount over its dot, with the $");
+        assert.match(await tc(f, '[data-chart="arr"] .hf-tipt'), /^Sep · \$\d+(\.\d)?[kM]?$/, "the month's amount over its dot, with the $");
         assert.deepEqual(await screenProblems(f), [], "ARR on a desk");
         await shot(page, "home-desk-arr");
         assert.equal(await period(f, "all"), "ARR, Oct 2025 – Nov 2026");

@@ -639,6 +639,19 @@ export function moneyPair({ p, collected, scheduled, source, asOf = null, arr = 
 // snapshot has weeks or months, so its best week or month), and the line.
 // A Collected with no day counted yet is null, never $0.
 export const REVENUE_RANGES = Object.freeze({ "1w": "week", "1m": "month", "3m": "3m", "1y": "1y", ytd: "year" });
+// The same stretch of the period before (Dec 24, the owner's "133% vs previous 3 months"): November 1 to 15
+// is compared with October 1 to 15, never with all of October. → { from, to }
+export function previousStretch(p, through) {
+  if (p.period === "week") return { from: addLocalDays(p.from, -7), to: addLocalDays(through, -7) };
+  const n = p.period === "month" ? 1 : p.period === "3m" ? 3 : 12;
+  const back = (d) => { const m = addMonths(d.slice(0, 7), -n), end = monthEnd(m), x = `${m}${d.slice(7)}`; return x > end ? end : x; };
+  // (a whole period compares with the whole one before: Feb 28 goes back to Jan 31)
+  return { from: back(p.from), to: through === monthEnd(through.slice(0, 7)) ? monthEnd(addMonths(through.slice(0, 7), -n)) : back(through) };
+}
+// → { total, pct (against it; null when there was nothing to compare with) }
+export function previousOf(total, before) {
+  return { total: before, pct: total === null || !(before > 0) ? null : Math.round(((total - before) / before) * 100) };
+}
 // → { period, range, from, to, label, source, as_of, missing, total, avg, peak, grain, points }
 export function revenueView({ p, range = "1m", collected, source, asOf = null, missing = null }) {
   const c = collected && collected.grain === "day" && list(collected.points).every((x) => x.value === null) ? { ...collected, total: null } : collected;

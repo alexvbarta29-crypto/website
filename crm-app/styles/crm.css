@@ -181,23 +181,22 @@ body.crm:not(.page){overflow:hidden;overscroll-behavior:none}
 .fab svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 
 /* ------------------------------------------------------------ the phone shell (Nov 2026: Flyra's, with Rotor's where Flyra shows nothing)
-   Flyra's floating glass pill: five places with labels under the icons,
-   the current one on a lighter round highlight (its icon coral), inset
+   Flyra's floating glass pill: five places, icons only (Dec 24, the owner:
+   "no words under the tabs"; the words stay for screen readers), the current one on a lighter round highlight (its icon coral), inset
    from the screen's edges and just above the home indicator; the round
    glass + beside it. Six places (a person's own Tab bar) go icon-only,
    Rotor's way. Large titles and round buttons on top-level screens; the +
    overlay and the Menu sheet (core/nav.js). A desk keeps the sidebar. */
-:root{--pill-h:62px;--fab-d:56px;--bar-gap:max(calc(var(--bottom) + 4px),14px)}
+:root{--pill-h:56px;--fab-d:56px;--bar-gap:max(calc(var(--bottom) + 4px),14px)}
 .tabs.pill{align-items:stretch;left:calc(16px + var(--left));right:calc(16px + var(--right) + var(--fab-d) + 8px);bottom:var(--bar-gap);height:var(--pill-h);padding:3px;gap:0;border:1px solid var(--glass-line);border-radius:999px;background:var(--glass);box-shadow:var(--glass-sh)}
 .app.no-fab .tabs.pill{right:calc(16px + var(--right))}
 .tabs.pill .tab{height:100%;max-width:none;gap:3px;padding:5px 0 4px;border-radius:999px;font:500 12px/1.1 var(--text);color:var(--ink-3);letter-spacing:-.01em}
 .tabs.pill .tab svg{width:25px;height:25px}
-.tabs.pill .tab .tl{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs.pill .tab .tl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .tabs.pill .tab[aria-current="page"]{background:var(--tab-on);color:var(--ink);font-weight:600}
-.tabs.pill .tab .badge{top:2px;left:calc(50% + 5px)}
+.tabs.pill .tab .badge{top:3px;left:calc(50% + 5px)}
 .tabs.pill .tab:active{background:var(--fill)}
 /* six places: icons only (Rotor's), the current one coral with a dot under it */
-.tabs.pill.six .tab .tl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .tabs.pill.six .tab svg{width:27px;height:27px}
 .tabs.pill.six .tab[aria-current="page"]{background:none}
 .tabs.pill.six .tab[aria-current="page"]::after{content:"";position:absolute;left:50%;bottom:6px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--coral)}
@@ -964,8 +963,8 @@ a.rs-li,button.rs-li{min-height:44px;cursor:pointer}
    its own with a thin outline */
 @media (max-width:899px){
   .app.rs-shell .tabs.pill{padding:4px;border-color:var(--bar-line);background:var(--bar-pill)}
-  .app.rs-shell .tabs.pill .tab{gap:3px;padding:6px 0 5px;color:var(--ink-3);font:500 12px/1.1 var(--text)}
-  .app.rs-shell .tabs.pill .tab svg{width:25px;height:25px;stroke-width:1.6}
+  .app.rs-shell .tabs.pill .tab{gap:0;padding:0;color:var(--ink-3);font:500 12px/1.1 var(--text)}
+  .app.rs-shell .tabs.pill .tab svg{width:27px;height:27px;stroke-width:1.6}
   .app.rs-shell .tabs.pill .tab[aria-current="page"]{background:var(--tab-on);color:var(--ink);font-weight:600}
   .app.rs-shell .tabs.pill .tab[aria-current="page"] svg{color:inherit;stroke-width:1.9}
   .app.rs-shell .tabs.pill.six .tab[aria-current="page"]::after{display:none}
@@ -975,9 +974,9 @@ a.rs-li,button.rs-li{min-height:44px;cursor:pointer}
 }
 /* #/kit's still picture of that bar */
 .rs-bar-demo{display:flex;align-items:center;gap:10px}
-.rs-bar-demo .bar{flex:1;min-width:0;display:flex;align-items:center;height:62px;padding:4px;border:1px solid var(--bar-line);border-radius:31px;background:var(--bar-pill);box-shadow:var(--glass-sh)}
+.rs-bar-demo .bar{flex:1;min-width:0;display:flex;align-items:center;height:56px;padding:4px;border:1px solid var(--bar-line);border-radius:28px;background:var(--bar-pill);box-shadow:var(--glass-sh)}
 .rs-bar-demo .bt{position:relative;flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:999px;color:var(--ink-3);font:500 12px/1.1 var(--text)}
-.rs-bar-demo .bt svg{width:25px;height:25px}
+.rs-bar-demo .bt svg{width:27px;height:27px}
 .rs-bar-demo .bt.on{background:var(--tab-on);color:var(--ink);font-weight:600}
 .rs-bar-demo .bt .badge{position:absolute;top:2px;left:calc(50% + 5px);min-width:17px;height:17px;padding:0 5px;border-radius:999px;background:var(--coral-btn);color:#fff;font:700 10.5px/17px var(--text);text-align:center;box-shadow:0 0 0 2px var(--mist)}
 .rs-bar-demo .fabx{flex:none;display:grid;place-items:center;width:56px;height:56px;border:1px solid var(--bar-line);border-radius:50%;background:var(--bar-pill);color:var(--ink)}
@@ -1483,8 +1482,8 @@ body.crm:not(.page){
   --gl-card:linear-gradient(180deg,#fff 0%,#fdfdfe 100%);
   --gl-card-line:rgba(255,255,255,.95);
   --gl-card-sh:inset 0 1px 0 rgba(255,255,255,.9),0 0 0 .5px rgba(18,18,21,.07),0 2px 4px rgba(18,18,21,.04),0 14px 32px -10px rgba(18,18,21,.18);
-  --gl-float:rgba(255,255,255,.78);
-  --gl-float-sh:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35),0 0 0 .5px rgba(18,18,21,.1),0 10px 30px -6px rgba(18,18,21,.18);
+  --gl-float:linear-gradient(180deg,rgba(255,255,255,.46) 0%,rgba(255,255,255,.26) 100%);--gl-fblur:saturate(2) blur(12px);
+  --gl-float-sh:inset 0 1.5px 1px -.5px #fff,inset 0 -1.5px 1px -.5px rgba(255,255,255,.9),inset 0 0 10px rgba(255,255,255,.55),0 0 0 .5px rgba(18,18,21,.3),0 10px 28px -6px rgba(18,18,21,.24);
   --gl-sheet:rgba(250,250,252,.8);
   --gl-blur:saturate(1.8) blur(24px);
   --gl-track:rgba(118,118,128,.12);--gl-on:linear-gradient(180deg,#fff 0%,rgba(255,255,255,.88) 100%);--gl-on-sh:inset 0 1px 0 #fff,0 0 0 .5px rgba(18,18,21,.08),0 3px 8px rgba(18,18,21,.12);
@@ -1494,8 +1493,8 @@ html:not([data-theme="light"]) body.crm:not(.page){
   --gl-card:linear-gradient(180deg,rgba(44,45,50,.82) 0%,rgba(29,30,34,.76) 100%);
   --gl-card-line:rgba(255,255,255,.09);
   --gl-card-sh:inset 0 1px 0 rgba(255,255,255,.07),0 1px 2px rgba(0,0,0,.3),0 12px 30px -14px rgba(0,0,0,.6);
-  --gl-float:rgba(40,41,46,.6);
-  --gl-float-sh:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(255,255,255,.04),0 0 0 .5px rgba(255,255,255,.08),0 12px 32px -6px rgba(0,0,0,.6);
+  --gl-float:linear-gradient(180deg,rgba(150,152,160,.26) 0%,rgba(110,112,120,.18) 100%);--gl-fblur:saturate(2) blur(12px);
+  --gl-float-sh:inset 0 1.5px 1px -.5px rgba(255,255,255,.6),inset 0 -1.5px 1px -.5px rgba(255,255,255,.4),inset 0 0 10px rgba(255,255,255,.07),0 0 0 .5px rgba(0,0,0,.7),0 12px 32px -6px rgba(0,0,0,.6);
   --gl-sheet:rgba(28,29,33,.82);
   --gl-track:rgba(118,118,128,.24);--gl-on:linear-gradient(180deg,rgba(99,100,106,.95) 0%,rgba(78,79,85,.92) 100%);--gl-on-sh:inset 0 1px 0 rgba(255,255,255,.16),0 3px 8px rgba(0,0,0,.35);
   --top-bg:rgba(17,18,20,.5);--toast-bg:rgba(58,58,64,.72);
@@ -1516,7 +1515,11 @@ body.crm:not(.page) :is(.card,.rs-card,.list) :is(.card,.rs-card,.list){box-shad
 body.crm:not(.page) .rs-dashed{background:transparent;box-shadow:none}
 /* what floats: frosted glass */
 body.crm:not(.page) .top{-webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur)}
-body.crm:not(.page) :is(.tabs.pill,.fab,.qk-pill,.qk-x,.pop,.toast){-webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur)}
+body.crm:not(.page) :is(.pop,.toast){-webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur)}
+/* (Dec 24, the owner, with the iPhone's Control Center: "as glassy as this": what floats is clear glass with
+   a lit rim, what's behind shows through; the cards stay white) */
+body.crm:not(.page) :is(.tabs.pill,.fab,.qk-pill,.qk-x,.hm-ranges,.hm-seg.hm-mview){-webkit-backdrop-filter:var(--gl-fblur);backdrop-filter:var(--gl-fblur)}
+body.crm:not(.page) .tabs.pill .tab:not([aria-current="page"]){color:var(--ink-2)}
 body.crm:not(.page) :is(.tabs.pill,.fab,.qk-x),body.crm:not(.page) .app.rs-shell :is(.tabs.pill,.fab){background:var(--gl-float);border-color:var(--glass-line);box-shadow:var(--gl-float-sh)}
 body.crm:not(.page) .qk-pill{background:var(--gl-float);box-shadow:var(--gl-float-sh)}
 /* (a pay code's full sheet stays solid white to scan; the checkout keeps its own) */
@@ -1531,7 +1534,7 @@ body.crm:not(.page) .rnd.sm:not(.grey):not(.red):not(.on)::before{background:var
 @media (max-width:899px){
   .app.big-top .top-bar{display:flex;align-items:center;flex:none;order:10;min-height:0;margin-left:2px}
   .app.big-top:has(.rnd-own [data-own="find"]) .top-bar,.app.own-head .top-bar{display:none}
-  body.crm:not(.page) .top-bar .rnd{background:var(--gl-float);border-color:var(--glass-line);box-shadow:var(--gl-float-sh);color:var(--ink);-webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur)}
+  body.crm:not(.page) .top-bar .rnd{background:var(--gl-float);border-color:var(--glass-line);box-shadow:var(--gl-float-sh);color:var(--ink);-webkit-backdrop-filter:var(--gl-fblur);backdrop-filter:var(--gl-fblur)}
 }
 /* segmented controls: a clear track, a glass pill */
 body.crm:not(.page) :is(.rs-seg,.hm-seg,.seg-track){background:var(--gl-track);border-color:transparent;box-shadow:inset 0 .5px 1px rgba(0,0,0,.06)}

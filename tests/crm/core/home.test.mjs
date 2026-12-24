@@ -1041,3 +1041,15 @@ test("the Menu: every manifest's Menu entry has its place; an older shell's bar 
   assert.ok(sys.routes.some((r) => r.path === "/dashboard/:view"));
   assert.equal(nav.SECTIONS.find((x) => x.key === "analytics").path, "/reports", "Analytics opens Reports");
 });
+
+test("Revenue against the same stretch of the period before (Dec 24)", () => {
+  const at = (period, today, through) => K.previousStretch(K.periodOf(period, today), through);
+  assert.deepEqual(at("month", "2026-11-17", "2026-11-15"), { from: "2026-10-01", to: "2026-10-15" });
+  assert.deepEqual(at("month", "2026-03-30", "2026-03-30"), { from: "2026-02-01", to: "2026-02-28" });
+  assert.deepEqual(at("month", "2027-02-28", "2027-02-28"), { from: "2027-01-01", to: "2027-01-31" }, "a whole month against a whole month");
+  assert.deepEqual(at("week", "2026-11-18", "2026-11-18"), { from: "2026-11-09", to: "2026-11-11" });
+  assert.deepEqual(at("3m", "2026-12-24", "2026-12-24"), { from: "2026-07-01", to: "2026-09-24" });
+  assert.deepEqual(at("year", "2026-12-24", "2026-12-24"), { from: "2025-01-01", to: "2025-12-24" });
+  assert.deepEqual(K.previousOf(23300, 10000), { total: 10000, pct: 133 });
+  assert.equal(K.previousOf(500, 0).pct, null, "nothing to compare with");
+});

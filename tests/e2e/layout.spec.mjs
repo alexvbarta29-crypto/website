@@ -42,12 +42,12 @@ for (const device of ["iphone13", "iphonese"]) {
   test(`the phone shell (${device}): Flyra's bar, What moved once, the Menu, the top bar, the + with search, large titles, my own tabs, Light and Dark`, async () => {
     const { p, page, f } = await open("olive", device, { office: true, keepMoved: true });
     try {
-      // Flyra's bar: a label under each icon, the current place in a lighter pill
+      // Flyra's bar, icons only (Dec 24: "no words under the tabs"; the words for screen readers), the current place in a lighter pill
       assert.deepEqual(await f.$$eval("#tabs [data-tab]", (els) => els.map((e) => e.querySelector(".tl").textContent)), ["Home", "Schedule", "Inbox", "Map", "Menu"]);
       assert.ok(await f.evaluate(() => document.getElementById("app").classList.contains("rs-shell")), "the floating bar is on");
       for (const k of ["home", "schedule", "inbox", "map", "menu"]) {
         const [ic, l] = await Promise.all([box(f, `#tabs [data-tab="${k}"] svg`), box(f, `#tabs [data-tab="${k}"] .tl`)]);
-        assert.ok(l.w > 20 && l.y >= ic.bottom - 1, `${k}: its label shows, under the icon`);
+        assert.ok(l.w <= 1 && l.h <= 1 && ic.w >= 24, `${k}: its icon alone, no word`);
       }
       const pill = (k) => f.$eval(`#tabs [data-tab="${k}"]`, (e) => getComputedStyle(e).backgroundColor);
       assert.notEqual(await pill("home"), "rgba(0, 0, 0, 0)", "the current place sits in a lighter pill");
@@ -61,7 +61,7 @@ for (const device of ["iphone13", "iphonese"]) {
       assert.ok(fab.x >= bar.right, "the round + beside it, on the right");
       assert.ok(Math.abs((fab.y + fab.h / 2) - (bar.y + bar.h / 2)) < 4, "level with the bar");
       assert.equal(fab.w, 56, "Flyra's round +");
-      assert.deepEqual(await f.$eval("#fab", (e) => { const c = getComputedStyle(e); return [c.backgroundImage, c.borderTopWidth, c.borderTopStyle, c.borderRadius]; }), ["none", "1px", "solid", "50%"], "its own round button with a thin outline, not filled red");
+      assert.deepEqual(await f.$eval("#fab", (e) => { const c = getComputedStyle(e); return [/^linear-gradient\(rgba\(255, 255, 255, 0\.\d+\)/.test(c.backgroundImage), c.borderTopWidth, c.borderTopStyle, c.borderRadius]; }), [true, "1px", "solid", "50%"], "its own round button with a thin outline, clear glass, not filled red");
       assert.equal(await f.getAttribute('#tabs [data-tab="home"]', "aria-current"), "page");
       // the top of a top-level screen (Dec 24, the owner: "nothing up there except just a thing that says Home, and then
       // on the right side ... a search"): the title, and one round search in the right corner; the rest is the Menu's

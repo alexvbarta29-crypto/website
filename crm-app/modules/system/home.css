@@ -96,10 +96,25 @@ html[data-theme="light"] .hm-chip{background:var(--rnd-bg)}
 .hm-mrow{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
 .hm-seg.hm-mview{flex:none;background:var(--hm-pill);border-color:var(--hm-pill-line);padding:4px}
 .hm-seg.hm-mview button{min-width:76px;padding:0 18px;font-size:16px}
-/* the period: "1M ⌄" on a phone (a small sheet), chips on a computer */
-.hm-range{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:54px;padding:0 14px 0 20px;border:1px solid var(--glass-line);border-radius:999px;background:var(--gl-float);box-shadow:var(--gl-float-sh);color:var(--ink);font:500 16px/1 var(--text);cursor:pointer}
-.hm-range svg{width:18px;height:18px}
-.hm-ranges{display:none}
+/* the period: a glass row under the line on a phone (Dec 24, the owner's Flyra screen: "more simple like this"), small chips beside the switch on a computer */
+.hm-ranges{display:flex;gap:2px;padding:4px;border:1px solid var(--glass-line);border-radius:999px;background:var(--gl-float);box-shadow:var(--gl-float-sh)}
+.hm-ranges button{flex:1 1 auto;min-width:44px;min-height:44px;padding:0 6px;border:0;border-radius:999px;background:none;color:var(--ink-3);font:500 15px/1 var(--text);white-space:nowrap;cursor:pointer}
+.hm-ranges button.on{background:var(--gl-on);color:var(--ink);box-shadow:var(--gl-on-sh)}
+.hm-delta{display:flex;align-items:center;gap:6px;margin:6px 0 0;font:500 15px/1.2 var(--text);color:var(--ink-3)}
+.hm-delta b{display:inline-flex;align-items:center;gap:7px;font-weight:600}
+.hm-delta b.up{color:var(--green-ink)}
+.hm-delta b.down{color:var(--red-ink)}
+.hm-delta i{width:0;height:0;border:5px solid transparent;border-top:0;border-bottom:8px solid currentColor}
+.hm-delta b.down i{transform:rotate(180deg)}
+/* a phone: the switch, the number, the line edge to edge, the period; the caps label and the two side numbers are for screen readers */
+@media (max-width:899px){
+  .hm-mrow{display:contents}
+  .hm-seg.hm-mview{align-self:flex-start}
+  .hm-ranges{order:2;margin-top:2px}
+  .hm-mcard{order:1}
+  .hm-mper,.hm-stats{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hm .hc.hf.hf{--hf-bare:1;height:220px;margin:6px -20px 0;border-radius:0;border-bottom:1px solid var(--line)}
+}
 .hm-mhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 14px;min-width:0}
 .hm-mmain{min-width:0}
 .hm-mper{margin:0;font:500 12.5px/1.2 var(--text);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -114,13 +129,6 @@ html[data-theme="light"] .hm-chip{background:var(--rnd-bg)}
 .hm-stats dd small{display:block;margin-top:4px;font:500 13px/1.1 var(--text);letter-spacing:0}
 .hm-nochart{min-height:120px;display:flex;align-items:center;justify-content:center;text-align:center}
 .hm-money[data-view] .hm-note:not(.hm-nochart){margin-top:12px}
-/* the period sheet */
-.hm-rlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.hm-ropt{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:0 16px;border:0;border-radius:14px;background:var(--fill);color:var(--ink);font:400 16px/1.2 var(--text);text-align:left;cursor:pointer}
-.hm-ropt b{min-width:40px;font-weight:600}
-.hm-ropt span{flex:1;color:var(--ink-2)}
-.hm-ropt svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;color:var(--ink)}
-.hm-ropt.on{background:var(--fill-2)}
 
 /* the line (home-charts.js moneyLine; Dec 24, the owner: "a more smooth experience ... do the line graph"):
    Revenue and ARR alike: one smooth red line with a soft wash under it, the values at the left on faint
@@ -293,9 +301,8 @@ a.hm-item:active{background:var(--fill-2)}
   body.crm:not(.page) .hm-money{background:var(--gl-card);border-color:var(--gl-card-line);box-shadow:var(--gl-card-sh)}
   .hm-seg.hm-mview{background:var(--fill)}
   .hm-seg.hm-mview button{min-width:0;padding:0 14px;font-size:14px}
-  .hm-range{display:none}
-  .hm-ranges{display:flex;gap:2px;padding:3px;border-radius:999px;border:1px solid var(--card-line)}
-  .hm-ranges button{min-height:32px;min-width:40px;padding:0 10px;border:0;border-radius:999px;background:none;color:var(--ink-3);font:500 13px/1 var(--text);cursor:pointer}
+  .hm-ranges{padding:3px;border-color:var(--card-line);background:none;box-shadow:none}
+  .hm-ranges button{flex:none;min-height:32px;min-width:36px;padding:0 8px;border:0;border-radius:999px;background:none;color:var(--ink-3);font:500 13px/1 var(--text);cursor:pointer}
   .hm-ranges button.on{background:var(--seg-on);color:var(--seg-on-ink);box-shadow:var(--seg-on-sh)}
   .hm-ranges button:hover{color:var(--ink)}
   .hm-mhead{justify-content:flex-start;gap:28px}

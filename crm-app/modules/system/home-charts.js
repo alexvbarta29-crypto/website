@@ -221,19 +221,25 @@ export function moneyLine(el, spec) {
   let animate = spec.animate !== false && !drawn.has(sig) && !still();
   drawn.add(sig);
   let sel = spec.sticky && spec.start !== undefined && spec.start !== null && vals[spec.start] !== null && spec.start >= 0 ? spec.start : spec.sticky && filled.length ? filled[0] : -1;
+  // `--hf-bare: 1` on the element (a phone's Home): the line alone, edge to edge, no values, lines or names
+  const isBare = () => getComputedStyle(el).getPropertyValue("--hf-bare").trim() === "1";
+  if (isBare()) sel = -1;
   let width = 0, height = 0, geo = null;
   function draw() {
+    const bare = isBare();
     const W = Math.max(160, Math.floor(el.clientWidth));
     const H = Math.max(120, Math.floor(el.clientHeight) || 210);
     width = el.clientWidth;
     height = el.clientHeight;
-    const top = 30, bottom = labels ? 30 : 14;
+    const top = bare ? 40 : 30, bottom = bare ? 6 : labels ? 30 : 14;
     const max = Math.max(0, ...filled.map((i) => vals[i]));
     const tk = ticks(max, { most: 4 });
-    const top1 = tk[tk.length - 1] || 1;
+    const top1 = (bare ? max : tk[tk.length - 1]) || 1;
     const gutter = Math.max(...tk.map((v) => spec.axis(v).length)) * 6.6 + 12;
-    const x0 = gutter, x1 = W - (labels ? 12 : 6), y1 = H - bottom;
-    const x = (i) => (n <= 1 ? (x0 + x1) / 2 : x0 + ((x1 - x0) * i) / (n - 1));
+    // (bare: the last day counted is at the right edge, the days ahead left out)
+    const last = bare && filled.length ? filled[filled.length - 1] : n - 1;
+    const x0 = bare ? 0 : gutter, x1 = bare ? W : W - (labels ? 12 : 6), y1 = H - bottom;
+    const x = (i) => (last < 1 ? (x0 + x1) / 2 : x0 + ((x1 - x0) * i) / last);
     const y = (v) => y1 - (Math.max(0, v || 0) / top1) * (y1 - top);
     const runs = runsOf(vals, x, y);
     const line = runs.map((p) => smoothPath(p)).join("");
@@ -258,7 +264,7 @@ export function moneyLine(el, spec) {
         ${cut !== null ? html`<clipPath id="${id}-p"><rect x="0" y="0" width="${cut}" height="${H}"/></clipPath><clipPath id="${id}-a"><rect x="${cut}" y="0" width="${fix(W - cut)}" height="${H}"/></clipPath>` : ""}
         ${deep ? html`<clipPath id="${id}-u"><path d="${area}"/></clipPath>` : ""}
       </defs>
-      ${tk.map((v) => html`<line class="hf-grid" x1="${x0}" x2="${x1}" y1="${fix(y(v)) + 0.5}" y2="${fix(y(v)) + 0.5}"/>
+      ${(bare ? [] : tk).map((v) => html`<line class="hf-grid" x1="${x0}" x2="${x1}" y1="${fix(y(v)) + 0.5}" y2="${fix(y(v)) + 0.5}"/>
         <text class="hf-t" x="${x0 - 10}" y="${fix(y(v) + 4)}" text-anchor="end">${spec.axis(v)}</text>`)}
       <line class="hf-base" x1="${x0}" x2="${x1}" y1="${y1 + 9.5}" y2="${y1 + 9.5}"/>
       <g class="hf-plot" clip-path="${`url(#${id}-r)`}">
@@ -272,10 +278,10 @@ export function moneyLine(el, spec) {
       <circle class="hf-halo" r="10" cx="0" cy="0" visibility="hidden"/>
       <circle class="hf-dot" r="5" cx="0" cy="0" visibility="hidden"/>
       <g class="hf-tip" visibility="hidden"><rect class="hf-tipbg" x="0" y="0" width="10" height="22" rx="11"/><text class="hf-tipt" x="0" y="15" text-anchor="middle"></text></g>
-      ${named.map((i) => html`<text class="${cls("hf-x", i)}" data-i="${i}" x="${lx(i)}" y="${H - 8}" text-anchor="middle">${names[i]}</text>`)}
+      ${(bare ? [] : named).map((i) => html`<text class="${cls("hf-x", i)}" data-i="${i}" x="${lx(i)}" y="${H - 8}" text-anchor="middle">${names[i]}</text>`)}
     </svg>`);
     animate = false;
-    geo = { x, y, x0, x1, W };
+    geo = { x, y, x0: bare ? 14 : x0, W, l: x0, r: x1, last, m: bare ? 10 : 1 };
   }
   function show(i, quiet = false) {
     if (!filled.length || !geo) return;
@@ -289,7 +295,7 @@ export function moneyLine(el, spec) {
     if (tip && spec.tip) {
       const t = spec.tip(vals[sel], sel);
       const w = Math.ceil(labelWidth(t, 13)) + 18;
-      const tx = Math.min(Math.max(cx, geo.x0 + w / 2 - 6), geo.W - w / 2 - 1);
+      const tx = Math.min(Math.max(cx, geo.x0 + w / 2 - 6), geo.W - w / 2 - geo.m);
       const to = [fix(tx - w / 2), fix(Math.max(0, cy - 36))];
       tip.setAttribute("transform", `translate(${to[0]},${to[1]})`);
       // (the same place as a style too, so the pill glides from point to point; it lands at once the first time)
@@ -305,7 +311,7 @@ export function moneyLine(el, spec) {
     if (spec.onRead && !quiet) spec.onRead(sel);
   }
   function hide() {
-    if (spec.sticky) return;
+    if (spec.sticky && !isBare()) return;
     sel = -1;
     el.querySelectorAll(".hf-cross,.hf-dot,.hf-halo,.hf-tip").forEach((x) => x.setAttribute("visibility", "hidden"));
     el.querySelectorAll(".hf-x.on, .hf-pt.on").forEach((x) => x.classList.remove("on"));
@@ -314,7 +320,7 @@ export function moneyLine(el, spec) {
   const at = (e) => {
     if (!geo) return 0;
     const px = e.clientX - el.getBoundingClientRect().left;
-    return n <= 1 ? 0 : Math.max(0, Math.min(n - 1, Math.round(((px - geo.x0) / (geo.x1 - geo.x0)) * (n - 1))));
+    return n <= 1 ? 0 : Math.max(0, Math.min(geo.last, Math.round(((px - geo.l) / (geo.r - geo.l)) * geo.last)));
   };
   const step = (d) => { const k = sel < 0 ? filled.length - 1 : filled.indexOf(sel) + d; if (k >= 0 && k < filled.length) show(filled[k]); };
   const onDown = (e) => show(at(e));

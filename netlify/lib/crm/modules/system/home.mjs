@@ -57,7 +57,7 @@ import { safeErr } from "../../../referral-lib.mjs";
 import { loadDashboard } from "../../../office-data.mjs";
 import {
   periodOf, PERIODS, monthsOf, rotorCollected, crmCollected, scheduledDays, arrDays, arrOn, moneyCard, clockToday, agendaRange, AGENDA_VIEWS, AGENDA_MAX,
-  latestImport, pairPeriod, PAIR_PERIODS, moneyPair, arrView, ARR_RANGES, arrMonthView, ARR_MONTH_RANGES, arrForwardView, revenueView, REVENUE_RANGES,
+  latestImport, pairPeriod, PAIR_PERIODS, moneyPair, arrView, ARR_RANGES, arrMonthView, ARR_MONTH_RANGES, arrForwardView, revenueView, REVENUE_RANGES, previousStretch, previousOf, collectedOf,
   agendaOf, tasksOf, layoutOf, validateLayout, GOALS_DEFAULTS, validateGoals, jobsDoneIn,
 } from "./home-kpis.mjs";
 
@@ -188,7 +188,15 @@ async function moneyBoth(ctx, { p, today, mode, col = null }) {
 async function revenue({ range, today, mode, col = null }) {
   const p = periodOf(REVENUE_RANGES[range], today);
   const c = await (col || collectedFor({ p, today, mode }));
-  return { ...revenueView({ p, range, collected: c.collected, source: c.source, asOf: c.asOf, missing: c.missing }), updated_at: now().toISOString() };
+  const v = revenueView({ p, range, collected: c.collected, source: c.source, asOf: c.asOf, missing: c.missing });
+  // (Rotor's snapshot has only whole months and weeks, so it has nothing fair to compare with)
+  let prev = null;
+  if (v.total !== null && (c.source === "crm" || c.source === "import") && c.collected.through >= p.from) {
+    const b = previousStretch(p, c.collected.through);
+    const rows = (await Promise.all(monthsOf(b.from, b.to).map((m) => ix("payments", m)))).flat();
+    prev = previousOf(v.total, collectedOf(rows, b.from, b.to));
+  }
+  return { ...v, prev, updated_at: now().toISOString() };
 }
 
 async function agenda(ctx, view, date) {

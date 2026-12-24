@@ -184,7 +184,7 @@ export default {
       <div class="rs-row">${pillBtn("Action sheet", { icon: "more", data: { "kit-actions": true } })}${pillBtn("Sheet page", { icon: "doc", tone: "solid", data: { "kit-page": true } })}</div>
 
       ${sectionLabel("The floating bar (Flyra's)")}
-      <div class="rs-bar-demo" role="img" aria-label="The floating tab bar and the round +"><div class="bar">${[["home", "Home", 7], ["cal12", "Schedule", 0], ["mail", "Inbox", 2], ["map", "Map", 0], ["menu", "Menu", 0]].map(([k, l, n], i) => html`<span class="${"bt" + (i === 0 ? " on" : "")}">${icon(k)}<span>${l}</span>${n ? html`<span class="badge">${String(n)}</span>` : ""}</span>`)}</div><span class="fabx">${icon("plus")}</span></div>
+      <div class="rs-bar-demo" role="img" aria-label="The floating tab bar and the round +"><div class="bar">${[["home", "Home", 7], ["cal12", "Schedule", 0], ["mail", "Inbox", 2], ["map", "Map", 0], ["menu", "Menu", 0]].map(([k, l, n], i) => html`<span class="${"bt" + (i === 0 ? " on" : "")}">${icon(k)}<span class="sr">${l}</span>${n ? html`<span class="badge">${String(n)}</span>` : ""}</span>`)}</div><span class="fabx">${icon("plus")}</span></div>
     </div>`;
   },
   events: {

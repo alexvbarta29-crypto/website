@@ -56,7 +56,7 @@ import { html, icon, attrs, toast, sheet, delegate, render } from "../../core/ui
 import { dateLong, dateShort, plural, dateTime, initials, clock, time as fmtTime, localDate } from "../../core/format.js";
 import { uuid } from "../../core/api.js";
 import * as router from "../../core/router.js";
-import { moneyLine, srTable } from "./home-charts.js";
+import { cumulative, moneyLine, srTable } from "./home-charts.js";
 // (the premium pass: the big number climbs once per view per page load, core/ui.js countUpText)
 import { countUpText } from "../../core/ui.js";
 import { WIDE, isWide, loadDesk, strip, waitingCard, owedCard } from "./home-desk.js";
@@ -287,6 +287,16 @@ export function monthRead(x, ahead = false) {
   return html`<p class="mr-h">${when}</p>${cell("Revenue", usd(x.value), "mr-big")}${cell("Plan visits", visitsWord(x.visits))}${cell("Done", usd(x.done))}${cell("Scheduled", usd(x.scheduled), x.scheduled ? "soft" : "")}${cell("Added", plansWord(x.added), x.added ? "up" : "")}${cell("Lost", plansWord(x.lost), x.lost ? "down" : "")}`;
 }
 
+// under Revenue's number (Dec 24, the owner's Flyra screen): "▲ 133% vs previous 3 months", the same stretch of
+// the period before; nothing when there is nothing to compare with
+const BEFORE = { "1w": "last week", "1m": "last month", "3m": "previous 3 months", "1y": "previous year", ytd: "last year" };
+export function deltaLine(v, range) {
+  const pct = v && !v.loading && v.prev ? v.prev.pct : null;
+  if (pct === null || pct === undefined) return "";
+  const up = pct >= 0;
+  return html`<p class="hm-delta" title="${`${usd(v.prev.total)} by the same day of the ${range === "1w" ? "week" : "period"} before`}"><b class="${up ? "up" : "down"}"><i aria-hidden="true"></i><span class="sr">${up ? "Up " : "Down "}</span>${Math.abs(pct).toLocaleString("en-US")}%</b> vs ${BEFORE[range] || "the period before"}</p>`;
+}
+
 function moneyTop(s, ctx) {
   const m = s.home.cards.money;
   if (!m) return "";
@@ -309,18 +319,17 @@ function moneyTop(s, ctx) {
   const note = view === "arr" ? (loading ? "" : `${Number(v.plans || 0).toLocaleString("en-US")} active ${v.plans === 1 ? "plan" : "plans"}${v.total ? ` · MRR ${usd(v.mrr)}` : ""}`) : "";
   const updated = loading ? "" : view === "arr" ? (v.updated_at || m.updated_at ? `Updated ${fmtTime(v.updated_at || m.updated_at)}` : "") : moneyNote(v);
   const grainWord = v && (v.grain === "week" ? "week" : v.grain === "month" ? "month" : "day");
-  const shown = (r) => (ranges.find((x) => x[0] === r) || ranges[0]);
   return html`<section class="hm-money" data-card="money" ${attrs({ "data-view": view })} aria-labelledby="hm-m-h">
     <div class="hm-mrow">
       ${seg("m-view", [["revenue", "Revenue"], ["arr", "ARR"]], view, "Revenue or ARR", "hm-mview")}
       <div class="hm-ranges" role="group" aria-label="Period">${ranges.map(([k, l, words]) => html`<button type="button" class="${k === range ? "on" : ""}" ${attrs({ "data-hm": "m-range", "data-v": k, "aria-pressed": k === range ? "true" : "false", "aria-label": words })}>${l}</button>`)}</div>
-      <button type="button" class="hm-range" data-hm="m-ranges" aria-haspopup="dialog" aria-label="${`Period: ${shown(range)[2]}`}"><span>${shown(range)[1]}</span>${ic("chevron-down")}</button>
     </div>
     <div class="hm-mcard">
     <h3 class="hm-mper" id="hm-m-h"><span class="sr">${view === "arr" ? "ARR" : "Revenue"}, </span>${periodWords(v)}</h3>
     <div class="hm-mhead" ${attrs({ "aria-busy": loading ? "true" : "false" })}>
       <div class="hm-mmain">
         ${target ? html`<a class="hm-mlink" href="${target}">${head}</a>` : head}
+        ${view === "revenue" ? deltaLine(v, range) : ""}
         ${view === "arr" && !loading && v.total ? html`<p class="hm-mrr">MRR <b>${usd(v.mrr)}</b></p>` : ""}
       </div>
       <dl class="hm-stats">${stats.map((x) => html`<div ${attrs({ title: x.title || null })}><dt>${x.label}</dt><dd class="${x.tone || ""}">${x.value}${x.sub ? html`<small>${x.sub}</small>` : ""}</dd></div>`)}</dl>
@@ -380,21 +389,6 @@ function pickView(s, ctx, view) {
   // (an older server's ARR is per day: read it again by month)
   if (!v || (v.range || "1m") !== range || (view === "arr" && v.total !== null && v.grain !== "month")) loadView(s, ctx, view, range);
   else ctx.rerender();
-}
-function rangeSheet(s, ctx) {
-  const cur = s.ui.money[rangeKey(s.ui.money.view)];
-  const sh = sheet({
-    title: "Period",
-    className: "hm-range-sheet",
-    body: html`<ul class="hm-rlist">${rangesOf(s.ui.money.view).map(([k, l, words]) => html`<li><button type="button" class="${"hm-ropt" + (k === cur ? " on" : "")}" ${attrs({ "data-r": k, "aria-pressed": k === cur ? "true" : "false" })}><b>${l}</b><span>${words}</span>${k === cur ? icon("check") : ""}</button></li>`)}</ul>`,
-    events: {
-      "click [data-r]": (e, b) => {
-        sh.close();
-        pickRange(s, ctx, b.dataset.r);
-        setTimeout(() => { const t = document.querySelector('.hm [data-hm="m-ranges"]'); if (t) t.focus({ preventScroll: true }); }, 280);
-      },
-    },
-  });
 }
 // ------------------------------------------------------------ Today (the agenda)
 
@@ -679,7 +673,6 @@ export default {
           return;
         }
         if (what === "m-range") { if (s.ui.money[rangeKey(s.ui.money.view)] !== v) pickRange(s, ctx, v); return; }
-        if (what === "m-ranges") { rangeSheet(s, ctx); return; }
         if (what === "view") {
           const a = s.home.cards.agenda;
           if (a.view === v) return;
@@ -718,17 +711,19 @@ export default {
       const nowKey = String(mv.through || mv.to || "").slice(0, 7) || (last && last.key);
       const start = (monthPicked(mv, s.ui.money.arrMonth) || {}).key;
       off.push(moneyLine(el, {
-        keys, labels: pts.map((x) => x.label), initials: pts.map((x) => String(x.label || "").slice(0, 1)), values: pts.map((x) => x.value), axis: axisShort, tip: (v) => mrrShort(v),
+        keys, labels: pts.map((x) => x.label), initials: pts.map((x) => String(x.label || "").slice(0, 1)), values: pts.map((x) => x.value), axis: axisShort, tip: (v, i) => `${pts[i].label} · ${mrrShort(v)}`,
         now: keys.indexOf(nowKey), start: keys.indexOf(start), sticky: true, points: true,
-        onRead: (i) => { s.ui.money.arrMonth = pts[i].key; if (rd) render(rd, monthRead(pts[i], !!mv.ahead)); },
+        onRead: (i) => { if (i === null) return; s.ui.money.arrMonth = pts[i].key; if (rd) render(rd, monthRead(pts[i], !!mv.ahead)); },
       }).destroy);
     } else if (mv && el && !mv.loading) {
       const ser = lineSeries(mv);
+      // the line climbs to the big number (Dec 24): each point the total so far
+      const run = cumulative((mv.points || []), mv.total).map((x) => x.value);
       const rd = root.querySelector(".hm-read");
       const rest = rd ? rd.textContent : "";
       off.push(moneyLine(el, {
-        keys: ser.keys, values: ser.values, axis: axisShort, tip: (v, i) => `${pointWords(mv, ser.keys[i]).replace("Week of ", "")} · ${mrrShort(v)}`,
-        onRead: (i) => { if (rd) rd.textContent = i === null ? rest : `${pointWords(mv, ser.keys[i])} · ${usd(ser.values[i])}`; },
+        keys: ser.keys, values: run, axis: axisShort, tip: (v, i) => `${pointWords(mv, ser.keys[i]).replace("Week of ", "")} · ${mrrShort(v)}`,
+        onRead: (i) => { if (rd) rd.textContent = i === null ? rest : `${pointWords(mv, ser.keys[i])} · ${usd(run[i])} so far`; },
       }).destroy);
     }
     // a window made wider or narrower across the line gets the other layout
