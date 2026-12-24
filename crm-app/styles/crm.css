@@ -1483,7 +1483,7 @@ body.crm:not(.page){
   --gl-card:linear-gradient(180deg,#fff 0%,#fff 100%);
   --gl-card-line:rgba(255,255,255,.95);
   --gl-card-sh:0 0 0 .5px rgba(18,18,40,.04),0 4px 24px rgba(18,18,40,.1);
-  --gl-float:linear-gradient(180deg,rgba(248,248,251,.74) 0%,rgba(242,242,246,.66) 100%);--gl-fblur:saturate(1.15) blur(2.5px);--gl-rim:rgba(255,255,255,.96);
+  --gl-float:linear-gradient(180deg,rgba(248,248,251,.64) 0%,rgba(242,242,246,.54) 100%);--gl-fblur:saturate(1.15) blur(2.5px);--gl-rim:rgba(255,255,255,.96);
   --gl-float-sh:inset 0 0 6px 1px rgba(255,255,255,.9),0 0 0 .5px rgba(18,18,21,.17),0 4px 16px rgba(18,18,40,.09);
   --gl-sheet:rgba(250,250,252,.8);
   --gl-blur:saturate(1.8) blur(24px);
@@ -1491,13 +1491,13 @@ body.crm:not(.page){
   --top-bg:rgba(242,242,246,.6);--toast-bg:rgba(30,30,34,.78);
 }
 html:not([data-theme="light"]) body.crm:not(.page){
-  --gl-card:linear-gradient(180deg,rgba(44,45,50,.82) 0%,rgba(29,30,34,.76) 100%);
-  --gl-card-line:rgba(255,255,255,.09);
-  --gl-card-sh:inset 0 1px 0 rgba(255,255,255,.07),0 1px 2px rgba(0,0,0,.3),0 12px 30px -14px rgba(0,0,0,.6);
-  --gl-float:linear-gradient(180deg,rgba(96,98,108,.58) 0%,rgba(66,68,78,.5) 100%);--gl-fblur:saturate(1.3) blur(6px);--gl-rim:rgba(255,255,255,.2);
-  --gl-float-sh:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 6px 1px rgba(255,255,255,.05),0 0 0 .5px rgba(0,0,0,.6),0 8px 24px -6px rgba(0,0,0,.6);
-  --gl-sheet:rgba(28,29,33,.82);
-  --gl-track:rgba(118,118,128,.24);--gl-on:linear-gradient(180deg,rgba(99,100,106,.95) 0%,rgba(78,79,85,.92) 100%);--gl-on-sh:inset 0 1px 0 rgba(255,255,255,.16),0 3px 8px rgba(0,0,0,.35);
+  --gl-card:linear-gradient(180deg,rgba(255,255,255,.115) 0%,rgba(255,255,255,.105) 100%);--gl-in:rgba(255,255,255,.055);--gl-in-line:rgba(255,255,255,.08);
+  --gl-card-line:rgba(255,255,255,.16);
+  --gl-card-sh:inset 0 0 12px rgba(255,255,255,.07);
+  --gl-float:linear-gradient(180deg,rgba(88,88,94,.44) 0%,rgba(84,84,90,.4) 100%);--gl-fblur:brightness(1.25) saturate(1.2) blur(3px);--gl-rim:rgba(255,255,255,.22);
+  --gl-float-sh:inset 0 0 12px rgba(255,255,255,.1),0 8px 24px -8px rgba(0,0,0,.45);
+  --gl-sheet:rgba(40,40,45,.74);
+  --gl-track:rgba(118,118,128,.24);--gl-on:linear-gradient(180deg,rgba(255,255,255,.19) 0%,rgba(255,255,255,.17) 100%);--gl-on-sh:inset 0 0 0 .5px rgba(255,255,255,.14);
   --top-bg:rgba(17,18,20,.5);--toast-bg:rgba(58,58,64,.72);
 }
 /* the canvas: one plain grey the cards float on (Dec 23, the owner: "you don't need a red fade in the background") */
@@ -1513,6 +1513,7 @@ body.crm:not(.page) :is(.card:not(.alert),.rs-card,.list,.fm-card,.cc,.lc,.vl-ca
 body.crm:not(.page) .rs-tile:not(.info){background:var(--gl-card)}
 body.crm:not(.page) .rs-tile:not(.info):not([aria-pressed="true"]):not([aria-current="true"]){box-shadow:var(--gl-card-sh)}
 body.crm:not(.page) :is(.card,.rs-card,.list) :is(.card,.rs-card,.list){box-shadow:none}
+html:not([data-theme="light"]) body.crm:not(.page) .hm-item{background:var(--gl-in);border-color:var(--gl-in-line)}
 body.crm:not(.page) .rs-dashed{background:transparent;box-shadow:none}
 /* what floats: frosted glass */
 body.crm:not(.page) .top{-webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur)}
@@ -1554,7 +1555,7 @@ body.crm:not(.page) .fm-acts .rnd:not(.fm-av){background:var(--gl-on);border-col
 }
 /* Reduce Transparency: solid everything, no glows */
 @media (prefers-reduced-transparency:reduce){
-  body.crm:not(.page){--gl-card:var(--card);--gl-float:var(--card);--gl-sheet:var(--sheet-bg);--gl-on:var(--card);--top-bg:var(--mist);--toast-bg:#1e1e22}
-  html:not([data-theme="light"]) body.crm:not(.page){--gl-card:var(--card);--gl-float:#232428;--gl-sheet:#18191c;--gl-on:#2c2d31;--toast-bg:#3a3a40}
+  body.crm:not(.page){--gl-card:var(--card);--gl-in:var(--card-2);--gl-in-line:var(--card-line);--gl-float:var(--card);--gl-sheet:var(--sheet-bg);--gl-on:var(--card);--top-bg:var(--mist);--toast-bg:#1e1e22}
+  html:not([data-theme="light"]) body.crm:not(.page){--gl-card:var(--card);--gl-in:var(--card-2);--gl-in-line:var(--card-line);--gl-card-line:var(--card-line);--gl-float:#232428;--gl-sheet:#18191c;--gl-on:#2c2d31;--toast-bg:#3a3a40}
   body.crm:not(.page) :is(.top,.tabs.pill,.fab,.qk-pill,.qk-x,.pop,.toast,.sheet,.top-bar .rnd,.hm-ranges,.hm-seg.hm-mview){-webkit-backdrop-filter:none;backdrop-filter:none}
 }
