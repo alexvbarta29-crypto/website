@@ -1479,34 +1479,41 @@ body.crm:not(.page) :is(.tabs.pill,.fab,.qk-pill,.pop){-webkit-backdrop-filter:s
    makes everything solid. Nothing here animates (transform and opacity only,
    in the motion block above). */
 body.crm:not(.page){
-  --gl-card:linear-gradient(180deg,#fff 0%,#fdfdfe 100%);
+  --gl-card:linear-gradient(180deg,rgba(255,255,255,.72) 0%,rgba(255,255,255,.5) 100%);--gl-cblur:saturate(1.8) blur(18px);--gl-in:rgba(255,255,255,.55);--gl-in-line:rgba(255,255,255,.8);
   --gl-card-line:rgba(255,255,255,.95);
-  --gl-card-sh:inset 0 1px 0 rgba(255,255,255,.9),0 0 0 .5px rgba(18,18,21,.07),0 2px 4px rgba(18,18,21,.04),0 14px 32px -10px rgba(18,18,21,.18);
-  --gl-float:linear-gradient(180deg,rgba(255,255,255,.46) 0%,rgba(255,255,255,.26) 100%);--gl-fblur:saturate(2) blur(12px);
-  --gl-float-sh:inset 0 1.5px 1px -.5px #fff,inset 0 -1.5px 1px -.5px rgba(255,255,255,.9),inset 0 0 10px rgba(255,255,255,.55),0 0 0 .5px rgba(18,18,21,.3),0 10px 28px -6px rgba(18,18,21,.24);
+  --gl-card-sh:inset 0 1.5px 1px -.5px #fff,inset 0 -1.5px 1px -.5px rgba(255,255,255,.85),inset 0 0 14px rgba(255,255,255,.5),0 0 0 .5px rgba(18,18,21,.16),0 2px 4px rgba(18,18,21,.05),0 16px 34px -12px rgba(18,18,21,.26);
+  --gl-float:linear-gradient(180deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,.14) 100%);--gl-fblur:saturate(2.2) blur(9px);
+  --gl-float-sh:inset 0 2px 1.5px -1px #fff,inset 0 -2px 1.5px -1px #fff,inset 0 0 12px rgba(255,255,255,.7),0 0 0 .5px rgba(18,18,21,.34),0 12px 30px -6px rgba(18,18,21,.3);
   --gl-sheet:rgba(250,250,252,.8);
   --gl-blur:saturate(1.8) blur(24px);
-  --gl-track:rgba(118,118,128,.12);--gl-on:linear-gradient(180deg,#fff 0%,rgba(255,255,255,.88) 100%);--gl-on-sh:inset 0 1px 0 #fff,0 0 0 .5px rgba(18,18,21,.08),0 3px 8px rgba(18,18,21,.12);
+  --gl-track:rgba(118,118,128,.12);--gl-on:linear-gradient(180deg,rgba(255,255,255,.95) 0%,rgba(255,255,255,.7) 100%);--gl-on-sh:inset 0 1px 0 #fff,0 0 0 .5px rgba(18,18,21,.08),0 3px 8px rgba(18,18,21,.12);
   --top-bg:rgba(238,238,242,.6);--toast-bg:rgba(30,30,34,.78);
 }
 html:not([data-theme="light"]) body.crm:not(.page){
-  --gl-card:linear-gradient(180deg,rgba(44,45,50,.82) 0%,rgba(29,30,34,.76) 100%);
-  --gl-card-line:rgba(255,255,255,.09);
-  --gl-card-sh:inset 0 1px 0 rgba(255,255,255,.07),0 1px 2px rgba(0,0,0,.3),0 12px 30px -14px rgba(0,0,0,.6);
-  --gl-float:linear-gradient(180deg,rgba(150,152,160,.26) 0%,rgba(110,112,120,.18) 100%);--gl-fblur:saturate(2) blur(12px);
+  --gl-card:linear-gradient(180deg,rgba(120,122,132,.3) 0%,rgba(80,82,92,.2) 100%);--gl-cblur:saturate(1.8) blur(18px);--gl-in:rgba(255,255,255,.07);--gl-in-line:rgba(255,255,255,.1);
+  --gl-card-line:rgba(255,255,255,.14);
+  --gl-card-sh:inset 0 1.5px 1px -.5px rgba(255,255,255,.5),inset 0 -1.5px 1px -.5px rgba(255,255,255,.3),inset 0 0 14px rgba(255,255,255,.05),0 0 0 .5px rgba(0,0,0,.7),0 14px 32px -12px rgba(0,0,0,.7);
+  --gl-float:linear-gradient(180deg,rgba(150,152,160,.22) 0%,rgba(110,112,120,.12) 100%);--gl-fblur:saturate(2.2) blur(9px);
   --gl-float-sh:inset 0 1.5px 1px -.5px rgba(255,255,255,.6),inset 0 -1.5px 1px -.5px rgba(255,255,255,.4),inset 0 0 10px rgba(255,255,255,.07),0 0 0 .5px rgba(0,0,0,.7),0 12px 32px -6px rgba(0,0,0,.6);
   --gl-sheet:rgba(28,29,33,.82);
   --gl-track:rgba(118,118,128,.24);--gl-on:linear-gradient(180deg,rgba(99,100,106,.95) 0%,rgba(78,79,85,.92) 100%);--gl-on-sh:inset 0 1px 0 rgba(255,255,255,.16),0 3px 8px rgba(0,0,0,.35);
   --top-bg:rgba(17,18,20,.5);--toast-bg:rgba(58,58,64,.72);
 }
-/* the canvas: one plain grey the cards float on (Dec 23, the owner: "you don't need a red fade in the background") */
+/* the canvas: grey light and shade, never red (Dec 23, the owner: "you don't need a red fade in the background";
+   Dec 24, with the iPhone's Control Center: "just like iOS 27": glass needs something behind it to show) */
+body.crm:not(.page){--canvas:radial-gradient(120% 55% at 100% 0%,#fff 0%,rgba(255,255,255,0) 60%),radial-gradient(110% 50% at 0% 45%,rgba(196,198,210,.75) 0%,rgba(196,198,210,0) 62%),radial-gradient(120% 55% at 100% 100%,rgba(206,208,220,.8) 0%,rgba(206,208,220,0) 60%)}
+html:not([data-theme="light"]) body.crm:not(.page){--canvas:radial-gradient(120% 55% at 100% 0%,rgba(70,72,82,.75) 0%,rgba(70,72,82,0) 60%),radial-gradient(110% 50% at 0% 45%,rgba(52,54,62,.8) 0%,rgba(52,54,62,0) 62%),radial-gradient(120% 55% at 100% 100%,rgba(60,62,72,.7) 0%,rgba(60,62,72,0) 60%)}
 body.crm:not(.page) .app{background:var(--mist)}
+@media (max-width:899px){body.crm:not(.page) .app{background:var(--canvas),var(--mist)}}
 body.crm:not(.page) .subnav{background:transparent}
 @media (max-width:899px){
   /* (nothing scrolls under a top-level screen's top: clear, no blur to pay for) */
   body.crm:not(.page) .app.big-top .top,body.crm:not(.page) .app.own-head .top,body.crm:not(.page) .app.own-head:not(.at-home) .top{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
 }
-/* cards and lists: a glossy sheen, no blur of their own */
+/* cards and lists: glass tiles (see-through with a lit rim, like Flyra's cards in Apple's glass; no blur of their own:
+   only the smooth canvas is behind them, so long lists scroll as fast as before) */
+@media (max-width:899px){
+  body.crm:not(.page) .hm-item{background:var(--gl-in);border-color:var(--gl-in-line)}}
 body.crm:not(.page) :is(.card:not(.alert),.rs-card,.list,.fm-card,.cc,.lc,.vl-card:not(:active),.rs-lcard,.hm-card,.hd-n:not(.ink)){background:var(--gl-card);border-color:var(--gl-card-line);box-shadow:var(--gl-card-sh)}
 /* (a tile keeps its outline: the one that is on is drawn outlined) */
 body.crm:not(.page) .rs-tile:not(.info){background:var(--gl-card)}
@@ -1517,7 +1524,7 @@ body.crm:not(.page) .rs-dashed{background:transparent;box-shadow:none}
 body.crm:not(.page) .top{-webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur)}
 body.crm:not(.page) :is(.pop,.toast){-webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur)}
 /* (Dec 24, the owner, with the iPhone's Control Center: "as glassy as this": what floats is clear glass with
-   a lit rim, what's behind shows through; the cards stay white) */
+   a lit rim, what's behind shows through; later that day, "more glassy ... just like iOS 27": the cards are glass too) */
 body.crm:not(.page) :is(.tabs.pill,.fab,.qk-pill,.qk-x,.hm-ranges,.hm-seg.hm-mview){-webkit-backdrop-filter:var(--gl-fblur);backdrop-filter:var(--gl-fblur)}
 body.crm:not(.page) .tabs.pill .tab:not([aria-current="page"]){color:var(--ink-2)}
 body.crm:not(.page) :is(.tabs.pill,.fab,.qk-x),body.crm:not(.page) .app.rs-shell :is(.tabs.pill,.fab){background:var(--gl-float);border-color:var(--glass-line);box-shadow:var(--gl-float-sh)}
@@ -1552,7 +1559,7 @@ body.crm:not(.page) .fm-acts .rnd:not(.fm-av){background:var(--gl-on);border-col
 }
 /* Reduce Transparency: solid everything, no glows */
 @media (prefers-reduced-transparency:reduce){
-  body.crm:not(.page){--gl-card:var(--card);--gl-float:var(--card);--gl-sheet:var(--sheet-bg);--gl-on:var(--card);--top-bg:var(--mist);--toast-bg:#1e1e22}
-  html:not([data-theme="light"]) body.crm:not(.page){--gl-card:var(--card);--gl-float:#232428;--gl-sheet:#18191c;--gl-on:#2c2d31;--toast-bg:#3a3a40}
-  body.crm:not(.page) :is(.top,.tabs.pill,.fab,.qk-pill,.qk-x,.pop,.toast,.sheet,.top-bar .rnd){-webkit-backdrop-filter:none;backdrop-filter:none}
+  body.crm:not(.page){--gl-card:var(--card);--gl-in:var(--card-2);--gl-in-line:var(--card-line);--canvas:none;--gl-float:var(--card);--gl-sheet:var(--sheet-bg);--gl-on:var(--card);--top-bg:var(--mist);--toast-bg:#1e1e22}
+  html:not([data-theme="light"]) body.crm:not(.page){--gl-card:var(--card);--canvas:none;--gl-float:#232428;--gl-sheet:#18191c;--gl-on:#2c2d31;--toast-bg:#3a3a40}
+  body.crm:not(.page) :is(.top,.tabs.pill,.fab,.qk-pill,.qk-x,.pop,.toast,.sheet,.top-bar .rnd,.card,.rs-card,.list,.fm-card,.cc,.lc,.rs-lcard,.hm-card,.hd-n,.hm-ranges,.hm-seg){-webkit-backdrop-filter:none;backdrop-filter:none}
 }
