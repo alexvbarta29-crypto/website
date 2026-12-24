@@ -180,7 +180,7 @@ export function pairChart(el, spec) {
 // line stops there). labels: the names under the points (as many as fit,
 // always `now`'s; `initials` instead when they can't all fit). firm: the part of each value drawn deeper. nowAt: where
 // today is, in points (1.5: halfway between the second and the third);
-// the line after it is dashed. tip(v): a point's short value over its dot.
+// the line after it is dashed. tip(v, i): a point's short value over its dot.
 let lines = 0;
 const drawn = new Set();
 // which of n names under the points show: as many as fit without touching
@@ -246,7 +246,7 @@ export function moneyLine(el, spec) {
     // the month names that fit (11 px); where some would have to go, each month's initial instead (iOS's
     // charts: "N D J F ..."), so every month keeps its name
     let names = labels;
-    let named = labels ? xMarks(labels.map((t) => labelWidth(t, 11)), slot, nowI >= 0 ? nowI : n - 1) : [];
+    let named = labels ? xMarks(labels.map((t) => labelWidth(t, 11)), slot, nowI >= 0 ? nowI : n - 1, 2) : [];
     if (labels && spec.initials && named.length < n) { names = spec.initials; named = xMarks(names.map((t) => labelWidth(t, 11)), slot, nowI >= 0 ? nowI : n - 1); }
     const cls = (base, i) => base + (i === nowI ? " now" : "");
     const lx = (i) => { const w = labelWidth(names[i], 11) / 2 + 1; return fix(Math.min(Math.max(x(i), w), W - w)); };
@@ -287,10 +287,14 @@ export function moneyLine(el, spec) {
     set(".hf-halo", { cx, cy, visibility: "visible" });
     const tip = el.querySelector(".hf-tip");
     if (tip && spec.tip) {
-      const t = spec.tip(vals[sel]);
+      const t = spec.tip(vals[sel], sel);
       const w = Math.ceil(labelWidth(t, 13)) + 18;
       const tx = Math.min(Math.max(cx, geo.x0 + w / 2 - 6), geo.W - w / 2 - 1);
-      tip.setAttribute("transform", `translate(${fix(tx - w / 2)},${fix(Math.max(0, cy - 32))})`);
+      const to = [fix(tx - w / 2), fix(Math.max(0, cy - 36))];
+      tip.setAttribute("transform", `translate(${to[0]},${to[1]})`);
+      // (the same place as a style too, so the pill glides from point to point; it lands at once the first time)
+      if (tip.getAttribute("visibility") === "hidden") { tip.style.transition = "none"; requestAnimationFrame(() => { tip.style.transition = ""; }); }
+      tip.style.transform = `translate(${to[0]}px,${to[1]}px)`;
       tip.querySelector("rect").setAttribute("width", w);
       const tt = tip.querySelector("text");
       tt.setAttribute("x", fix(w / 2));

@@ -316,6 +316,7 @@ function moneyTop(s, ctx) {
       <div class="hm-ranges" role="group" aria-label="Period">${ranges.map(([k, l, words]) => html`<button type="button" class="${k === range ? "on" : ""}" ${attrs({ "data-hm": "m-range", "data-v": k, "aria-pressed": k === range ? "true" : "false", "aria-label": words })}>${l}</button>`)}</div>
       <button type="button" class="hm-range" data-hm="m-ranges" aria-haspopup="dialog" aria-label="${`Period: ${shown(range)[2]}`}"><span>${shown(range)[1]}</span>${ic("chevron-down")}</button>
     </div>
+    <div class="hm-mcard">
     <h3 class="hm-mper" id="hm-m-h"><span class="sr">${view === "arr" ? "ARR" : "Revenue"}, </span>${periodWords(v)}</h3>
     <div class="hm-mhead" ${attrs({ "aria-busy": loading ? "true" : "false" })}>
       <div class="hm-mmain">
@@ -325,15 +326,15 @@ function moneyTop(s, ctx) {
     </div>
     ${!loading && view === "revenue" && v.missing ? html`<p class="hm-note">${MISSING[v.missing] || "Rotor's numbers aren't in yet."}</p>` : ""}
     ${loading ? html`<div class="hc hf" aria-hidden="true"></div>`
-      : drawn && months ? html`<p class="hm-bcap" aria-hidden="true">Recurring by month<span class="hb-key"><i class="k-solid"></i>${ahead ? "Scheduled" : "Done"}<i class="k-soft"></i>${ahead ? "Projected" : "Scheduled"}</span></p>
-        <div class="hc hf hl" data-chart="arr" tabindex="0" role="group" aria-label="${`Recurring revenue each month: the plan visits in it${ahead ? ", scheduled and projected" : ""}, ${v.label || ""}. Drag along the line or use the arrow keys to pick a month.`}"></div>
-        <div class="hm-mread" id="hm-mread" aria-live="polite">${monthRead(monthPicked(v, ui.arrMonth), ahead)}</div>
+      : drawn && months ? html`<div class="hc hf hl" data-chart="arr" tabindex="0" role="group" aria-label="${`Recurring revenue each month: the plan visits in it${ahead ? ", scheduled and projected" : ""}, ${v.label || ""}. Drag along the line or use the arrow keys to pick a month.`}"></div>
+        <div class="hm-mread sr" id="hm-mread" aria-live="polite">${monthRead(monthPicked(v, ui.arrMonth), ahead)}</div>
         ${ahead ? srTable(`Recurring revenue each month, ${v.label || ""}`, ["Month", "Recurring revenue", "Scheduled", "Projected", "Plan visits", "ARR at the month's end", "Plans renewing", "Plans ending", "Plans starting"], v.points.map((x) => [pointWords(v, x.key), usd(x.value), usd(x.scheduled), usd(x.projected), String(x.visits), usd(x.arr), String(x.renewing), String(x.ending), String(x.starting)]))
           : srTable(`Recurring revenue each month, ${v.label || ""}`, ["Month", "Recurring revenue", "Done", "Scheduled", "Plan visits", "ARR at the month's end", "Plans added", "Plans lost"], v.points.filter((x) => x.value !== null).map((x) => [pointWords(v, x.key), usd(x.value), usd(x.done), usd(x.scheduled), String(x.visits), usd(x.arr), String(x.added), String(x.lost)]))}`
       : drawn ? html`<div class="hc hf" data-chart="${view}" tabindex="0" role="group" aria-label="${`${what} by ${grainWord}, ${v.label || ""}. Arrow keys read each point.`}"></div>
         ${srTable(`${what} by ${grainWord}, ${v.label || ""}`, [v.grain === "week" ? "Week of" : v.grain === "month" ? "Month" : "Day", what], ser.keys.map((k, i) => [k, i]).filter(([, i]) => ser.values[i] !== null).map(([k, i]) => [pointWords(v, k), usd(ser.values[i])]))}`
       : html`<p class="hm-note hm-nochart">${view === "arr" ? (v.total === null ? "ARR shows here once there are plans." : months ? "No plan visits in these months." : "No recurring plans in this period.") : v.missing ? "" : v.total === null ? "Nothing counted for this period yet." : "Nothing collected in this period."}</p>`}
-    <div class="hm-mfoot"><span class="hm-read" id="read-${view}" aria-live="polite">${note}</span><span class="hm-upd">${updated}</span></div>
+    <div class="hm-mfoot sr"><span class="hm-read" id="read-${view}" aria-live="polite">${note}</span> <span class="hm-upd">${updated}</span></div>
+    </div>
   </section>`;
 }
 // a point's words: a day ("Nov 13"), a week ("Week of Nov 9"), a month ("Oct 2026")
@@ -706,23 +707,18 @@ export default {
     const mv = m && (s.ui.money.view === "arr" ? m.arr_view : m.revenue_view);
     const el = root.querySelector(`[data-chart="${s.ui.money.view}"]`);
     if (mv && el && !mv.loading && s.ui.money.view === "arr" && mv.grain === "month") {
-      // ARR by month (Dec 24: a smooth line, not bars): each point its month's recurring revenue, the firm part
-      // (scheduled ahead, done in the past) a deeper wash under it, the line dashed after today; a tap or a drag
-      // picks a month, its readout under the line
+      // ARR by month (Dec 24: a smooth line, not bars): each point its month's recurring revenue, one
+      // unbroken line and wash; a tap or a drag picks a month (its details are read to screen readers only:
+      // Dec 23, the owner: "remove the info from the bottom")
       const pts = mv.points || [];
       const rd = root.querySelector("#hm-mread");
       const last = pts.filter((x) => x.value !== null && x.value !== undefined).pop();
       const keys = pts.map((x) => x.key);
       const nowKey = String(mv.through || mv.to || "").slice(0, 7) || (last && last.key);
-      const today = localDate(s.now);
-      const ti = keys.indexOf(today.slice(0, 7));
-      const days = new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)), 0)).getUTCDate();
-      const nowAt = ti >= 0 ? ti + (Number(today.slice(8, 10)) - 1) / days : keys.length && keys[0] > today.slice(0, 7) ? 0 : null;
       const start = (monthPicked(mv, s.ui.money.arrMonth) || {}).key;
       off.push(moneyLine(el, {
         keys, labels: pts.map((x) => x.label), initials: pts.map((x) => String(x.label || "").slice(0, 1)), values: pts.map((x) => x.value), axis: axisShort, tip: (v) => mrrShort(v),
-        firm: pts.map((x) => (x.value === null || x.value === undefined ? null : Number(x.value) - softOf(x, !!mv.ahead))),
-        now: keys.indexOf(nowKey), nowAt, start: keys.indexOf(start), sticky: true, points: true,
+        now: keys.indexOf(nowKey), start: keys.indexOf(start), sticky: true, points: true,
         onRead: (i) => { s.ui.money.arrMonth = pts[i].key; if (rd) render(rd, monthRead(pts[i], !!mv.ahead)); },
       }).destroy);
     } else if (mv && el && !mv.loading) {
@@ -730,7 +726,7 @@ export default {
       const rd = root.querySelector(".hm-read");
       const rest = rd ? rd.textContent : "";
       off.push(moneyLine(el, {
-        keys: ser.keys, values: ser.values, axis: axisShort, tip: (v) => mrrShort(v),
+        keys: ser.keys, values: ser.values, axis: axisShort, tip: (v, i) => `${pointWords(mv, ser.keys[i]).replace("Week of ", "")} · ${mrrShort(v)}`,
         onRead: (i) => { if (rd) rd.textContent = i === null ? rest : `${pointWords(mv, ser.keys[i])} · ${usd(ser.values[i])}`; },
       }).destroy);
     }

@@ -85,10 +85,10 @@ whole screen.) "Reduce Transparency" on a device makes them solid.
 
 **Liquid glass (Dec 24, the owner: "give everything like the glossy type
 look or the glassy see-through transparent like on Flyra and iOS 27")**,
-the section after it in crm.css, through the shared tokens (`--glow`,
+the section after it in crm.css, through the shared tokens (
 `--gl-card`, `--gl-float`, `--gl-sheet`, `--gl-on`, `--gl-track`) so every
-screen gets it: a few soft glows in the logo red, a peach and a rose on
-the canvas (never blue); frosted top, bar, +, sheets, the Menu, menus,
+screen gets it: a plain grey canvas the cards float on (its red
+glows left on Dec 23); frosted top, bar, +, sheets, the Menu, menus,
 toasts and the top's search (a blur with more saturation, a bright
 hairline on top, a soft layered shadow); cards and lists a glossy sheen (a
 light gradient, a hairline highlight, a gentle shadow) with no blur of

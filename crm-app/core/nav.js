@@ -1277,7 +1277,7 @@ export const THEME_MOVED_KEY = "crm-theme-white";
 export const THEMES = Object.freeze([["light", "Light"], ["dark", "Dark"], ["auto", "Automatic"]]);
 export const DEFAULT_THEME = "light";
 // the canvas of each (the status bar and the frame behind the app match it)
-export const CANVAS = Object.freeze({ light: "#f6f6f8", dark: "#111214" });
+export const CANVAS = Object.freeze({ light: "#eeeef2", dark: "#111214" });
 
 let mem = null;   // a browser that keeps nothing: the choice lasts until the page closes
 const known = (v) => THEMES.some(([k]) => k === v);

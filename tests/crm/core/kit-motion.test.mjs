@@ -168,7 +168,7 @@ test("Light is the default; a Dark from before is moved to Light once, then the 
   globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
   try {
     assert.equal(nav.DEFAULT_THEME, "light");
-    assert.equal(nav.CANVAS.light, "#f6f6f8");
+    assert.equal(nav.CANVAS.light, "#eeeef2");
     nav._resetThemeMove();
     assert.equal(nav.themeChoice(), "light", "a new phone: Light");
     assert.equal(store.get(nav.THEME_MOVED_KEY), "1");

@@ -27,7 +27,7 @@
 :root{
   color-scheme:light;
   /* color (light: Rotor's) */
-  --ink:#111114;--ink-2:#3a3a3f;--ink-3:#636366;--muted:#636366;--line:#e7e7eb;--line-2:#d9d9df;--mist:#f6f6f8;--mist-2:#ececf0;--card:#fff;--card-2:#f3f3f6;
+  --ink:#111114;--ink-2:#3a3a3f;--ink-3:#636366;--muted:#636366;--line:#e7e7eb;--line-2:#d9d9df;--mist:#eeeef2;--mist-2:#e6e6eb;--card:#fff;--card-2:#f3f3f6;
   --fill:rgba(22,22,27,.045);--fill-2:rgba(22,22,27,.085);
   --coral:#fb4d3d;--coral-2:#ff6a3d;--coral-ink:#d0331f;--coral-wash:rgba(251,77,61,.09);--coral-ring:rgba(251,77,61,.22);
   /* the brand red (Nov 2026, the owner: "the same color as my logo red"): every filled red is the logo's
@@ -51,7 +51,7 @@
   --bar-pill:rgba(255,255,255,.92);--bar-line:rgba(18,18,21,.1);
   --tab-on:rgba(18,18,21,.07);--seg-track:#ececf0;--seg-on:#fff;--seg-on-ink:#111114;--seg-on-sh:0 1px 3px rgba(18,18,21,.12),0 1px 1px rgba(18,18,21,.04);
   --sheet-bg:#f6f6f8;--pop-bg:#fff;--input-bg:#fff;--scrim:rgba(10,10,12,.42);--dim:rgba(236,236,240,.55);
-  --avatar-bg:#3a3a3f;--avatar-ink:#fff;--map-blank:#eef0eb;--hero:linear-gradient(180deg,#f6f6f8 0%,#f6f6f8 100%);--hero-top:#f6f6f8;
+  --avatar-bg:#3a3a3f;--avatar-ink:#fff;--map-blank:#eef0eb;--hero:linear-gradient(180deg,#eeeef2 0%,#eeeef2 100%);--hero-top:#eeeef2;
   /* the Rotor-style kit (Nov 2026): caps labels, the grey pill button, the red + */
   --label:#66666c;--fill-pill:#efeff2;--fab-red:#fb4d3d;
   /* the desk's rail and top bar (Flyra's): a faint grey rail, the current icon on a white tile */
@@ -1470,29 +1470,27 @@ body.crm:not(.page) :is(.tabs.pill,.fab,.qk-pill,.pop){-webkit-backdrop-filter:s
 
 /* ------------------------------------------------------------ liquid glass (Dec 24 2026)
    The owner: "give everything like the glossy type look or the glassy see-through transparent like on
-   Flyra and iOS 27". Over the Dec 22 floating glass: the canvas gets a few soft, brand-tinted glows (the
-   logo red, a peach, a rose; never blue) so glass has something to show; what floats (the top, the
+   Flyra and iOS 27". Over the Dec 22 floating glass: the canvas is plain (its brand-tinted
+   glows left on Dec 23); what floats (the top, the
    bar and the +, sheets and menus, toasts, the round buttons) is frosted (a blur and more saturation,
    a bright hairline on top, a soft layered shadow); cards and lists get a glossy sheen (a light gradient,
    a hairline highlight, a gentle shadow) with no blur of their own, so long lists scroll as fast as
    before. Segmented controls are a clear track with a glass pill. Text stays on near-opaque glass (4.5:1
    and up in both themes). Without backdrop-filter the floating pieces are solid; Reduce Transparency
-   makes everything solid and takes the glows away. Nothing here animates (transform and opacity only,
+   makes everything solid. Nothing here animates (transform and opacity only,
    in the motion block above). */
 body.crm:not(.page){
-  --glow:radial-gradient(520px 380px at 92% -4%,rgba(251,77,61,.16),transparent 70%),radial-gradient(460px 360px at -12% 30%,rgba(255,159,112,.16),transparent 70%),radial-gradient(520px 420px at 108% 72%,rgba(255,120,140,.11),transparent 70%),radial-gradient(480px 380px at 12% 108%,rgba(251,77,61,.09),transparent 70%);
-  --gl-card:linear-gradient(180deg,rgba(255,255,255,.94) 0%,rgba(255,255,255,.8) 100%);
+  --gl-card:linear-gradient(180deg,#fff 0%,#fdfdfe 100%);
   --gl-card-line:rgba(255,255,255,.95);
-  --gl-card-sh:inset 0 1px 0 rgba(255,255,255,.9),0 0 0 .5px rgba(18,18,21,.07),0 1px 2px rgba(18,18,21,.04),0 10px 28px -12px rgba(18,18,21,.14);
-  --gl-float:rgba(255,255,255,.6);
+  --gl-card-sh:inset 0 1px 0 rgba(255,255,255,.9),0 0 0 .5px rgba(18,18,21,.07),0 2px 4px rgba(18,18,21,.04),0 14px 32px -10px rgba(18,18,21,.18);
+  --gl-float:rgba(255,255,255,.78);
   --gl-float-sh:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35),0 0 0 .5px rgba(18,18,21,.1),0 10px 30px -6px rgba(18,18,21,.18);
   --gl-sheet:rgba(250,250,252,.8);
   --gl-blur:saturate(1.8) blur(24px);
   --gl-track:rgba(118,118,128,.12);--gl-on:linear-gradient(180deg,#fff 0%,rgba(255,255,255,.88) 100%);--gl-on-sh:inset 0 1px 0 #fff,0 0 0 .5px rgba(18,18,21,.08),0 3px 8px rgba(18,18,21,.12);
-  --top-bg:rgba(246,246,248,.55);--toast-bg:rgba(30,30,34,.78);
+  --top-bg:rgba(238,238,242,.6);--toast-bg:rgba(30,30,34,.78);
 }
 html:not([data-theme="light"]) body.crm:not(.page){
-  --glow:radial-gradient(520px 380px at 92% -4%,rgba(251,77,61,.2),transparent 70%),radial-gradient(460px 360px at -12% 30%,rgba(255,120,80,.1),transparent 70%),radial-gradient(520px 420px at 108% 72%,rgba(255,90,120,.09),transparent 70%),radial-gradient(480px 380px at 12% 108%,rgba(251,77,61,.08),transparent 70%);
   --gl-card:linear-gradient(180deg,rgba(44,45,50,.82) 0%,rgba(29,30,34,.76) 100%);
   --gl-card-line:rgba(255,255,255,.09);
   --gl-card-sh:inset 0 1px 0 rgba(255,255,255,.07),0 1px 2px rgba(0,0,0,.3),0 12px 30px -14px rgba(0,0,0,.6);
@@ -1502,8 +1500,8 @@ html:not([data-theme="light"]) body.crm:not(.page){
   --gl-track:rgba(118,118,128,.24);--gl-on:linear-gradient(180deg,rgba(99,100,106,.95) 0%,rgba(78,79,85,.92) 100%);--gl-on-sh:inset 0 1px 0 rgba(255,255,255,.16),0 3px 8px rgba(0,0,0,.35);
   --top-bg:rgba(17,18,20,.5);--toast-bg:rgba(58,58,64,.72);
 }
-/* the canvas: the glows stay put while the page scrolls over them */
-body.crm:not(.page) .app{background:var(--glow),var(--mist)}
+/* the canvas: one plain grey the cards float on (Dec 23, the owner: "you don't need a red fade in the background") */
+body.crm:not(.page) .app{background:var(--mist)}
 body.crm:not(.page) .subnav{background:transparent}
 @media (max-width:899px){
   /* (nothing scrolls under a top-level screen's top: clear, no blur to pay for) */
@@ -1546,12 +1544,12 @@ body.crm:not(.page) .rs-seg-b[aria-selected="true"]::before,body.crm:not(.page) 
 body.crm:not(.page) .fm-acts .rnd:not(.fm-av){background:var(--gl-on);border-color:var(--gl-card-line);box-shadow:var(--gl-on-sh)}
 /* no backdrop-filter (an old browser): the floating pieces are solid, so text never sits on a busy page */
 @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
-  body.crm:not(.page){--gl-float:#fff;--gl-sheet:#f6f6f8;--top-bg:#f6f6f8;--toast-bg:#1e1e22;--pop-bg:#fff}
+  body.crm:not(.page){--gl-float:#fff;--gl-sheet:#f6f6f8;--top-bg:#eeeef2;--toast-bg:#1e1e22;--pop-bg:#fff}
   html:not([data-theme="light"]) body.crm:not(.page){--gl-float:#26272b;--gl-sheet:#18191c;--top-bg:#111214;--toast-bg:#3a3a40;--pop-bg:#26272b}
 }
 /* Reduce Transparency: solid everything, no glows */
 @media (prefers-reduced-transparency:reduce){
-  body.crm:not(.page){--glow:linear-gradient(var(--mist),var(--mist));--gl-card:var(--card);--gl-float:var(--card);--gl-sheet:var(--sheet-bg);--gl-on:var(--card);--top-bg:var(--mist);--toast-bg:#1e1e22}
+  body.crm:not(.page){--gl-card:var(--card);--gl-float:var(--card);--gl-sheet:var(--sheet-bg);--gl-on:var(--card);--top-bg:var(--mist);--toast-bg:#1e1e22}
   html:not([data-theme="light"]) body.crm:not(.page){--gl-card:var(--card);--gl-float:#232428;--gl-sheet:#18191c;--gl-on:#2c2d31;--toast-bg:#3a3a40}
   body.crm:not(.page) :is(.top,.tabs.pill,.fab,.qk-pill,.qk-x,.pop,.toast,.sheet,.top-bar .rnd){-webkit-backdrop-filter:none;backdrop-filter:none}
 }

@@ -599,7 +599,7 @@ The manual path, for reference:
   computer (localStorage `crm-theme`; `core/nav.js` `applyTheme`,
   `pickTheme`): **Light** (the default since Nov 2026, the owner: "make
   it white, not black. It's easier to read white": a very light grey
-  canvas #f6f6f8, pure white cards with a hairline, near-black text),
+  canvas #eeeef2, pure white cards with a hairline, near-black text),
   **Dark** (Flyra's: a near-black canvas #111214, cards #1b1c1f with a
   subtle border, a dark glass bar, light text, a soft teal glow behind
   Home's top) or **Automatic** (the phone's own setting, live). A phone

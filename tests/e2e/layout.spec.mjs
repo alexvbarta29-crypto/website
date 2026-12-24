@@ -53,7 +53,7 @@ for (const device of ["iphone13", "iphonese"]) {
       assert.notEqual(await pill("home"), "rgba(0, 0, 0, 0)", "the current place sits in a lighter pill");
       assert.equal(await pill("inbox"), "rgba(0, 0, 0, 0)", "the others don't");
       assert.equal(await f.evaluate(() => document.documentElement.dataset.theme), "light", "white first (the owner: \"make it white, not black\")");
-      assert.equal(await f.evaluate(() => getComputedStyle(document.body).backgroundColor), "rgb(246, 246, 248)", "a faint grey canvas (Polish 3)");
+      assert.equal(await f.evaluate(() => getComputedStyle(document.body).backgroundColor), "rgb(238, 238, 242)", "a faint grey canvas (Polish 3)");
       const bar = await box(f, "#tabs");
       const fab = await box(f, "#fab");
       const vh = await f.evaluate(() => innerHeight);
