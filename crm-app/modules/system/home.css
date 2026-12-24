@@ -18,11 +18,15 @@ body.crm{
   --hm-line:var(--coral);--hm-accent:var(--coral-ink);--hm-grid:rgba(18,18,21,.07);--hm-base:rgba(18,18,21,.3);
   --hm-pill:rgba(255,255,255,.7);--hm-pill-line:rgba(18,18,21,.08);--hm-card:#fff;--hm-card-line:rgba(18,18,21,.06);
   --hm-dot-ring:#fff;--hm-tip:#fff;--hm-tip-line:rgba(18,18,21,.1);--hm-hair:rgba(18,18,21,.14);
+  /* a section's glass buttons (Flyra's arrows and Add: a grey tint, lit along the top) */
+  --hm-gbtn:linear-gradient(180deg,rgba(116,116,128,.1) 0%,rgba(116,116,128,.125) 100%);--hm-gbtn-blur:none;
+  --hm-gbtn-sh:inset 0 0 0 1px rgba(255,255,255,.72),inset 0 1px 0 rgba(255,255,255,.95),0 0 0 .5px rgba(18,18,21,.2),0 1px 6px rgba(18,18,40,.06);
 }
 html:not([data-theme="light"]) body.crm:not(.page){
   --hm-line:var(--coral);--hm-accent:var(--coral-ink);--hm-grid:rgba(255,255,255,.07);--hm-base:rgba(255,255,255,.3);
   --hm-pill:rgba(30,28,28,.6);--hm-pill-line:rgba(255,255,255,.1);--hm-card:#18191c;--hm-card-line:rgba(255,255,255,.08);
   --hm-hair:rgba(255,255,255,.14);--hm-dot-ring:#1b1b1d;--hm-tip:rgba(44,45,49,.82);--hm-tip-line:rgba(255,255,255,.14);
+  --hm-gbtn:var(--gl-float,var(--rnd-bg));--hm-gbtn-blur:var(--gl-fblur,none);--hm-gbtn-sh:inset 0 0 0 1px var(--gl-rim,var(--rnd-line)),var(--gl-float-sh,0 0 0 0 transparent);
 }
 
 /* (Dec 24: no glow of Home's own; the canvas's glass glows show through, under the top too) */
@@ -229,16 +233,11 @@ html:not([data-theme="light"]) .hm-delta b.up{color:var(--green-ink)}
 .hm-ag-head .t{min-width:0}
 .hm-ag-head h3{font:500 20px/1.2 var(--head);letter-spacing:-.02em;text-wrap:balance}
 .hm-ag-head .t>span{display:block;margin-top:3px;font-size:15px;color:var(--ink-3)}
-/* Monthly (Rotor's): the switch and the arrows on one row, the month big,
+/* Monthly (Rotor's): the month and the arrows like any day's (Dec 24), then
    Sunday-first days with up to three dots in the techs' colors, today a
    coral circle, the picked day outlined, a line, then that day's visits */
-.hm-ag-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 18px;min-width:0}
-.hm-ag-top .hm-seg{flex:0 1 auto;min-width:0}
-.hm-ag-top .hm-seg button{flex:1 1 auto;padding:0 14px;min-width:0}
-.hm-ag-top .hm-arrows{gap:8px}
-.hm-ag-month{align-items:baseline;margin-bottom:12px}
-.hm-ag-month h3{font:700 27px/1.15 var(--head);letter-spacing:-.03em;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hm-ag-month>span{flex:none;font-size:16px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.hm-ag-month h3{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-ag-head .t>span{font-variant-numeric:tabular-nums}
 .hm-cal{margin:0 -8px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .hm-cal-dow,.hm-cal-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .hm-cal-dow span{display:block;padding:4px 0 8px;text-align:center;font:500 14px/1 var(--text);color:var(--ink-3)}
@@ -286,9 +285,11 @@ a.hm-item:active{background:var(--fill-2)}
 .hm-task .pill{flex:none}
 
 /* ------------------------------------------------------------ Tasks, Goals (Flyra's cards) */
-.hm-select{position:relative;display:inline-flex;align-items:center;color:var(--ink-3)}
-.hm-select select{appearance:none;-webkit-appearance:none;min-height:44px;padding:0 28px 0 8px;border:0;background:none;color:var(--ink-3);font:400 19px/1 var(--text);cursor:pointer}
-.hm-select svg{position:absolute;right:4px;width:18px;height:18px;pointer-events:none}
+/* the filter: its word and a chevron (Flyra's "Upcoming v"); the real menu lies over them, unseen */
+.hm-select{position:relative;display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 4px 0 8px;border-radius:10px;color:var(--ink-3);font:400 19px/1 var(--text);white-space:nowrap}
+.hm-select select{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;appearance:none;-webkit-appearance:none;font:400 16px/1 var(--text);cursor:pointer}
+.hm-select svg{flex:none;width:18px;height:18px;pointer-events:none}
+.hm-select:has(select:focus-visible){outline:2px solid var(--coral);outline-offset:-2px}
 .hm-goals{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px}
 .hm-goal-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}
 .hm-goal-h span{font-weight:500}
@@ -318,11 +319,47 @@ a.hm-item:active{background:var(--fill-2)}
 }
 @media (max-width:380px){
   .hm-seg button{padding:0 11px;font-size:15px}
-  .hm-ag-top .hm-seg button{padding:0 9px}
   .hm-cd .n{width:38px;height:38px;font-size:19px}
   .hm-hello h2{font-size:40px}
   .hm-stats{gap:18px}
   .hm-stats dd{font-size:17px}
+}
+
+/* ------------------------------------------------------------ a phone's sections (Dec 24, the owner, Flyra's Home:
+   "simple floating widget with liquid glass top right arrows"): a section's title and its buttons sit on the
+   page, the card floats under them; the buttons are glass, 36 px to look at inside their 44 px to tap */
+.hm-box{min-width:0}
+@media (max-width:899px){
+  .hm-grid{gap:26px}
+  body.crm .hm-slot>.hm-card.hm-sec{padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+  .hm-sec>.hm-box{padding:16px;border:1px solid var(--gl-card-line,var(--hm-card-line));border-radius:28px;background:var(--gl-card,var(--hm-card));box-shadow:var(--gl-card-sh,none)}
+  .hm-sec>.hm-bar,.hm-sec>.hm-ag-head{flex-wrap:nowrap;min-height:44px;margin:0 0 12px;padding-left:2px}
+  .hm-sec>.hm-bar h3,.hm-sec>.hm-ag-head h3{font:500 18px/1.2 var(--head);letter-spacing:-.02em}
+  .hm-sec>.hm-ag-head .t>span{margin-top:2px;font-size:13px}
+  /* (the arrows' circles end where the card does: their 44 px reach 4 px past it) */
+  .hm-sec>.hm-ag-head{margin-right:-4px}
+  .hm-sec .hm-arrows{gap:4px}
+  .hm-sec .hm-bar-end{gap:6px}
+  body.crm .hm-sec>:is(.hm-bar,.hm-ag-head) :is(.hm-round,.hm-chip){position:relative;isolation:isolate;border:0;background:none;box-shadow:none}
+  .hm-sec>:is(.hm-bar,.hm-ag-head) :is(.hm-round,.hm-chip)::before{content:"";position:absolute;inset:4px;z-index:-1;border-radius:999px;background:var(--hm-gbtn);box-shadow:var(--hm-gbtn-sh);-webkit-backdrop-filter:var(--hm-gbtn-blur);backdrop-filter:var(--hm-gbtn-blur)}
+  .hm-sec>.hm-bar .hm-chip{padding:0 16px;font-size:14px}
+  .hm-sec>.hm-bar .hm-chip::before{inset:4px 0}
+  .hm-sec .hm-round svg{width:19px;height:19px;stroke-width:2.4}
+  .hm-sec .hm-select{gap:2px;padding:0 2px 0 6px;font-size:15px}
+  .hm-sec .hm-select svg{width:17px;height:17px}
+  /* the card's own switch (Daily Weekly Monthly): slim like the top's */
+  .hm-sec .hm-seg.full{height:36px;padding:0 3px;gap:0;align-items:center;margin:0 0 14px}
+  .hm-sec .hm-seg.full button{position:relative;isolation:isolate;min-height:44px;font:500 14px/1 var(--text);letter-spacing:0;color:var(--ink-3)}
+  body.crm .hm-sec .hm-seg.full button.on{background:none;box-shadow:none;color:var(--ink)}
+  .hm-sec .hm-seg.full button.on::before{content:"";position:absolute;inset:7.5px 0;z-index:-1;border-radius:999px;background:var(--gl-on,var(--seg-on));box-shadow:var(--gl-on-sh,var(--seg-on-sh))}
+  .hm-sec .hm-empty{padding:26px 12px 22px}
+  .hm-sec .hm-empty .art{width:auto;height:auto;margin-bottom:4px;border-radius:0;background:none}
+  .hm-sec .hm-empty .art svg{width:26px;height:26px}
+  .hm-sec .hm-empty b{font-size:16px}
+  .hm-sec .hm-empty p{font-size:14px}
+}
+@media (max-width:899px) and (prefers-reduced-transparency:reduce){
+  .hm-sec>:is(.hm-bar,.hm-ag-head) :is(.hm-round,.hm-chip)::before{-webkit-backdrop-filter:none;backdrop-filter:none}
 }
 
 /* ------------------------------------------------------------ a computer (900 px and up): Flyra's dashboard */
@@ -357,11 +394,11 @@ a.hm-item:active{background:var(--fill-2)}
   .hc.hf.hl{height:250px;margin-top:10px}
   .hm-seg button{min-height:38px}
   .hm-round{width:40px;height:40px}
-  .hm-chip,.hm-more,.hm-tasks-h,.hm-select select,.hm-pill{min-height:40px}
+  .hm-chip,.hm-more,.hm-tasks-h,.hm-select,.hm-pill{min-height:40px}
   .hm-round:hover{background:var(--fill)}
   a.hm-item:hover,a.hm-task:hover{background:var(--fill-2)}
   .hm-ag-head h3{font-size:22px}
-  .hm-ag-month h3{font-size:27px}
+  .hm-ag-month h3{font:700 27px/1.15 var(--head);letter-spacing:-.03em}
   .hm-cal{margin:0}
   button.hm-cd:hover .n{background:var(--fill)}
   .hm-cd.today .n{background:var(--coral-wash)}

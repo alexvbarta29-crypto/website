@@ -507,10 +507,7 @@ function agendaMonth(s, ctx, a) {
       <span class="n">${Number(d.slice(8, 10))}</span><span class="dots" aria-hidden="true">${on.slice(0, 3).map((v) => html`<i ${attrs({ style: `--c:${barOf(v)}` })}></i>`)}</span></button>`;
   };
   const list = by.get(pick) || [];
-  return html`<div class="hm-ag-top">${seg("view", VIEWS, a.view, "Daily, weekly or monthly")}
-      <div class="hm-arrows"><button type="button" class="hm-round" data-hm="ag-move" data-v="-1" aria-label="Previous month">${ic("chevron-left")}</button><button type="button" class="hm-round" data-hm="ag-move" data-v="1" aria-label="Next month">${ic("chevron-right")}</button></div></div>
-    <div class="hm-ag-head hm-ag-month"><h3 id="hm-ag-h">${title}</h3><span>${a.loading ? "…" : plural(a.count || 0, "item")}</span></div>
-    <div class="hm-cal" role="group" aria-label="${title}: pick a day">
+  return html`<div class="hm-cal" role="group" aria-label="${title}: pick a day">
       <div class="hm-cal-dow" aria-hidden="true">${DOW.map((x) => html`<span>${x}</span>`)}</div>
       <div class="hm-cal-days">${monthCells(ym).map(cell)}</div>
     </div>
@@ -532,15 +529,20 @@ function agendaCard(s, ctx) {
   const openT = s.ui.tasksOpen;
   const word = a.view === "day" ? (a.date === localDate(s.now) ? "today" : "that day") : a.view === "week" ? "that week" : "that month";
   const today = a.view === "day" && a.date === localDate(s.now);
-  return html`<section class="${"hm-card hm-c-agenda" + (a.view === "month" ? " hm-ag-m" : "")}" data-card="agenda" aria-labelledby="hm-ag-h">
-    ${a.view === "month" ? agendaMonth(s, ctx, a) : html`<div class="hm-ag-head"><div class="t"><h3 id="hm-ag-h">${today ? "Today" : agendaTitle(a)}</h3><span>${today ? `${dateShort(a.date)} · ` : ""}${a.loading ? "…" : plural(a.count || 0, "item")}</span></div>
-      <div class="hm-arrows"><button type="button" class="hm-round" data-hm="ag-move" data-v="-1" aria-label="Earlier">${ic("chevron-left")}</button><button type="button" class="hm-round" data-hm="ag-move" data-v="1" aria-label="Later">${ic("chevron-right")}</button></div></div>
+  const month = a.view === "month";
+  const title = month ? `${MONTHS[Number(String(a.date || a.from).slice(5, 7)) - 1]} ${String(a.date || a.from).slice(0, 4)}` : today ? "Today" : agendaTitle(a);
+  // (Dec 24, Flyra's Home: the title and the glass arrows on the page, the card under them)
+  return html`<section class="${"hm-card hm-sec hm-c-agenda" + (month ? " hm-ag-m" : "")}" data-card="agenda" aria-labelledby="hm-ag-h">
+    <div class="${"hm-ag-head" + (month ? " hm-ag-month" : "")}"><div class="t"><h3 id="hm-ag-h">${title}</h3><span>${today ? `${dateShort(a.date)} · ` : ""}${a.loading ? "…" : plural(a.count || 0, "item")}</span></div>
+      <div class="hm-arrows"><button type="button" class="hm-round" data-hm="ag-move" data-v="-1" aria-label="${month ? "Previous month" : "Earlier"}">${ic("chevron-left")}</button><button type="button" class="hm-round" data-hm="ag-move" data-v="1" aria-label="${month ? "Next month" : "Later"}">${ic("chevron-right")}</button></div></div>
+    <div class="hm-box">
     ${seg("view", VIEWS, a.view, "Daily, weekly or monthly", "full")}
-    ${a.loading ? html`<p class="hm-note" aria-busy="true">Loading…</p>` : items.length ? rows : html`<div class="hm-empty"><span class="art">${icon("cal12")}</span><b>Nothing scheduled for ${word}</b><p>Your jobs and tasks will appear here.</p></div>`}`}
+    ${month ? agendaMonth(s, ctx, a) : a.loading ? html`<p class="hm-note" aria-busy="true">Loading…</p>` : items.length ? rows : html`<div class="hm-empty"><span class="art">${icon("cal12")}</span><b>Nothing scheduled for ${word}</b><p>Your jobs and tasks will appear here.</p></div>`}
     ${(a.count || 0) > items.length ? html`<a class="hm-more-row" href="${open(ctx, "/schedule") || "#/schedule"}">${plural(a.count - items.length, "more visit")} on the Schedule</a>` : ""}
     ${tasks && tasks.length ? html`<div class="hm-tasks">
       <button type="button" class="hm-tasks-h" data-hm="tasks-fold" aria-expanded="${openT ? "true" : "false"}"><span>Tasks without due date <b>${tasks.length}</b></span>${ic(openT ? "chevron-up" : "chevron-down")}</button>
       ${openT ? html`<ul class="hm-task-list">${tasks.slice(0, 20).map((t) => taskRow(t, ctx))}</ul>` : ""}</div>` : ""}
+    </div>
   </section>`;
 }
 function taskRow(t, ctx, { due = false } = {}) {
@@ -581,12 +583,12 @@ function tasksCard(s, ctx) {
   const nowMs = Date.now();
   const items = (c.items || []).filter((t) => (f === "upcoming" ? t.due && Date.parse(t.due) >= nowMs : f === "overdue" ? t.due && Date.parse(t.due) < nowMs : f === "none" ? !t.due : true));
   const add = c.can_add ? open(ctx, "/tasks/new") : null;
-  return html`<section class="hm-card hm-c-tasks" data-card="tasks" aria-labelledby="hm-tk-h">
+  return html`<section class="hm-card hm-sec hm-c-tasks" data-card="tasks" aria-labelledby="hm-tk-h">
     <div class="hm-bar"><h3 id="hm-tk-h">Tasks</h3><span class="hm-bar-end">
-      <label class="hm-select"><span class="sr">Which tasks</span><select data-hm-change="task-filter">${TASK_FILTERS.map(([k, l]) => html`<option value="${k}" ${attrs({ selected: k === f })}>${l}</option>`)}</select>${ic("chevron-down")}</label>
+      <label class="hm-select"><span class="sr">Which tasks</span><span class="v" aria-hidden="true">${(TASK_FILTERS.find(([k]) => k === f) || TASK_FILTERS[0])[1]}</span>${ic("chevron-down")}<select data-hm-change="task-filter">${TASK_FILTERS.map(([k, l]) => html`<option value="${k}" ${attrs({ selected: k === f })}>${l}</option>`)}</select></label>
       ${add ? html`<a class="hm-chip" href="${add}">Add</a>` : ""}</span></div>
-    ${items.length ? html`<ul class="hm-task-list">${items.slice(0, 8).map((t) => taskRow(t, ctx, { due: true }))}</ul>`
-      : html`<div class="hm-empty"><span class="art">${icon("check")}</span><b>No tasks found</b></div>`}
+    <div class="hm-box">${items.length ? html`<ul class="hm-task-list">${items.slice(0, 8).map((t) => taskRow(t, ctx, { due: true }))}</ul>`
+      : html`<div class="hm-empty"><span class="art">${icon("check")}</span><b>No tasks found</b></div>`}</div>
   </section>`;
 }
 
@@ -596,10 +598,10 @@ function goalsCard(s, ctx) {
   const rows = [];
   if (g.revenue) rows.push(["Revenue this month", g.revenue.value, g.revenue.target, usd]);
   if (g.jobs) rows.push(["Jobs this month", g.jobs.value, g.jobs.target, (n) => (n === null || n === undefined ? "-" : Number(n).toLocaleString("en-US"))]);
-  return html`<section class="${"hm-card hm-c-goals" + (rows.length ? "" : " hm-plain")}" data-card="goals" aria-labelledby="hm-gl-h">
+  return html`<section class="${"hm-card hm-sec hm-c-goals" + (rows.length ? "" : " hm-plain")}" data-card="goals" aria-labelledby="hm-gl-h">
     <div class="hm-bar"><h3 id="hm-gl-h">Goals</h3>${g.can_edit ? html`<button type="button" class="hm-chip" data-hm="goals">${rows.length ? "Edit" : "Add"}</button>` : ""}</div>
-    ${rows.length ? html`<ul class="hm-goals">${rows.map(([label, v, target, fmt]) => { const p = v === null || v === undefined ? null : Math.round((v / target) * 100); return html`<li><div class="hm-goal-h"><span>${label}</span><b>${fmt(v)} <small>of ${fmt(target)}</small></b></div><span class="hm-track" aria-hidden="true"><span class="hm-fill" ${attrs({ style: `width:${Math.min(100, Math.max(0, p || 0))}%` })}></span></span><small class="hm-pct">${p === null ? "Not counted yet" : `${p}%`}</small></li>`; })}</ul>`
-      : html`<div class="hm-empty"><b>No goals yet</b><p>${g.can_edit ? "Tap Add to set a revenue or jobs goal and track progress here." : "An owner can set a monthly revenue or jobs goal."}</p></div>`}
+    <div class="hm-box">${rows.length ? html`<ul class="hm-goals">${rows.map(([label, v, target, fmt]) => { const p = v === null || v === undefined ? null : Math.round((v / target) * 100); return html`<li><div class="hm-goal-h"><span>${label}</span><b>${fmt(v)} <small>of ${fmt(target)}</small></b></div><span class="hm-track" aria-hidden="true"><span class="hm-fill" ${attrs({ style: `width:${Math.min(100, Math.max(0, p || 0))}%` })}></span></span><small class="hm-pct">${p === null ? "Not counted yet" : `${p}%`}</small></li>`; })}</ul>`
+      : html`<div class="hm-empty"><b>No goals yet</b><p>${g.can_edit ? "Tap Add to set a revenue or jobs goal and track progress here." : "An owner can set a monthly revenue or jobs goal."}</p></div>`}</div>
   </section>`;
 }
 

@@ -813,6 +813,18 @@ the greys. Top to bottom:
   (`#/leaderboard`, Analytics), the Inbox the bar's. Edit Home doesn't
   offer them; a saved layout naming them just drops them (and an older
   phone's Edit Home sending them is not refused: they drop).
+- **A phone's sections** (Dec 24, the owner, Flyra's Home: "simple
+  floating widget with liquid glass top right arrows"): under 900 px the
+  agenda, Tasks and Goals (`.hm-card.hm-sec`) put their title and their
+  buttons on the page and their content in a floating card under them
+  (`.hm-box`, 28 px corners). The arrows and Add / Edit are glass
+  (`--hm-gbtn`: a grey tint lit along the top; the dark one is the bar's
+  glass), 36 px to look at inside their 44 px to tap. The agenda's
+  Daily | Weekly | Monthly is the card's first row (slim, 36 px); Monthly's
+  month and arrows are a head like any day's (no `.hm-ag-top`, on a
+  computer too). The Tasks filter shows its word and a chevron
+  ("Upcoming v"); the real `<select>` lies over them, unseen. A computer's
+  cards are as they were.
 - **Clock in** (anyone with `time:own`; off by default since Dec 24, the
   owner: "since I'm an admin, can you remove the timesheet?", even for an
   owner who goes out on visits: Edit Home adds it, and only a layout saved

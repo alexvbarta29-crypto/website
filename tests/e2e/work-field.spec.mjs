@@ -225,7 +225,12 @@ test("the office: Timesheets (approve a week, edit with a reason, decide on an e
   const { p, page, f } = await open("olive", "iphonese");
   const problems = [];
   try {
-    // an owner who goes out on visits: the clock on Home (Home's Clock in card; the day itself is on Time and the Schedule)
+    // an owner who goes out on visits: the clock on Home once she adds it in Edit Home (Dec 24: the Timesheet card is
+    // only by choice; Home's Clock in card; the day itself is on Time and the Schedule)
+    assert.equal(await f.$(".hm-c-clock"), null, "no Timesheet card until it is chosen");
+    assert.equal((await p.ctx.request.put("/api/crm/home/layout", { headers: { "x-crm": "1", "content-type": "application/json" }, data: { cards: [{ key: "money", on: true }, { key: "clock", on: true }, { key: "agenda", on: true }, { key: "tasks", on: true }, { key: "goals", on: true }] } })).status(), 200);
+    await goTo(f, "/customers");
+    await goTo(f, "/today");
     await f.waitForSelector('.hm-c-clock [data-hm="clock"]');
     assert.match(await f.textContent(".hm-c-clock"), /Timesheet/i);
     await checks(f, page, "field-owner-today-iphonese", problems);

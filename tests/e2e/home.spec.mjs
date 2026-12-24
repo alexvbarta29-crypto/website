@@ -146,6 +146,24 @@ test("before any CRM data: the header, Rotor's money at the top, Clock in and a 
       await view(f, "revenue");
       // Today: nothing yet
       assert.match(await text(f, ".hm-c-agenda"), /^Today Tue, Nov 17 · 0 items Daily Weekly Monthly Nothing scheduled for today/);
+      // Dec 24 (the owner, Flyra's Home: "simple floating widget with liquid glass top right arrows"): a section's
+      // title and its glass buttons on the page, the card under them; 36 px to look at, 44 px to tap
+      const was = await f.evaluate(() => document.documentElement.dataset.theme || "");
+      for (const theme of ["light", "dark"]) {
+        await f.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
+        const sec = await f.evaluate(() => ["agenda", "tasks", "goals"].map((k) => {
+          const s = document.querySelector(`.hm-c-${k}`), cs = getComputedStyle(s), b = s.querySelector(":scope > .hm-box"), bs = getComputedStyle(b);
+          const head = s.querySelector(":scope > .hm-ag-head, :scope > .hm-bar"), h = head.getBoundingClientRect(), r = b.getBoundingClientRect();
+          const btn = head.querySelector(".hm-round, .hm-chip"), g = btn && getComputedStyle(btn, "::before"), br = btn && btn.getBoundingClientRect();
+          return { k, bare: cs.backgroundImage === "none" && /rgba\(0, 0, 0, 0\)/.test(cs.backgroundColor) && cs.boxShadow === "none" && cs.paddingTop === "0px" && cs.borderTopWidth === "0px",
+            card: bs.backgroundImage !== "none" || !/rgba\(0, 0, 0, 0\)/.test(bs.backgroundColor), radius: bs.borderTopLeftRadius, over: h.bottom <= r.top + 0.5, titleOut: !b.contains(s.querySelector("h3")),
+            tap: btn ? Math.round(Math.min(br.width, br.height)) : 44, own: btn ? getComputedStyle(btn).backgroundImage + getComputedStyle(btn).boxShadow : "nonenone", glass: btn ? g.backgroundImage !== "none" && g.boxShadow !== "none" : true, seen: btn ? Math.round(br.height - parseFloat(g.top) - parseFloat(g.bottom)) : 36 };
+        }));
+        for (const x of sec) assert.deepEqual(x, { k: x.k, bare: true, card: true, radius: "28px", over: true, titleOut: true, tap: 44, own: "nonenone", glass: true, seen: 36 }, theme);
+      }
+      await f.evaluate((t) => { if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }, was);
+      assert.equal(await tc(f, ".hm-c-tasks .hm-select .v"), "Upcoming");
+      assert.equal(await f.$eval(".hm-c-tasks .hm-select select", (e) => getComputedStyle(e).opacity + " " + (e.getBoundingClientRect().height >= 43.5)), "0 true", "the menu lies over its word");
       assert.equal(await has(f, ".hm-edit [data-hm=edit]"), true, "Edit Home at the bottom");
       // creating is the shell's round + (Nov 2026: it blurs the screen, search on top, the things to make above it)
       assert.ok(await f.isVisible("#fab"), "the + on Home");
@@ -214,8 +232,10 @@ test("Today: Weekly and Monthly, the arrows, and a visit opens", async () => {
     await f.click('[data-hm="view"][data-v="month"]');
     await idle(f);
     assert.match(await text(f, ".hm-ag-head"), /^November 2026 \d+ items$/);
-    // Monthly is a calendar (the owner's Nov 13 ask): the switch and the arrows on one row, Sunday first
-    assert.equal(await has(f, ".hm-c-agenda .hm-ag-top .hm-seg + .hm-arrows"), true);
+    // Monthly is a calendar (the owner's Nov 13 ask), Sunday first; the month and the arrows over the card, the switch in it (Dec 24)
+    assert.equal(await has(f, ".hm-c-agenda > .hm-ag-head.hm-ag-month .hm-arrows"), true);
+    assert.equal(await has(f, ".hm-c-agenda > .hm-box > .hm-seg.full + .hm-cal"), true);
+    assert.equal(await has(f, ".hm-ag-top"), false);
     assert.equal(await has(f, ".hm-c-agenda .hm-day"), false, "no long list of the month");
     assert.deepEqual(await f.$$eval(".hm-cal-dow span", (els) => els.map((e) => e.textContent)), ["S", "M", "T", "W", "T", "F", "S"]);
     const cal = await f.$$eval(".hm-cal-days > *", (els) => els.map((e) => ({ tag: e.tagName, d: e.dataset.v || "", n: e.querySelector(".n").textContent, dots: e.querySelectorAll(".dots i").length, today: e.classList.contains("today"), sel: e.getAttribute("aria-pressed") === "true", label: e.getAttribute("aria-label") || "", w: e.getBoundingClientRect().width, h: e.getBoundingClientRect().height })));
@@ -291,9 +311,9 @@ test("Monthly at iPhone 13 and SE, dark and light: the calendar fits, a day pick
         await page.waitForTimeout(150);
         const look = await f.evaluate(() => {
           const q = (s) => getComputedStyle(document.querySelector(s));
-          const card = document.querySelector(".hm-c-agenda").getBoundingClientRect();
+          const card = document.querySelector(".hm-c-agenda > .hm-box").getBoundingClientRect();
           const days = document.querySelector(".hm-cal-days").getBoundingClientRect();
-          return { today: q(".hm-cd.today .n").color, num: q('.hm-cd[data-v="2026-11-02"] .n').color, top: document.querySelector(".hm-ag-top").scrollWidth <= document.querySelector(".hm-ag-top").clientWidth, inCard: days.left >= card.left && days.right <= card.right };
+          return { today: q(".hm-cd.today .n").color, num: q('.hm-cd[data-v="2026-11-02"] .n').color, top: document.querySelector(".hm-ag-head").scrollWidth <= document.querySelector(".hm-ag-head").clientWidth, inCard: days.left >= card.left && days.right <= card.right };
         });
         assert.notEqual(look.today, look.num, "today in coral");
         assert.ok(look.top && look.inCard, JSON.stringify(look));
