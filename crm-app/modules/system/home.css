@@ -103,6 +103,38 @@ html[data-theme="light"] .hm-chip{background:var(--rnd-bg)}
 .hm-ranges{display:flex;gap:2px;padding:4px;border:1px solid var(--glass-line);border-radius:999px;background:var(--gl-float);box-shadow:var(--gl-float-sh)}
 .hm-ranges button{flex:1 1 auto;min-width:44px;min-height:44px;padding:0 6px;border:0;border-radius:999px;background:none;color:var(--ink-3);font:500 15px/1 var(--text);white-space:nowrap;cursor:pointer}
 .hm-ranges button.on{background:var(--gl-on);color:var(--ink);box-shadow:var(--gl-on-sh)}
+/* the arrow at the end of the period row (Flyra's "| >"): a custom range */
+.hm-rsep{flex:none;align-self:center;width:1px;height:16px;margin:0 2px;background:var(--line-2)}
+.hm-ranges .hm-rmore{flex:0 0 44px;padding:0;display:grid;place-items:center}
+.hm-ranges .hm-rmore svg{width:16px;height:16px}
+/* its sheet: a month, the first and the last day tapped, the days between in a band */
+.hm-rs-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}
+.hm-rs-head h3{margin:0;font:600 19px/1.2 var(--head);letter-spacing:-.01em}
+.hm-rs-nav{display:flex;gap:4px;margin-right:-10px}
+.hm-rs-arrow{width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hm-rs-arrow svg{width:22px;height:22px}
+.hm-rs-arrow:disabled{opacity:.3;cursor:default}
+.hm-rs-arrow:active:not(:disabled){background:var(--fill-2)}
+.hm-cal.hm-rs-cal{margin:0 -14px;padding-bottom:0;border-bottom:0}
+.hm-rs-cal .hm-cal-days{row-gap:6px}
+.hm-rd{position:relative;isolation:isolate;display:grid;place-items:center;min-width:0;min-height:46px;padding:0;border:0;background:none;color:var(--ink);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hm-rd .n{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:500 18px/1 var(--text);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.hm-rd.in::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:50%;height:42px;transform:translateY(-50%);background:var(--fill-2)}
+.hm-rd.in.rl::before{border-top-left-radius:21px;border-bottom-left-radius:21px}
+.hm-rd.in.rr::before{border-top-right-radius:21px;border-bottom-right-radius:21px}
+.hm-rd.in.end.rl::before{left:calc(50% - 21px)}
+.hm-rd.in.end.rr::before{right:calc(50% - 21px)}
+.hm-rd.end .n{background:var(--ink);color:var(--card);font-weight:600}
+.hm-rd.today:not(.end) .n{color:var(--coral-ink);font-weight:600}
+.hm-rd:disabled{cursor:default}
+.hm-rd:disabled .n{color:var(--ink-3);opacity:.45}
+button.hm-rd:active:not(:disabled):not(.end) .n{background:var(--fill-2)}
+.hm-rd:focus-visible,.hm-rs-arrow:focus-visible{outline:0}
+.hm-rd:focus-visible .n{outline:2px solid var(--coral);outline-offset:2px}
+.hm-rs-arrow:focus-visible{box-shadow:0 0 0 2px var(--coral)}
+.hm-rs-span{margin:10px 0 0;text-align:center;font:500 14px/1.3 var(--text);color:var(--ink-3);font-variant-numeric:tabular-nums}
+.hm-rs-foot{margin-top:14px}
+.hm-rs-foot .btn{min-height:52px}
 .hm-delta{display:flex;align-items:center;gap:6px;margin:-1px 0 0;font:500 13px/1.2 var(--text);color:var(--ink-3)}
 .hm-delta b{display:inline-flex;align-items:center;gap:6px;font-weight:500}
 .hm-delta b.up{color:#0f8f58}
@@ -120,6 +152,7 @@ html:not([data-theme="light"]) .hm-delta b.up{color:var(--green-ink)}
   .hm-seg.hm-mview,.hm-ranges{height:36px;padding:0 3px;gap:0;align-items:center}
   .hm-seg.hm-mview button,.hm-ranges button{position:relative;isolation:isolate;min-width:44px;min-height:44px;padding:0 14px;font:500 13px/1 var(--text);letter-spacing:0;color:var(--ink-3)}
   .hm-ranges button{padding:0 4px}
+  .hm-ranges .hm-rmore{padding:0}
   body.crm .hm-seg.hm-mview button.on,body.crm .hm-ranges button.on{background:none;box-shadow:none;color:var(--ink)}
   .hm-seg.hm-mview button.on::before,.hm-ranges button.on::before{content:"";position:absolute;inset:7.5px 0;z-index:-1;border-radius:999px;background:var(--gl-on,var(--seg-on));box-shadow:var(--gl-on-sh,var(--seg-on-sh))}
   .hm-ranges button.on::before{inset:7.5px 3px}

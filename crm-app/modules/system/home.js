@@ -294,7 +294,7 @@ export function deltaLine(v, range) {
   const pct = v && !v.loading && v.prev ? v.prev.pct : null;
   if (pct === null || pct === undefined) return "";
   const up = pct >= 0;
-  return html`<p class="hm-delta" title="${`${usd(v.prev.total)} by the same day of the ${range === "1w" ? "week" : "period"} before`}"><b class="${up ? "up" : "down"}"><i aria-hidden="true"></i><span class="sr">${up ? "Up " : "Down "}</span>${Math.abs(pct).toLocaleString("en-US")}%</b> vs ${BEFORE[range] || "the period before"}</p>`;
+  return html`<p class="hm-delta" title="${`${usd(v.prev.total)} by the same day of the ${range === "1w" ? "week" : "period"} before`}"><b class="${up ? "up" : "down"}"><i aria-hidden="true"></i><span class="sr">${up ? "Up " : "Down "}</span>${Math.abs(pct).toLocaleString("en-US")}%</b> vs ${range === "custom" && v.prev.days ? `previous ${plural(v.prev.days, "day")}` : BEFORE[range] || "the period before"}</p>`;
 }
 
 function moneyTop(s, ctx) {
@@ -321,8 +321,8 @@ function moneyTop(s, ctx) {
   const grainWord = v && (v.grain === "week" ? "week" : v.grain === "month" ? "month" : "day");
   return html`<section class="hm-money" data-card="money" ${attrs({ "data-view": view })} aria-labelledby="hm-m-h">
     <div class="hm-mrow">
-      <div class="hm-mtop">${seg("m-view", [["revenue", "Revenue"], ["arr", "ARR"]], view, "Revenue or ARR", "hm-mview")}${!loading && (v.updated_at || m.updated_at) ? html`<span class="hm-mupd" aria-hidden="true">Updated ${fmtTime(v.updated_at || m.updated_at)}</span>` : ""}</div>
-      <div class="hm-ranges" role="group" aria-label="Period">${ranges.map(([k, l, words]) => html`<button type="button" class="${k === range ? "on" : ""}" ${attrs({ "data-hm": "m-range", "data-v": k, "aria-pressed": k === range ? "true" : "false", "aria-label": words })}>${l}</button>`)}</div>
+      <div class="hm-mtop">${seg("m-view", [["revenue", "Revenue"], ["arr", "ARR"]], view, "Revenue or ARR", "hm-mview")}${!loading && (v.updated_at || m.updated_at) ? html`<span class="hm-mupd" aria-hidden="true">${view === "revenue" && range === "custom" && v.label ? v.label : `Updated ${fmtTime(v.updated_at || m.updated_at)}`}</span>` : ""}</div>
+      <div class="hm-ranges" role="group" aria-label="Period">${ranges.map(([k, l, words]) => html`<button type="button" class="${k === range ? "on" : ""}" ${attrs({ "data-hm": "m-range", "data-v": k, "aria-pressed": k === range ? "true" : "false", "aria-label": words })}>${l}</button>`)}${view === "revenue" ? html`<span class="hm-rsep" aria-hidden="true"></span><button type="button" class="${"hm-rmore" + (range === "custom" ? " on" : "")}" ${attrs({ "data-hm": "m-custom", "aria-haspopup": "dialog", "aria-pressed": range === "custom" ? "true" : "false", "aria-label": range === "custom" && !loading && v.label ? `Custom range, ${v.label}` : "Custom range" })}>${ic("chevron-right")}</button>` : ""}</div>
     </div>
     <div class="hm-mcard">
     <h3 class="hm-mper" id="hm-m-h"><span class="sr">${view === "arr" ? "ARR" : "Revenue"}, </span>${periodWords(v)}</h3>
@@ -364,7 +364,7 @@ async function loadView(s, ctx, view, range) {
   money[key] = { ...(cur || {}), loading: true };
   ctx.rerender();
   try {
-    const r = await ctx.api(`/home/money?${new URLSearchParams({ metric: view, range })}`, { cache: false });
+    const r = await ctx.api(`/home/money?${new URLSearchParams({ metric: view, range, ...(range === "custom" ? s.ui.money.custom : {}) })}`, { cache: false });
     if (my === s.moneyTokens[view]) money[key] = { ...r.data, range };
   } catch (e) {
     if (my === s.moneyTokens[view]) { money[key] = { ...(cur || {}), loading: false }; toast((e && e.message) || "That didn't load.", { bad: true }); }
@@ -380,6 +380,63 @@ function pickRange(s, ctx, range) {
   const key = view === "arr" ? "arr_view" : "revenue_view";
   if (m[key] && m[key].range === range && !m[key].loading) { ctx.rerender(); return; }
   loadView(s, ctx, view, range);
+}
+// A custom range (Dec 24, the owner, with Flyra's sheet: "add the arrow for the custom range"): the arrow at the end of
+// the period row opens a month to tap the first and the last day on (a year at most, nothing after today).
+const isYmd = (x) => typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x);
+const daysIn = (a, b) => Math.round((Date.parse(b + "T12:00:00Z") - Date.parse(a + "T12:00:00Z")) / 86400000) + 1;
+export const CUSTOM_MAX_DAYS = 366;
+// what a tap on a day does to the range: the first day, then the last (either order); a third tap starts over
+export function tapRange({ a, b }, d) {
+  if (!a || b) return { a: d, b: null };
+  return d < a ? { a: d, b: a } : { a, b: d };
+}
+function customRange(s, ctx) {
+  const today = localDate(s.now);
+  const v = (s.home.cards.money || {}).revenue_view || {};
+  // to start with: the days on screen (up to today)
+  let sel = isYmd(v.from) && v.from <= today ? { a: v.from, b: isYmd(v.to) && v.to < today ? v.to : today } : { a: today, b: null };
+  let ym = (sel.b || sel.a).slice(0, 7);
+  const draw = () => {
+    const { a, b } = sel, last = b || a;
+    const n = daysIn(a, last);
+    const title = `${MONTHS[Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4)}`;
+    const end = addDays(addMonths(`${ym}-01`, 1), -1);
+    const cell = (d) => {
+      if (d.slice(0, 7) !== ym) return html`<span class="hm-rd out" aria-hidden="true"></span>`;
+      const isA = d === a, isB = d === last, mid = d > a && d < last, off = d > today;
+      const band = b && b !== a && (isA || isB || mid);
+      const cls = "hm-rd" + (band ? " in" : "") + (isA || isB ? " end" : "") + (d === today ? " today" : "")
+        + (band && (isA || dowOf(d) === 0 || d.slice(8) === "01") ? " rl" : "") + (band && (isB || dowOf(d) === 6 || d === end) ? " rr" : "");
+      return html`<button type="button" class="${cls}" ${attrs({ "data-rs-day": d, disabled: off, "aria-pressed": isA || isB || mid ? "true" : "false", "aria-current": d === today ? "date" : null, "aria-label": `${dateLong(d)}${isA ? ", the first day" : ""}${isB && b ? ", the last day" : ""}` })}><span class="n">${Number(d.slice(8, 10))}</span></button>`;
+    };
+    return html`<div class="hm-rs">
+      <div class="hm-rs-head"><h3 id="hm-rs-m" aria-live="polite">${title}</h3>
+        <div class="hm-rs-nav"><button type="button" class="hm-rs-arrow" data-rs-move="-1" aria-label="Previous month">${ic("chevron-left")}</button><button type="button" class="hm-rs-arrow" data-rs-move="1" aria-label="Next month" ${attrs({ disabled: ym >= today.slice(0, 7) })}>${ic("chevron-right")}</button></div></div>
+      <div class="hm-cal hm-rs-cal" role="group" aria-label="${`${title}: tap the first day, then the last`}">
+        <div class="hm-cal-dow" aria-hidden="true">${DOW.map((x) => html`<span>${x}</span>`)}</div>
+        <div class="hm-cal-days">${monthCells(ym).map(cell)}</div>
+      </div>
+      <p class="hm-rs-span" aria-live="polite">${b && b !== a ? `${dateShort(a)} – ${dateShort(b)}` : `${dateShort(a)}${b ? "" : " · tap the last day"}`}</p>
+      <div class="hm-rs-foot"><button type="button" class="btn primary block" data-rs-show ${attrs({ disabled: n > CUSTOM_MAX_DAYS })}>${n > CUSTOM_MAX_DAYS ? "A year at most" : `Show ${plural(n, "day")}`}</button></div>
+    </div>`;
+  };
+  const sh = sheet({
+    title: "Custom range", className: "hm-rs-sheet", body: draw(),
+    events: {
+      "click [data-rs-day]": (e, el) => { const d = el.dataset.rsDay; sel = tapRange(sel, d); sh.set(draw()); const again = sh.el.querySelector(`[data-rs-day="${d}"]`); if (again) again.focus({ preventScroll: true }); },
+      "click [data-rs-move]": (e, el) => { const dir = Number(el.dataset.rsMove); const next = addMonths(`${ym}-01`, dir).slice(0, 7); if (next > today.slice(0, 7)) return; ym = next; sh.set(draw()); const again = sh.el.querySelector(`[data-rs-move="${dir}"]:not([disabled])`) || sh.el.querySelector("[data-rs-move]"); if (again) again.focus({ preventScroll: true }); },
+      "click [data-rs-show]": () => {
+        const from = sel.a, to = sel.b || sel.a;
+        if (daysIn(from, to) > CUSTOM_MAX_DAYS) return;
+        sh.close();
+        s.ui.money.view = "revenue";
+        s.ui.money.range = "custom";
+        s.ui.money.custom = { from, to };
+        loadView(s, ctx, "revenue", "custom");
+      },
+    },
+  });
 }
 function pickView(s, ctx, view) {
   s.ui.money.view = view;
@@ -672,6 +729,7 @@ export default {
           if (b) b.focus({ preventScroll: true });
           return;
         }
+        if (what === "m-custom") return customRange(s, ctx);
         if (what === "m-range") { if (s.ui.money[rangeKey(s.ui.money.view)] !== v) pickRange(s, ctx, v); return; }
         if (what === "view") {
           const a = s.home.cards.agenda;

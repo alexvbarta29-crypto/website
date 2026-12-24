@@ -5,6 +5,7 @@
 //
 //   GET /home                      the header, the person's cards in order and the data of the ones shown
 //   GET /home/money?metric=revenue&range=1w|1m|3m|1y|ytd   the top's Revenue view over that range
+//   GET /home/money?metric=revenue&range=custom&from=&to=  the same over any days (a year at most)
 //   GET /home/money?metric=arr&range=next12|6m|1y|ytd|all  the top's ARR view by month: the next 12 months (Nov 16) or the past (Nov 15; 1w 1m 3m: per day, older clients)
 //   GET /home/money?period=week|month&date=      Rotor's older Money card: Collected and Scheduled for the week or month of a day (older clients)
 //   GET /home/money?metric=&period=&from=&to=   one metric (collected | scheduled | arr) over a period (older clients)
@@ -35,9 +36,10 @@
 //                due date (schedule:read; the tasks with tasks:read)
 //   tasks        open tasks (tasks:read): an owner's whole team's, anyone else's own
 //   goals        the owners' monthly revenue and jobs goals (settings "goals")
-// On by default: the money, today, tasks and goals; the clock for someone
-// who clocks in for field work (is_technician). Edit Home shows, hides and
-// orders them. The Leaderboard and Inbox cards left Home on Nov 16 (the
+// On by default: the money, today, tasks and goals; the clock (Timesheet)
+// only by choice (Dec 24, the owner: "since I'm an admin, can you remove the
+// timesheet?"; before, on for an owner who goes out on visits). Edit Home
+// shows, hides and orders them. The Leaderboard and Inbox cards left Home on Nov 16 (the
 // owner: "I don't need to see the leaderboard ... I also don't need my
 // inbox on the home page"); the Leaderboard is the Menu's, the Inbox the
 // bar's. A saved layout naming them just drops them.
@@ -57,7 +59,7 @@ import { safeErr } from "../../../referral-lib.mjs";
 import { loadDashboard } from "../../../office-data.mjs";
 import {
   periodOf, PERIODS, monthsOf, rotorCollected, crmCollected, scheduledDays, arrDays, arrOn, moneyCard, clockToday, agendaRange, AGENDA_VIEWS, AGENDA_MAX,
-  latestImport, pairPeriod, PAIR_PERIODS, moneyPair, arrView, ARR_RANGES, arrMonthView, ARR_MONTH_RANGES, arrForwardView, revenueView, REVENUE_RANGES, previousStretch, previousOf, collectedOf,
+  latestImport, pairPeriod, PAIR_PERIODS, moneyPair, arrView, ARR_RANGES, arrMonthView, ARR_MONTH_RANGES, arrForwardView, revenueView, REVENUE_RANGES, previousStretch, previousOf, collectedOf, chosenLayout, LAYOUT_V,
   agendaOf, tasksOf, layoutOf, validateLayout, GOALS_DEFAULTS, validateGoals, jobsDoneIn,
 } from "./home-kpis.mjs";
 
@@ -185,8 +187,9 @@ async function moneyBoth(ctx, { p, today, mode, col = null }) {
 }
 
 // The top's Revenue view over a range (Collected wherever collectedFor finds it).
-async function revenue({ range, today, mode, col = null }) {
-  const p = periodOf(REVENUE_RANGES[range], today);
+// (a custom range, Dec 24, Flyra's arrow at the end of the period row: any days, a year at most)
+async function revenue({ range, today, mode, col = null, from = null, to = null }) {
+  const p = range === "custom" ? periodOf("custom", today, { from, to }) : periodOf(REVENUE_RANGES[range], today);
   const c = await (col || collectedFor({ p, today, mode }));
   const v = revenueView({ p, range, collected: c.collected, source: c.source, asOf: c.asOf, missing: c.missing });
   // (Rotor's snapshot has only whole months and weeks, so it has nothing fair to compare with)
@@ -195,6 +198,7 @@ async function revenue({ range, today, mode, col = null }) {
     const b = previousStretch(p, c.collected.through);
     const rows = (await Promise.all(monthsOf(b.from, b.to).map((m) => ix("payments", m)))).flat();
     prev = previousOf(v.total, collectedOf(rows, b.from, b.to));
+    if (b.days) prev.days = b.days;
   }
   return { ...v, prev, updated_at: now().toISOString() };
 }
@@ -242,7 +246,7 @@ async function home(ctx) {
       readPointer("home", ctx.user.id).catch(() => null),
       unreadCount(ctx.user.id).catch((e) => { console.error(`crm:home: the bell's count was left out (${safeErr(e)})`); return null; }),
     ]);
-    const layout = layoutOf(saved, available, { clock: !!ctx.user.is_technician });
+    const layout = layoutOf(chosenLayout(saved), available);
     const on = new Set(layout.filter((c) => c.on).map((c) => c.key));
     const goals = on.has("goals") ? await getSetting("goals").catch(() => ({ ...GOALS_DEFAULTS })) : null;
     const month = periodOf("month", today);
@@ -300,11 +304,12 @@ async function moneyRoute(ctx) {
   // the top's Revenue view: 1W 1M 3M 1Y YTD
   if (metric === "revenue") {
     const range = q.get("range") || "1m";
-    if (!REVENUE_RANGES[range]) throw new InputError("Pick 1W, 1M, 3M, 1Y or YTD.", "range");
+    if (range !== "custom" && !REVENUE_RANGES[range]) throw new InputError("Pick 1W, 1M, 3M, 1Y or YTD.", "range");
     return withStoreScope({ ixMemo: new Map() }, async () => {
       const today = localDate(now());
+      if (range === "custom" && isLocalDate(q.get("from")) && q.get("from") > today) throw new InputError("Pick days up to today.", "from");
       const mode = await ctx.sysMode().catch(() => null);
-      return { data: await revenue({ range, today, mode }) };
+      return { data: await revenue({ range, today, mode, from: q.get("from"), to: q.get("to") }) };
     });
   }
   // the top's ARR view: the next 12 months (Nov 16, the default), by month over 6M 1Y YTD All (Nov 15);
@@ -345,8 +350,8 @@ async function saveLayout(ctx) {
   const key = K.ptr("home", ctx.user.id);
   for (let i = 0; i < 4; i++) {
     const cur = await getRaw(key);
-    const w = await settledWrite(key, { cards: keep, at: now().toISOString() }, cur ? { onlyIfMatch: cur.etag } : { onlyIfNew: true });
-    if (w.ok) return { data: { layout: layoutOf({ cards: keep }, [...available], { clock: !!ctx.user.is_technician }) } };
+    const w = await settledWrite(key, { cards: keep, v: LAYOUT_V, at: now().toISOString() }, cur ? { onlyIfMatch: cur.etag } : { onlyIfNew: true });
+    if (w.ok) return { data: { layout: layoutOf({ cards: keep }, [...available]) } };
   }
   throw new StaleError(null, null, "Home kept changing. Try again.");
 }

@@ -642,6 +642,8 @@ export const REVENUE_RANGES = Object.freeze({ "1w": "week", "1m": "month", "3m":
 // The same stretch of the period before (Dec 24, the owner's "133% vs previous 3 months"): November 1 to 15
 // is compared with October 1 to 15, never with all of October. → { from, to }
 export function previousStretch(p, through) {
+  // (a custom range: the same number of days right before it)
+  if (p.period === "custom") { const n = daysBetween(p.from, through) + 1; return { from: addLocalDays(p.from, -n), to: addLocalDays(p.from, -1), days: n }; }
   if (p.period === "week") return { from: addLocalDays(p.from, -7), to: addLocalDays(through, -7) };
   const n = p.period === "month" ? 1 : p.period === "3m" ? 3 : 12;
   const back = (d) => { const m = addMonths(d.slice(0, 7), -n), end = monthEnd(m), x = `${m}${d.slice(7)}`; return x > end ? end : x; };
@@ -733,7 +735,7 @@ export const RETIRED_CARDS = Object.freeze(["leaderboard", "inbox"]);
 // then any card they may have that the saved list doesn't name (on when
 // it is one of the defaults), each after the card it follows in CARDS.
 // → [{ key, on }]
-export function layoutOf(saved, available, { clock = false } = {}) {
+export function layoutOf(saved, available) {
   const can = new Set(available);
   const out = [];
   const seen = new Set();
@@ -744,13 +746,21 @@ export function layoutOf(saved, available, { clock = false } = {}) {
   }
   for (const [i, k] of CARDS.entries()) {
     if (!can.has(k) || seen.has(k)) continue;
-    const card = { key: k, on: k === "clock" ? !!clock : DEFAULT_ON.includes(k) };
+    const card = { key: k, on: DEFAULT_ON.includes(k) };
     seen.add(k);
     const before = CARDS.slice(0, i).reverse().find((b) => out.some((c) => c.key === b));
     const at = before ? out.findIndex((c) => c.key === before) + 1 : 0;
     out.splice(at, 0, card);
   }
   return out;
+}
+// The Timesheet card is on Home only by choice (Dec 24, the owner: "since I'm an admin, can you remove the
+// timesheet?"): off by default for everyone who has a Home, even an owner who also goes out on visits. A layout
+// saved before that day carried the old default, so only one saved since (v 2) can turn the clock on.
+export const LAYOUT_V = 2;
+export function chosenLayout(saved) {
+  if (!saved || !Array.isArray(saved.cards) || saved.v === LAYOUT_V) return saved;
+  return { ...saved, cards: saved.cards.map((c) => (c && c.key === "clock" ? { ...c, on: false } : c)) };
 }
 // A layout as sent by Edit Home. → { cards: [{ key, on }] }
 export function validateLayout(v) {

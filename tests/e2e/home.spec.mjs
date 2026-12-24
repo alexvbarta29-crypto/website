@@ -124,7 +124,8 @@ test("before any CRM data: the header, Rotor's money at the top, Clock in and a 
         assert.ok(Math.abs(tt.y + tt.h / 2 - (sb.y + sb.h / 2)) <= 6 && sb.x + sb.w >= (await f.evaluate(() => innerWidth)) - 24 && tt.x < 40, `Home on the left, the search in the right corner: ${JSON.stringify([tt, sb])}`);
         assert.deepEqual(await f.$$eval("#top button, #top a", (els) => els.filter((e) => e.getBoundingClientRect().width && getComputedStyle(e).visibility !== "hidden").map((e) => e.getAttribute("aria-label") || e.textContent.trim())), ["Search"], "nothing else up there");
       }
-      assert.deepEqual(await cards(f), ["money", "clock", "agenda", "tasks", "goals"], "the default cards, in order (the clock: Olive goes out on visits; no Leaderboard, no Inbox since Nov 16)");
+      assert.deepEqual(await cards(f), ["money", "agenda", "tasks", "goals"], "the default cards, in order (no Timesheet since Dec 24, even for Olive who goes out on visits: Edit Home adds it; no Leaderboard, no Inbox since Nov 16)");
+      assert.equal(await has(f, ".hm-c-clock"), false, "no Timesheet card");
       assert.equal(await has(f, ".hm-c-board, .hm-c-inbox, [data-card=leaderboard], [data-card=inbox]"), false);
       assert.equal(await has(f, GONE), false, "nothing of the old Home");
       // the top: no card; Revenue first, this month; no import yet, so Collected is Rotor's snapshot and its weeks
@@ -143,9 +144,6 @@ test("before any CRM data: the header, Rotor's money at the top, Clock in and a 
       assert.match(await tc(f, ".hm-money"), /ARR, Nov 2026 – Oct 2027 ARR, - Scheduled - Projected - ARR shows here once there are plans\. 0 active plans/);
       assert.equal(await has(f, ".hm-mread"), false, "no month to read out");
       await view(f, "revenue");
-      // Clock in, compact
-      assert.match(await text(f, ".hm-c-clock"), /^Timesheet 0h 0m Choose a role when you clock in Clock In$/i);
-      assert.ok((await box(f, ".hm-c-clock")).h <= 80, "the clock is one short row");
       // Today: nothing yet
       assert.match(await text(f, ".hm-c-agenda"), /^Today Tue, Nov 17 · 0 items Daily Weekly Monthly Nothing scheduled for today/);
       assert.equal(await has(f, ".hm-edit [data-hm=edit]"), true, "Edit Home at the bottom");
@@ -179,7 +177,7 @@ test("an owner's Home on a real day: today's visits with a bar per tech, who and
   for (const device of DEVICES) {
     const { p, page, f } = await home("olive", { device, office: true });
     try {
-      assert.deepEqual((await cards(f)).slice(0, 3), device === "desk1440" ? ["agenda", "money", "clock"] : ["money", "clock", "agenda"]);
+      assert.equal((await cards(f)).includes("clock"), false, "no Timesheet card");
       const rows = await f.$$eval(".hm-c-agenda .hm-item", (els) => els.map((e) => ({ href: e.getAttribute("href"), name: e.querySelector(".who b").textContent, line: e.querySelector(".who small").textContent, av: e.querySelectorAll(".hm-av").length, time: e.querySelector(".hm-time").textContent, timeShown: getComputedStyle(e.querySelector(".hm-time")).display !== "none", bar: e.style.getPropertyValue("--bar") })));
       assert.equal(rows.length, 7);
       assert.match(await text(f, ".hm-ag-head"), /^Today Tue, Nov 17 · 7 items$/);
@@ -506,6 +504,57 @@ test("the top (Flyra's, Nov 15): Revenue first, AVG and PEAK, the line, the read
   }
 });
 
+test("a custom range (Dec 24, Flyra's arrow at the end of the period row): a month to tap the first and the last day on, nothing after today, Show N days; the top then reads those days", async () => {
+  await day();
+  for (const device of ["iphone13", "iphonese"]) {
+    const { p, page, f } = await home("olive", { device, office: true });
+    try {
+      await topIdle(f);
+      const more = '.hm-ranges [data-hm="m-custom"]';
+      assert.ok(await f.isVisible(more), "the arrow at the end of the row");
+      const [row, btn] = await Promise.all([box(f, ".hm-ranges"), box(f, more)]);
+      assert.ok(btn.x + btn.w <= row.x + row.w + 1 && btn.x > row.x + row.w - 60, `at the right end: ${JSON.stringify([row, btn])}`);
+      assert.equal(await f.getAttribute(more, "aria-pressed"), "false");
+      await f.click(more);
+      await f.waitForSelector(".sheet.on .hm-rs");
+      await page.waitForTimeout(300);
+      assert.equal(await f.textContent(".sheet.on .sheet-head h2"), "Custom range");
+      assert.equal(await f.textContent(".sheet.on #hm-rs-m"), "November 2026");
+      // to start with: the days on screen (this month so far)
+      assert.deepEqual(await f.$$eval(".sheet.on .hm-rd.end", (x) => x.map((e) => e.dataset.rsDay)), ["2026-11-01", "2026-11-17"]);
+      assert.equal(await f.textContent(".sheet.on [data-rs-show]"), "Show 17 days");
+      assert.equal(await f.$eval('.sheet.on [data-rs-day="2026-11-18"]', (e) => e.disabled), true, "nothing after today");
+      assert.equal(await f.$eval('.sheet.on [data-rs-move="1"]', (e) => e.disabled), true, "no month after this one");
+      assert.deepEqual(await screenProblems(f), [], "the sheet's targets");
+      // the first day last month, the last day this month
+      await f.click('.sheet.on [data-rs-move="-1"]');
+      assert.equal(await f.textContent(".sheet.on #hm-rs-m"), "October 2026");
+      await f.click('.sheet.on [data-rs-day="2026-10-13"]');
+      assert.equal(await f.textContent(".sheet.on [data-rs-show]"), "Show 1 day");
+      await f.click('.sheet.on [data-rs-move="1"]');
+      await f.click('.sheet.on [data-rs-day="2026-11-12"]');
+      assert.equal(await f.textContent(".sheet.on [data-rs-show]"), "Show 31 days");
+      assert.equal(await f.$$eval(".sheet.on .hm-rd.in", (x) => x.length), 12, "Nov 1 to 12 in the band");
+      assert.deepEqual(await f.$$eval(".sheet.on .hm-rd.end", (x) => x.map((e) => e.dataset.rsDay)), ["2026-11-12"]);
+      await shot(page, `home-custom-range-${device}`);
+      await f.click(".sheet.on [data-rs-show]");
+      await f.waitForFunction(() => !document.querySelector(".sheet.on"));
+      await topIdle(f);
+      assert.equal(await f.getAttribute(more, "aria-pressed"), "true");
+      assert.equal(await f.$$eval('[data-hm="m-range"][aria-pressed="true"]', (x) => x.length), 0, "no preset lit");
+      assert.equal(await tc(f, ".hm-mupd"), "Oct 13 – Nov 12", "the days at the right of the switch");
+      assert.match(await tc(f, ".hm-mbig"), /^Collected, \$[\d,]+$/);
+      assert.deepEqual(await screenProblems(f), []);
+      await shot(page, `home-custom-shown-${device}`);
+      // a preset again
+      await period(f, "1m");
+      assert.equal(await f.getAttribute(more, "aria-pressed"), "false");
+      assert.match(await tc(f, ".hm-mupd"), /^Updated /);
+      await p.clean();
+    } finally { await p.close(); }
+  }
+});
+
 test("no Leaderboard and no Inbox on Home (Nov 16): Edit Home doesn't offer them, an old layout drops them; the full Leaderboard is the Menu's", async () => {
   await day();
   const { p, page, f } = await home("olive", { device: "iphone13", office: true });
@@ -516,7 +565,7 @@ test("no Leaderboard and no Inbox on Home (Nov 16): Edit Home doesn't offer them
     assert.deepEqual((await put.json()).data.layout.map((c) => c.key), ["money", "clock", "agenda", "tasks", "goals"]);
     await goTo(f, "/menu");
     await goTo(f, "/today");
-    assert.deepEqual(await cards(f), ["money", "clock", "agenda", "tasks", "goals"]);
+    assert.deepEqual(await cards(f), ["money", "agenda", "tasks", "goals"]);
     assert.equal(await has(f, ".hm-c-board, .hm-c-inbox, [data-hm=board]"), false);
     await f.click(".hm-edit [data-hm=edit]");
     await f.waitForSelector(".sheet.on .hm-edit-list");
@@ -557,6 +606,10 @@ test("Clock in from Home (a role first), the hours run, Clock out", async () => 
     assert.equal(put.status(), 200);
     await goTo(f, "/menu");
     await goTo(f, "/today");
+    await f.waitForSelector(".hm-c-clock");
+    // Clock in, compact
+    assert.match(await text(f, ".hm-c-clock"), /^Timesheet 0h 0m Choose a role when you clock in Clock In$/i);
+    assert.ok((await box(f, ".hm-c-clock")).h <= 80, "the clock is one short row");
     await f.click('.hm-c-clock [data-hm="clock"]');
     await f.waitForSelector(".sheet.on [data-role]");
     assert.deepEqual(await f.$$eval(".sheet.on [data-role] b", (els) => els.map((e) => e.textContent)), ["Service", "Sales", "Office"]);
@@ -580,20 +633,21 @@ test("Edit Home: turn cards on, order them, save; Goals and Tasks; from My accou
   try {
     await f.click(".hm-edit [data-hm=edit]");
     await f.waitForSelector(".sheet.on .hm-edit-list");
-    assert.deepEqual(await f.$$eval(".sheet.on .hm-edit-list li", (els) => els.map((e) => `${e.dataset.key}:${e.querySelector("input").checked}`)), ["money:true", "clock:true", "agenda:true", "tasks:true", "goals:true"], "every card on (the clock: Olive goes out on visits); no Leaderboard, no Inbox");
+    assert.deepEqual(await f.$$eval(".sheet.on .hm-edit-list li", (els) => els.map((e) => `${e.dataset.key}:${e.querySelector("input").checked}`)), ["money:true", "clock:false", "agenda:true", "tasks:true", "goals:true"], "every card on but the Timesheet (Dec 24: on Home only by choice, even for Olive who goes out on visits); no Leaderboard, no Inbox");
     assert.equal(await f.$$eval('.sheet.on li[data-key="money"] [data-mv]', (x) => x.length), 0, "the money stays at the top");
     assert.deepEqual(await screenProblems(f), [], "the sheet's targets");
     await shot(page, "home-edit-iphone13");
     for (const k of ["tasks", "goals"]) await f.check(`.sheet.on li[data-key="${k}"] input`);
-    await f.uncheck('.sheet.on li[data-key="clock"] input');
+    // the Timesheet back by choice
+    await f.check('.sheet.on li[data-key="clock"] input');
     // Goals up to the top: right under the money (it stays first)
     for (let i = 0; i < 5; i++) await f.click('.sheet.on li[data-key="goals"] [data-mv="-1"]');
     assert.deepEqual(await f.$$eval(".sheet.on .hm-edit-list li", (els) => els.map((e) => e.dataset.key)).then((x) => x.slice(0, 2)), ["money", "goals"]);
     await f.click(".sheet.on [data-save]");
     await f.waitForFunction(() => !document.querySelector(".sheet.on"));
     // the grid is drawn again in the saved order (Goals was already on: wait for the order, not the card)
-    await f.waitForFunction(() => !document.querySelector('[data-slot="clock"]'));
-    assert.deepEqual(await cards(f), ["money", "goals", "agenda", "tasks"]);
+    await f.waitForFunction(() => !!document.querySelector('[data-slot="clock"]'));
+    assert.deepEqual(await cards(f), ["money", "goals", "clock", "agenda", "tasks"]);
     // Goals: an owner adds them; progress here
     assert.match(await text(f, ".hm-c-goals"), /^Goals Add No goals yet Tap Add/);
     await f.click('.hm-c-goals [data-hm="goals"]');
@@ -737,6 +791,12 @@ test("on a desk: the sidebar, search and New; the work first at 1440 (five numbe
       assert.deepEqual(await f.$$eval("#side .side-foot .sl", (els) => els.map((e) => e.textContent)), ["Settings"]);
       assert.equal(await f.getAttribute('#side [data-path="/today"]', "aria-current"), "page", "Home lit");
       assert.ok(await f.isVisible("#top-q") && await f.isVisible("#top-new") && await f.isVisible("#top-me"), "search, New, the person");
+      // (the Timesheet is on Home only by choice since Dec 24: Olive adds it, as Edit Home saves)
+      if (device === "desk1440") assert.equal(await has(f, ".hm-c-clock"), false, "no Timesheet card until it is chosen");
+      assert.equal((await p.ctx.request.put("/api/crm/home/layout", { headers: { "x-crm": "1", "content-type": "application/json" }, data: { cards: [{ key: "money", on: true }, { key: "clock", on: true }] } })).status(), 200);
+      await goTo(f, "/customers");
+      await goTo(f, "/today");
+      await f.waitForSelector(".hm-c-clock");
       assert.deepEqual((await cards(f)).slice(0, 3), ["money", "clock", "agenda"]);
       const [money, clock, agenda, tasks, goals, grid] = await Promise.all([".hm-money", ".hm-c-clock", ".hm-c-agenda", ".hm-c-tasks", ".hm-c-goals", ".hm-grid"].map((s) => box(f, s)));
       assert.ok(grid.w <= 1160, `Home's width ${grid.w}`);

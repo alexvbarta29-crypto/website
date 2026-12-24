@@ -534,9 +534,15 @@ test("the agenda: a day, a week or a month of visits in time order with who goes
 
 test("the person's cards: their order first, then the defaults; a card they can't have is dropped", () => {
   const all = ["clock", "money", "agenda", "tasks", "goals"];
-  // the money, then the cards; the clock only for someone who clocks in for field work
+  // the money, then the cards; the clock (Timesheet) only by choice
   assert.deepEqual(K.layoutOf(null, all), [{ key: "money", on: true }, { key: "clock", on: false }, { key: "agenda", on: true }, { key: "tasks", on: true }, { key: "goals", on: true }]);
-  assert.deepEqual(K.layoutOf(null, all, { clock: true }).slice(0, 2).map((c) => `${c.key}:${c.on}`), ["money:true", "clock:true"], "a technician-owner gets the clock");
+  // (Dec 24, the owner: "since I'm an admin, can you remove the timesheet?": a layout saved before then carried the
+  // old default and can't turn it on; one saved since can)
+  const withClock = { cards: [{ key: "money", on: true }, { key: "clock", on: true }] };
+  assert.deepEqual(K.layoutOf(K.chosenLayout(withClock), all).slice(0, 2).map((c) => `${c.key}:${c.on}`), ["money:true", "clock:false"], "an older save: off");
+  assert.deepEqual(K.layoutOf(K.chosenLayout({ ...withClock, v: K.LAYOUT_V }), all).slice(0, 2).map((c) => `${c.key}:${c.on}`), ["money:true", "clock:true"], "chosen since: on");
+  assert.deepEqual(withClock.cards[1], { key: "clock", on: true }, "the saved layout itself is left alone");
+  assert.equal(K.chosenLayout(null), null);
   assert.deepEqual(K.layoutOf({ cards: [{ key: "tasks", on: true }, { key: "money", on: false }] }, ["money", "agenda", "tasks"]),
     [{ key: "tasks", on: true }, { key: "money", on: false }, { key: "agenda", on: true }], "agenda wasn't saved: its default, after the card it follows");
   // a layout saved with the Leaderboard and the Inbox (before Nov 16): they just drop
@@ -769,6 +775,17 @@ test("Collected follows the latest Rotor import: per day from the CRM's payments
     assert.deepEqual([q3.source, q3.from, q3.total, q3.grain], ["import", "2026-09-01", 9900 + 41000 + 9500 - 2000, "day"]);
     const wk = (await t.api("/home/money?metric=revenue&range=1w", { as: fx.owner })).body.data;
     assert.deepEqual([wk.from, wk.total, wk.avg], ["2026-11-16", null, null], "this week is after the import's day: '-', never $0");
+    // a custom range (Dec 24, Flyra's arrow at the end of the period row): any days, against as many days right before
+    const cu = await t.api("/home/money?metric=revenue&range=custom&from=2026-11-03&to=2026-11-12", { as: fx.owner });
+    assert.equal(cu.status, 200, JSON.stringify(cu.body));
+    const c = cu.body.data;
+    assert.deepEqual([c.range, c.period, c.from, c.to, c.source, c.grain, c.points.length], ["custom", "custom", "2026-11-03", "2026-11-12", "import", "day", 10]);
+    assert.equal(c.total, m.collected.points.filter((x) => x.key >= "2026-11-03" && x.key <= "2026-11-12").reduce((a, x) => a + (x.value || 0), 0), "the same payments, those days only");
+    assert.ok(c.total > 0 && typeof c.label === "string" && c.label.length > 0);
+    assert.equal(c.prev.days, 10, "against the 10 days before (Oct 24 to Nov 2)");
+    for (const bad of ["from=2026-11-03", "from=2026-11-12&to=2026-11-03", "from=2025-01-01&to=2026-11-12", "from=2026-12-01&to=2026-12-05", "from=yesterday&to=today"]) {
+      assert.equal((await t.api(`/home/money?metric=revenue&range=custom&${bad}`, { as: fx.owner })).status, 400, bad);
+    }
     // four days old: back to Rotor's snapshot and its weeks
     pin("2026-11-18T15:00:00Z");
     const stale = (await home(fx.owner)).cards.money;
@@ -1050,6 +1067,7 @@ test("Revenue against the same stretch of the period before (Dec 24)", () => {
   assert.deepEqual(at("week", "2026-11-18", "2026-11-18"), { from: "2026-11-09", to: "2026-11-11" });
   assert.deepEqual(at("3m", "2026-12-24", "2026-12-24"), { from: "2026-07-01", to: "2026-09-24" });
   assert.deepEqual(at("year", "2026-12-24", "2026-12-24"), { from: "2025-01-01", to: "2025-12-24" });
+  assert.deepEqual(K.previousStretch(K.periodOf("custom", "2026-12-24", { from: "2026-12-01", to: "2026-12-10" }), "2026-12-10"), { from: "2026-11-21", to: "2026-11-30", days: 10 }, "a custom range: as many days right before");
   assert.deepEqual(K.previousOf(23300, 10000), { total: 10000, pct: 133 });
   assert.equal(K.previousOf(500, 0).pct, null, "nothing to compare with");
 });

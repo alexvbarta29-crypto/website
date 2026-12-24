@@ -813,8 +813,10 @@ the greys. Top to bottom:
   (`#/leaderboard`, Analytics), the Inbox the bar's. Edit Home doesn't
   offer them; a saved layout naming them just drops them (and an older
   phone's Edit Home sending them is not refused: they drop).
-- **Clock in** (anyone with `time:own`; on by default only for someone who
-  goes out on visits, `is_technician`, anyone else adds it in Edit Home),
+- **Clock in** (anyone with `time:own`; off by default since Dec 24, the
+  owner: "since I'm an admin, can you remove the timesheet?", even for an
+  owner who goes out on visits: Edit Home adds it, and only a layout saved
+  since then, `v: 2`, can turn it on),
   compact: TIMESHEET with a dot (green while on the clock), today's hours
   ("0h 0m", moving on while Home is open) and a short line ("Choose a role
   when you clock in" / "Since 8:02 AM · Office"), a link to Time, and the
