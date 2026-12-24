@@ -1496,7 +1496,7 @@ html:not([data-theme="light"]) body.crm:not(.page){
   --gl-card-sh:inset 0 0 12px rgba(255,255,255,.07);
   --gl-float:linear-gradient(180deg,rgba(88,88,94,.44) 0%,rgba(84,84,90,.4) 100%);--gl-fblur:brightness(1.25) saturate(1.2) blur(3px);--gl-rim:rgba(255,255,255,.22);
   --gl-float-sh:inset 0 0 12px rgba(255,255,255,.1),0 8px 24px -8px rgba(0,0,0,.45);
-  --gl-sheet:rgba(40,40,45,.74);
+  --gl-sheet:rgba(36,36,39,.76);
   --gl-track:rgba(118,118,128,.24);--gl-on:linear-gradient(180deg,rgba(255,255,255,.19) 0%,rgba(255,255,255,.17) 100%);--gl-on-sh:inset 0 0 0 .5px rgba(255,255,255,.14);
   --top-bg:rgba(17,18,20,.5);--toast-bg:rgba(58,58,64,.72);
 }
